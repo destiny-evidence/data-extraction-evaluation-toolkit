@@ -129,10 +129,18 @@ module = "deet.utils._vendor.*"
 ignore_missing_imports = true
 module = ["diskcache.*", "sklearn.*", "tabulate.*", "vcr.*"]
 
+[[tool.mypy.overrides]]
+ignore_missing_imports = true
+module = "fastembed.*"
+
 [tool.pytest.ini_options]
 addopts = ["--color=yes", "--import-mode=importlib", "--verbose"]
 filterwarnings = [
     "ignore::pydantic.warnings.PydanticDeprecatedSince20",
+]
+markers = [
+    "no_embedding_mock: call the real encode_texts helper with a stand-in model",
+    "slow: optional tests that download embedding models",
 ]
 pythonpath = "."
 testpaths = ["tests"]
@@ -177,6 +185,7 @@ pep8-naming.classmethod-decorators = ["classmethod"]
 
 [tool.ruff.lint.per-file-ignores]
 "deet/data_models/processed_gold_standard_annotations.py" = ["PLC0415"]
+"deet/evaluators/embeddings.py" = ["PLC0415"]
 "deet/data_models/project.py" = ["PLC0415"]
 "deet/extractors/keyword/semantic_keyword_extractor.py" = ["PLC0415"]
 "deet/processors/converter_register.py" = ["PLC0415"]
