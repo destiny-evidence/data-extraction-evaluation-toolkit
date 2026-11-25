@@ -118,6 +118,9 @@ def prediction_to_annotations(
 
     """
     reasoning = getattr(prediction, "reasoning", None) if include_reasoning else None
+    if reasoning is not None:
+        # dspy wraps reasoning in a Reasoning type; annotations need plain text.
+        reasoning = str(getattr(reasoning, "content", reasoning))
     return [
         GoldStandardAnnotation(
             attribute=attribute,
