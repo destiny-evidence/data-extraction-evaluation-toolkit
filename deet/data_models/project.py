@@ -406,3 +406,43 @@ class ExperimentArtefacts:
     def extraction_metadata(self) -> Path:
         """Return path to extraction metadata JSON (cost, tokens, timing)."""
         return self.base_dir / "extraction_metadata.json"
+
+    @property
+    def optimised_program(self) -> Path:
+        """Return location of the compiled DSPy program JSON."""
+        return self.base_dir / "optimised_program.json"
+
+    @property
+    def optimised_prompt(self) -> Path:
+        """Return location of the optimised prompt text."""
+        return self.base_dir / "optimised_prompt.txt"
+
+    @property
+    def optimisation_config_snapshot(self) -> Path:
+        """Return location of the yaml snapshot of the optimisation config."""
+        return self.base_dir / "optimisation_config.yaml"
+
+    @property
+    def optimisation_splits_snapshot(self) -> Path:
+        """Return location of json capturing how docs were split for optimisation."""
+        return self.base_dir / "optimisation_splits.json"
+
+    @property
+    def optimisation_report(self) -> Path:
+        """Return location of the json report of the optimisation run."""
+        return self.base_dir / "optimisation_report.json"
+
+    @property
+    def optimisation_log_dir(self) -> Path:
+        """Return location of the GEPA log directory."""
+        return self.base_dir / "gepa_logs"
+
+    @property
+    def seed_prompt_snapshot(self) -> Path:
+        """Return location of the yaml snapshot of the seed prompt used."""
+        return self.base_dir / "seed_prompt.yaml"
+
+    @property
+    def optimisation_prompts(self) -> Path:
+        """Return location of csv listing every prompt candidate GEPA produced."""
+        return self.base_dir / "optimisation_prompts.csv"
