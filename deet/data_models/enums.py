@@ -25,3 +25,14 @@ class EvaluationStrategyName(StrEnum):
 
     NONE = auto()
     DEV_VAL_TEST = auto()
+
+
+class OptimiserName(StrEnum):
+    """
+    Supported automated prompt optimisers.
+
+    Note: make sure that each of these is in the optimiser registry in
+    deet.optimisers.__init__.py.
+    """
+
+    GEPA = auto()

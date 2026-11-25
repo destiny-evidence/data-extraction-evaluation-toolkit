@@ -17,6 +17,9 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
+    field_serializer,
+    model_serializer,
     model_validator,
 )
 
@@ -96,6 +99,7 @@ class ExtractionMethod(StrEnum):
     LLM = auto()
     KEYWORD = auto()
     SEMANTIC = auto()
+    DSPY = auto()
 
 
 class DataExtractionConfig(BaseModel):
@@ -191,6 +195,13 @@ class DataExtractionConfig(BaseModel):
     prompt_config: PromptConfig = Field(
         default_factory=PromptConfig, description="Prompt configuration"
     )
+    program_path: Path | None = Field(
+        default=None,
+        description=(
+            "Path to a compiled DSPy program (JSON). Only used when method is dspy."
+        ),
+        json_schema_extra={"skip_prompt": True},
+    )
 
     dynamic_json_schema: bool = Field(
         default=True,
@@ -238,6 +249,21 @@ class DataExtractionConfig(BaseModel):
             # Use shared fallback when model max tokens cannot be inferred.
             self.max_context_tokens = DEFAULT_LLM_MAX_CONTEXT_TOKENS_FALLBACK
         return self
+
+    @field_serializer("program_path", when_used="json")
+    def _program_path_as_posix(self, value: Path | None) -> str | None:
+        """Serialise ``program_path`` with forward slashes on every OS."""
+        return value.as_posix() if value is not None else None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_program_path(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        """Drop ``program_path`` from dumps when unset (keeps snapshots unchanged)."""
+        data = handler(self)
+        if self.program_path is None:
+            data.pop("program_path", None)
+        return data
 
     @classmethod
     def from_yaml(cls, path: Path) -> "DataExtractionConfig":
