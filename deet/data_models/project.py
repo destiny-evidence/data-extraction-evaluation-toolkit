@@ -443,6 +443,16 @@ class ExperimentArtefacts:
         return self.base_dir / "seed_prompt.yaml"
 
     @property
+    def metric_snapshot_dir(self) -> Path:
+        """Return location of the copy of the optimiser metric's source code."""
+        return self.base_dir / "metric"
+
+    @property
     def optimisation_prompts(self) -> Path:
         """Return location of csv listing every prompt candidate GEPA produced."""
         return self.base_dir / "optimisation_prompts.csv"
+
+    @property
+    def token_usage(self) -> Path:
+        """Return location of the json token and cost usage of an optimisation run."""
+        return self.base_dir / "token_usage.json"

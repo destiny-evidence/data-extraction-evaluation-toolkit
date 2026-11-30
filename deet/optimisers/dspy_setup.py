@@ -6,6 +6,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import TYPE_CHECKING, Any
 
+from deet.optimisers.usage import get_active_monitor
 from deet.settings import LLMProvider, get_settings
 
 if TYPE_CHECKING:
@@ -46,13 +47,14 @@ def _configure_cache(dspy: ModuleType, cache_dir: Path) -> None:
     dspy.configure_cache(disk_cache_dir=str(cache_dir))
 
 
-def build_lm(
+def build_lm(  # noqa: PLR0913
     provider: LLMProvider,
     model: str,
     *,
     temperature: float,
     max_tokens: int | None,
     max_context_tokens: int | None = None,
+    role: str | None = None,
 ) -> Any:  # noqa: ANN401 - returns a dspy.LM, typed as Any to keep dspy out of the signature
     """
     Build a ``dspy.LM`` for a provider, mirroring ``LLMDataExtractor.__init__``.
@@ -67,6 +69,8 @@ def build_lm(
         max_tokens: Output token limit. Omitted from the LM when ``None``.
         max_context_tokens: Context window, passed as ``num_ctx`` for Ollama.
             Omitted when ``None``.
+        role: Label for usage tracking (e.g. "student", "reflection"). The LM is
+            attached to the active ``UsageMonitor``, if there is one.
 
     Returns:
         The configured ``dspy.LM``.
@@ -82,19 +86,24 @@ def build_lm(
 
     if provider == LLMProvider.AZURE:
         settings = get_settings()
-        return dspy.LM(
+        lm = dspy.LM(
             f"azure/{model}",
             api_key=settings.azure_api_key.get_secret_value(),  # type: ignore[union-attr]
             api_base=settings.azure_api_base.get_secret_value(),  # type: ignore[union-attr]
             **kwargs,
         )
-    if provider == LLMProvider.OLLAMA:
+    elif provider == LLMProvider.OLLAMA:
         if max_context_tokens is not None:
             kwargs["num_ctx"] = max_context_tokens
-        return dspy.LM(f"ollama/{model}", **kwargs)
+        lm = dspy.LM(f"ollama/{model}", **kwargs)
+    else:
+        msg = f"Unsupported LLM provider: {provider}"
+        raise ValueError(msg)
 
-    msg = f"Unsupported LLM provider: {provider}"
-    raise ValueError(msg)
+    monitor = get_active_monitor()
+    if monitor is not None and role is not None:
+        monitor.attach(lm, role)
+    return lm
 
 
 def build_task_lm(config: "DataExtractionConfig") -> Any:  # noqa: ANN401
@@ -114,4 +123,5 @@ def build_task_lm(config: "DataExtractionConfig") -> Any:  # noqa: ANN401
         temperature=config.temperature,
         max_tokens=config.max_tokens,
         max_context_tokens=config.max_context_tokens,
+        role="student",
     )

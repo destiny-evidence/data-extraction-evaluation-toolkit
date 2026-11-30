@@ -42,7 +42,27 @@ class OptimisationConfig(BaseModel):
     val_fraction: float = Field(default=0.3, gt=0.0, lt=1.0)
     seed: int = 42
     stratify: bool = True
-    metric: str = "exact_match"
+    balance: bool = Field(
+        default=False,
+        description=(
+            "Oversample the minority label in the optimiser trainset and valset"
+            " (by repeating IDs). Needs stratify: true."
+        ),
+    )
+    metric: str = Field(
+        default="exact_match",
+        description=(
+            "A METRIC_REGISTRY name or an import path 'package.module:function'."
+        ),
+    )
+    attribute_id: int | None = Field(
+        default=None,
+        description=(
+            "Optimise only this attribute of the gold standard data, so no prompt"
+            " csv is read. Needs seed_prompt_path. If unset, the attributes are the"
+            " rows of the prompt csv."
+        ),
+    )
     seed_prompt_path: Path | None = Field(
         default=None,
         description=(
@@ -52,6 +72,22 @@ class OptimisationConfig(BaseModel):
         ),
     )
     gepa: GEPAConfig
+
+    @model_validator(mode="after")
+    def balance_needs_stratify(self) -> Self:
+        """Balancing pads strata, so it needs stratification to be on."""
+        if self.balance and not self.stratify:
+            msg = "balance: true needs stratify: true."
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def attribute_id_needs_seed(self) -> Self:
+        """Without a prompt csv, the seed file is the only source of the prompt."""
+        if self.attribute_id is not None and self.seed_prompt_path is None:
+            msg = "attribute_id needs seed_prompt_path."
+            raise ValueError(msg)
+        return self
 
     @classmethod
     def from_yaml(cls, path: Path) -> "OptimisationConfig":

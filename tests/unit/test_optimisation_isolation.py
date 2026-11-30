@@ -44,6 +44,7 @@ NEW_ARTEFACT_NAMES = [
     "optimisation_log_dir",
     "seed_prompt_snapshot",
     "optimisation_prompts",
+    "token_usage",
 ]
 
 

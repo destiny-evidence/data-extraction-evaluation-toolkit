@@ -10,6 +10,7 @@ from deet.optimisers.base_optimiser import BaseOptimiser, OptimisationResult
 from deet.optimisers.dspy_setup import build_lm, require_dspy
 from deet.optimisers.metrics import get_metric
 from deet.optimisers.program import predictor_instructions
+from deet.optimisers.usage import get_active_monitor
 
 
 class _ProposalRecorder:
@@ -213,8 +214,13 @@ class GEPAOptimiser(BaseOptimiser):
             g.reflection_model,
             temperature=g.reflection_temperature,
             max_tokens=g.reflection_max_tokens,
+            role="reflection",
         )
         recorder = _ProposalRecorder()
+        gepa_kwargs: dict[str, Any] = {"callbacks": [recorder]}
+        monitor = get_active_monitor()
+        if monitor is not None and monitor.max_cost is not None:
+            gepa_kwargs["stop_callbacks"] = [monitor.stopper]
         optimiser = dspy.GEPA(
             metric=get_metric(self.config.metric),
             auto=g.auto,
@@ -228,7 +234,7 @@ class GEPAOptimiser(BaseOptimiser):
             log_dir=str(log_dir),
             track_stats=True,
             seed=self.config.seed,
-            gepa_kwargs={"callbacks": [recorder]},
+            gepa_kwargs=gepa_kwargs,
         )
         with dspy.context(lm=task_lm):
             compiled = optimiser.compile(student, trainset=trainset, valset=valset)

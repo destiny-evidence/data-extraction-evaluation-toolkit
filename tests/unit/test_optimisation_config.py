@@ -96,3 +96,16 @@ def test_seed_prompt_from_missing_file_raises(tmp_path):
     """A missing seed prompt file is a FileNotFoundError."""
     with pytest.raises(FileNotFoundError):
         SeedPrompt.from_yaml(tmp_path / "missing.yaml")
+
+
+def test_balance_without_stratify_is_rejected():
+    """Balancing needs stratification, so balance with stratify off fails validation."""
+    gepa = GEPAConfig(auto="light", **REFLECTION)
+    with pytest.raises(ValidationError):
+        OptimisationConfig(gepa=gepa, balance=True, stratify=False)
+
+
+def test_balance_defaults_to_off():
+    """Balancing is opt-in."""
+    gepa = GEPAConfig(auto="light", **REFLECTION)
+    assert OptimisationConfig(gepa=gepa).balance is False

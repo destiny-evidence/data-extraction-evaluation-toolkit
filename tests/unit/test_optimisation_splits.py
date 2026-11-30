@@ -77,3 +77,57 @@ def test_dump_to_json_round_trips(tmp_path):
     path = tmp_path / "optimisation_splits.json"
     split.dump_to_json(path)
     assert OptimisationSplits.model_validate_json(path.read_text("utf-8")) == split
+
+
+def _imbalanced_labels() -> dict[int, int]:
+    """Ten positives and ninety negatives."""
+    return {doc_id: int(doc_id <= 10) for doc_id in DOC_IDS}
+
+
+def test_balance_off_leaves_split_unchanged():
+    """With balance=False the split matches the default and is not marked balanced."""
+    labels = _imbalanced_labels()
+    default = _split(strata=labels, stratified_on_attribute_id=9)
+    explicit = _split(strata=labels, stratified_on_attribute_id=9, balance=False)
+    assert default == explicit
+    assert not explicit.balanced
+
+
+def test_balance_gives_equal_label_counts_in_train_and_val():
+    """Each label has the same number of entries in train, and in val."""
+    labels = _imbalanced_labels()
+    split = _split(strata=labels, stratified_on_attribute_id=9, balance=True)
+
+    assert split.balanced
+    for ids in (split.train_ids, split.val_ids):
+        counts = Counter(labels[doc_id] for doc_id in ids)
+        assert counts[0] == counts[1], counts
+
+
+def test_balance_is_deterministic_for_a_fixed_seed():
+    """The same inputs and seed give the same balanced split."""
+    labels = _imbalanced_labels()
+    first = _split(seed=5, strata=labels, balance=True)
+    assert first == _split(seed=5, strata=labels, balance=True)
+
+
+def test_balanced_train_and_val_are_disjoint_as_sets():
+    """Balancing repeats IDs only within a side, never across train and val."""
+    split = _split(strata=_imbalanced_labels(), balance=True)
+    assert set(split.train_ids).isdisjoint(split.val_ids)
+    assert set(split.train_ids) | set(split.val_ids) == set(DOC_IDS)
+
+
+def test_balance_without_strata_is_not_applied():
+    """Without strata there is nothing to balance, so the flag stays off."""
+    split = _split(balance=True)
+    assert not split.balanced
+    assert len(split.val_ids) == round(len(DOC_IDS) * 0.3)
+
+
+def test_balance_raises_when_a_stratum_is_missing_from_val():
+    """A label with too few documents to reach val cannot be balanced."""
+    labels = dict.fromkeys(DOC_IDS, 0)
+    labels[100] = 1
+    with pytest.raises(SplitsValidationError):
+        _split(strata=labels, balance=True)

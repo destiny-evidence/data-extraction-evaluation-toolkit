@@ -3,6 +3,7 @@
 
 import csv
 import json
+import shutil
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,7 @@ from deet.optimisers import get_optimiser
 from deet.optimisers.config import OptimisationConfig, SeedPrompt
 from deet.optimisers.dspy_setup import build_task_lm, require_dspy
 from deet.optimisers.examples import build_examples
+from deet.optimisers.metrics import get_metric, snapshot_metric
 from deet.optimisers.program import (
     attribute_field_name,
     build_instructions,
@@ -33,6 +35,7 @@ from deet.optimisers.program import (
     save_program,
 )
 from deet.optimisers.splits import OptimisationSplits
+from deet.optimisers.usage import UsageMonitor, set_active_monitor
 from deet.ui import fail_with_message, notify
 
 
@@ -97,6 +100,27 @@ def _populate_prompts(
         )
 
 
+def _select_attribute(processed: ProcessedAnnotationData, attribute_id: int) -> None:
+    """Keep only one attribute of the gold standard data, failing if it is absent."""
+    selected = [a for a in processed.attributes if a.attribute_id == attribute_id]
+    if not selected:
+        available = {a.attribute_id: a.attribute_label for a in processed.attributes}
+        fail_with_message(
+            f"Attribute {attribute_id} not found in the gold standard data."
+            f" Available: {available}"
+        )
+    processed.attributes = selected
+
+
+def _snapshot_metric(metric: str, artefacts: ExperimentArtefacts) -> None:
+    """Fail on an unusable metric, then copy its source into the run folder."""
+    try:
+        get_metric(metric)
+        snapshot_metric(metric, artefacts.metric_snapshot_dir)
+    except ValueError as e:
+        fail_with_message(str(e))
+
+
 def _create_splits(
     opt_config: OptimisationConfig,
     examples: dict[int, Any],
@@ -121,6 +145,13 @@ def _create_splits(
         else:
             logger.info("Not stratifying: needs exactly one boolean attribute.")
 
+    if opt_config.balance and strata is None:
+        fail_with_message(
+            "balance: true needs stratification on one boolean attribute, but"
+            " stratification was skipped (see the log above). Refusing to run"
+            " unbalanced."
+        )
+
     return OptimisationSplits.create(
         list(examples),
         val_fraction=opt_config.val_fraction,
@@ -128,6 +159,7 @@ def _create_splits(
         source_stage=source_stage,
         strata=strata,
         stratified_on_attribute_id=stratified_on,
+        balance=opt_config.balance and strata is not None,
     )
 
 
@@ -217,15 +249,52 @@ def _write_metrics(
     evaluator.display_metrics()
 
 
-def run_optimisation_pipeline(
+def _write_token_usage(
+    monitor: UsageMonitor,
+    artefacts: ExperimentArtefacts,
+    gepa_report: dict[str, Any] | None,
+) -> None:
+    """Write the monitor totals and GEPA's own counts to token_usage.json."""
+    data = monitor.to_dict()
+    report = gepa_report or {}
+    data["gepa"] = {
+        key: report.get(key)
+        for key in ("total_metric_calls", "num_full_val_evals", "n_train", "n_val")
+    }
+    artefacts.token_usage.write_text(
+        json.dumps(data, indent=2, default=str), encoding="utf-8"
+    )
+
+
+def _report_token_usage(monitor: UsageMonitor) -> None:
+    """Print the usage summary and warn about gaps in the cost figures."""
+    notify(monitor.summary_line())
+    if monitor.stopped_by_cost:
+        notify(
+            f"GEPA stopped early: cost limit ${monitor.max_cost} reached."
+            " The prompt is the best candidate found so far."
+        )
+    unpriced = monitor.to_dict()["totals"]["all"]["unpriced_calls"]
+    if unpriced:
+        logger.warning(
+            "{} LM calls had no cost reported, so the cost total is incomplete.",
+            unpriced,
+        )
+
+
+def run_optimisation_pipeline(  # noqa: PLR0913, PLR0917
     deet_project: DeetProject,
     optimisation_config_path: Path,
     config_path: Path | None = None,
     prompt_csv_path: Path | None = None,
     run_name: str = "GEPA",
+    max_cost: float | None = None,
 ) -> ExperimentArtefacts:
     """
     Optimise prompts with DSPy (GEPA) on the development set, then evaluate them.
+
+    Token usage and cost of the student and reflection LMs are written to
+    ``token_usage.json`` in the run folder.
 
     Args:
         deet_project: The project to run in.
@@ -233,11 +302,38 @@ def run_optimisation_pipeline(
         config_path: Extraction config (the student model). Wizard if None.
         prompt_csv_path: Prompt csv. Defaults to the project prompt file.
         run_name: Name appended to the run folder's timestamp.
+        max_cost: Cost limit in USD over the student and reflection LMs. GEPA
+            stops gracefully once it is reached. The final evaluation still runs.
 
     Returns:
         The experiment artefacts for the run.
 
     """
+    monitor = UsageMonitor(max_cost=max_cost)
+    set_active_monitor(monitor)
+    try:
+        return _run_optimisation_pipeline(
+            deet_project=deet_project,
+            optimisation_config_path=optimisation_config_path,
+            config_path=config_path,
+            prompt_csv_path=prompt_csv_path,
+            run_name=run_name,
+            monitor=monitor,
+        )
+    finally:
+        set_active_monitor(None)
+
+
+def _run_optimisation_pipeline(  # noqa: PLR0913
+    deet_project: DeetProject,
+    optimisation_config_path: Path,
+    config_path: Path | None,
+    prompt_csv_path: Path | None,
+    run_name: str,
+    *,
+    monitor: UsageMonitor,
+) -> ExperimentArtefacts:
+    """Run the optimisation pipeline. ``monitor`` must already be the active monitor."""
     _require_dspy_or_exit()
     opt_config = _load_optimisation_config(optimisation_config_path)
     strategy = _require_development_stage(deet_project)
@@ -247,7 +343,11 @@ def run_optimisation_pipeline(
     artefacts = ExperimentArtefacts.create(
         deet_project.experiments_dir, run_name=run_name
     )
-    _populate_prompts(processed, prompt_csv_path, deet_project)
+    if opt_config.attribute_id is None:
+        _populate_prompts(processed, prompt_csv_path, deet_project)
+    else:
+        _select_attribute(processed, opt_config.attribute_id)
+    _snapshot_metric(opt_config.metric, artefacts)
 
     strategy.snapshot(artefacts)
     processed.filter_documents_by_ids(strategy.get_active_ids(deet_project))
@@ -281,24 +381,34 @@ def run_optimisation_pipeline(
     )
     notify(
         f"Optimiser split: {len(splits.train_ids)} train,"
-        f" {len(splits.val_ids)} val documents."
+        f" {len(splits.val_ids)} val documents"
+        f" ({'balanced' if splits.balanced else 'unbalanced'})."
     )
 
     seed = _build_seed(opt_config, config, processed)
-    seed.to_yaml(artefacts.seed_prompt_snapshot)
+    if opt_config.seed_prompt_path is None:
+        seed.to_yaml(artefacts.seed_prompt_snapshot)
+    else:
+        shutil.copy2(opt_config.seed_prompt_path, artefacts.seed_prompt_snapshot)
     student = build_program(processed.attributes, seed.instructions)
     task_lm = build_task_lm(config)
 
     trainset = [examples[i] for i in splits.train_ids]
     valset = [examples[i] for i in splits.val_ids]
     artefacts.optimisation_log_dir.mkdir()
-    result = get_optimiser(opt_config, config).optimise(
-        student,
-        trainset,
-        valset,
-        task_lm=task_lm,
-        log_dir=artefacts.optimisation_log_dir,
-    )
+    try:
+        result = get_optimiser(opt_config, config).optimise(
+            student,
+            trainset,
+            valset,
+            task_lm=task_lm,
+            log_dir=artefacts.optimisation_log_dir,
+        )
+    finally:
+        # Keep the usage so far, even if the optimisation crashed or was interrupted.
+        _write_token_usage(monitor, artefacts, None)
+    monitor.phase = "evaluate"
+    _write_token_usage(monitor, artefacts, result.report)
 
     save_program(result.program, artefacts.optimised_program)
     artefacts.optimised_prompt.write_text(
@@ -317,6 +427,8 @@ def run_optimisation_pipeline(
         }
     )
     _evaluate_on_development(processed, documents, parsing, dspy_config, artefacts)
+    _write_token_usage(monitor, artefacts, result.report)
+    _report_token_usage(monitor)
     notify(
         f"Optimisation run {artefacts.run_id} finished."
         " Validate with `deet experiments splits --action validate`."
