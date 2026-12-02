@@ -2,7 +2,7 @@
 
 import re
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -117,15 +117,61 @@ class MutationConfig(BalancingConfig):
         return self
 
 
+class ClusteringConfig(BalancingConfig):
+    """Settings for `drop_excludes_clustered`: embed and cluster the excludes."""
+
+    embedding_backend: Literal["fastembed"] = "fastembed"
+    embedding_model: str = Field(
+        min_length=1,
+        description="fastembed model name, as listed by fastembed.",
+    )
+    n_clusters: int = Field(
+        ge=2,
+        le=9,
+        description="Fixed number of KMeans clusters (at most 9).",
+    )
+    min_cluster_size: int = Field(
+        default=15,
+        ge=2,
+        description="Clusters smaller than this are merged into the nearest cluster.",
+    )
+    min_val_per_cluster: int = Field(
+        default=2,
+        ge=1,
+        description="Each cluster gets this many excludes in val, or all it has.",
+    )
+    pca_components: int | None = Field(
+        default=30,
+        ge=2,
+        description="PCA components before KMeans. None disables PCA.",
+    )
+    kmeans_n_init: int = Field(default=10, ge=1)
+    embedding_batch_size: int = Field(default=64, ge=1)
+    top_terms: int = Field(default=8, ge=1)
+
+    @model_validator(mode="after")
+    def check_cluster_and_val_sizes(self) -> Self:
+        """Reject a min_cluster_size below min_val_per_cluster."""
+        if self.min_cluster_size < self.min_val_per_cluster:
+            msg = (
+                "min_cluster_size must not be smaller than min_val_per_cluster,"
+                f" got {self.min_cluster_size} and {self.min_val_per_cluster}."
+            )
+            raise ValueError(msg)
+        return self
+
+
 # Strategies that read a config file, mapped to the model that validates it.
 CONFIG_MODELS: dict[BalancingStrategy, type[BalancingConfig]] = {
     BalancingStrategy.SYNTHESIZE_INCLUDES: MutationConfig,
+    BalancingStrategy.DROP_EXCLUDES_CLUSTERED: ClusteringConfig,
 }
 
 # Bump a version when the built-in prompt or the generation logic changes, so that
 # stored sets made by the old code are not reused.
 CODE_VERSIONS: dict[BalancingStrategy, int] = {
     BalancingStrategy.SYNTHESIZE_INCLUDES: 1,
+    BalancingStrategy.DROP_EXCLUDES_CLUSTERED: 1,
 }
 
 
@@ -136,20 +182,13 @@ def load_balancing_config(
     Return the validated config for ``strategy``, or None if it has none.
 
     Raises:
-        NotImplementedError: For a strategy whose config is registered but whose
-            balancer is not implemented yet.
         FileNotFoundError, yaml.YAMLError, pydantic.ValidationError: If the file
             cannot be read or is not valid.
 
     """
     strategy = BalancingStrategy(strategy)
-    if strategy not in CONFIG_MODELS and strategy != (
-        BalancingStrategy.DROP_EXCLUDES_CLUSTERED
-    ):
+    if strategy not in CONFIG_MODELS:
         return None
-    if strategy == BalancingStrategy.DROP_EXCLUDES_CLUSTERED:
-        msg = f"balancing_strategy {strategy.value} is not implemented yet"
-        raise NotImplementedError(msg)
     if path is None:
         msg = f"balancing_strategy {strategy.value} needs balancing_config_path."
         raise ValueError(msg)

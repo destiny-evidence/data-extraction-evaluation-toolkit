@@ -10,6 +10,7 @@ from deet.data_models.enums import BalancingStrategy
 from deet.optimisers.balancing.configs import (
     CODE_VERSIONS,
     CONFIG_MODELS,
+    ClusteringConfig,
     MutationConfig,
     balancing_strategy_params,
     load_balancing_config,
@@ -51,10 +52,36 @@ mutation_modes:
 """
 
 
+IC1_CLUSTERING = IC1_DRAFT.with_name("clustering_config.yaml")
+INLINE_CLUSTERING = """\
+embedding_backend: fastembed
+embedding_model: sentence-transformers/all-MiniLM-L6-v2
+n_clusters: 6
+min_cluster_size: 15
+min_val_per_cluster: 2
+pca_components: 30
+kmeans_n_init: 10
+embedding_batch_size: 64
+top_terms: 8
+"""
+
+
 def _draft_text() -> str:
     if IC1_DRAFT.exists():
         return IC1_DRAFT.read_text(encoding="utf-8")
     return INLINE_DRAFT
+
+
+def _clustering_text() -> str:
+    if IC1_CLUSTERING.exists():
+        return IC1_CLUSTERING.read_text(encoding="utf-8")
+    return INLINE_CLUSTERING
+
+
+def _clustering(**overrides) -> dict:
+    data = yaml.safe_load(INLINE_CLUSTERING)
+    data.update(overrides)
+    return data
 
 
 def _mutation(**overrides) -> dict:
@@ -157,11 +184,16 @@ def test_from_yaml_missing_file_raises(tmp_path):
         MutationConfig.from_yaml(tmp_path / "missing.yaml")
 
 
-def test_config_registry_holds_only_synthesize_includes():
-    """Only the synthesize strategy reads a config model for now."""
-    assert set(CONFIG_MODELS) == {BalancingStrategy.SYNTHESIZE_INCLUDES}
+def test_config_registry_holds_the_two_strategies_that_read_a_file():
+    """Synthesize and clustered read a config file; the older strategies do not."""
+    assert set(CONFIG_MODELS) == {
+        BalancingStrategy.SYNTHESIZE_INCLUDES,
+        BalancingStrategy.DROP_EXCLUDES_CLUSTERED,
+    }
     assert CONFIG_MODELS[BalancingStrategy.SYNTHESIZE_INCLUDES] is MutationConfig
+    assert CONFIG_MODELS[BalancingStrategy.DROP_EXCLUDES_CLUSTERED] is ClusteringConfig
     assert CODE_VERSIONS[BalancingStrategy.SYNTHESIZE_INCLUDES] == 1
+    assert CODE_VERSIONS[BalancingStrategy.DROP_EXCLUDES_CLUSTERED] == 1
 
 
 def test_load_balancing_config_is_none_for_strategies_without_config():
@@ -174,10 +206,90 @@ def test_load_balancing_config_is_none_for_strategies_without_config():
         assert load_balancing_config(strategy, None) is None
 
 
-def test_load_balancing_config_raises_for_clustered_strategy(tmp_path):
-    """The clustered strategy is registered but not implemented: it fails at load."""
-    with pytest.raises(NotImplementedError, match="drop_excludes_clustered"):
-        load_balancing_config(BalancingStrategy.DROP_EXCLUDES_CLUSTERED, tmp_path)
+def test_load_balancing_config_reads_the_clustering_file(tmp_path):
+    """The clustered strategy's file is parsed into a ClusteringConfig."""
+    path = tmp_path / "clustering.yaml"
+    path.write_text(INLINE_CLUSTERING, encoding="utf-8")
+    config = load_balancing_config(BalancingStrategy.DROP_EXCLUDES_CLUSTERED, path)
+    assert isinstance(config, ClusteringConfig)
+    assert config.n_clusters == 6
+
+
+def test_load_balancing_config_needs_a_path_for_clustered(tmp_path):
+    """Without a path the clustered strategy fails with a clear message."""
+    with pytest.raises(ValueError, match="drop_excludes_clustered needs"):
+        load_balancing_config(BalancingStrategy.DROP_EXCLUDES_CLUSTERED, None)
+    with pytest.raises(FileNotFoundError):
+        ClusteringConfig.from_yaml(tmp_path / "missing.yaml")
+
+
+def test_clustering_config_accepts_the_ic1_file(tmp_path):
+    """The ic1 clustering file (or its inline copy) loads and validates."""
+    path = tmp_path / "clustering.yaml"
+    path.write_text(_clustering_text(), encoding="utf-8")
+    config = ClusteringConfig.from_yaml(path)
+    assert config.embedding_backend == "fastembed"
+    assert config.embedding_model
+    assert config.n_clusters == 6
+
+
+def test_clustering_config_defaults():
+    """Only the model and the cluster count are required."""
+    config = ClusteringConfig(embedding_model="m", n_clusters=6)
+    assert config.min_cluster_size == 15
+    assert config.min_val_per_cluster == 2
+    assert config.pca_components == 30
+    assert config.kmeans_n_init == 10
+    assert config.embedding_batch_size == 64
+    assert config.top_terms == 8
+
+
+@pytest.mark.parametrize("n_clusters", [1, 10])
+def test_clustering_n_clusters_outside_two_to_nine_is_rejected(n_clusters):
+    """Fewer than two clusters, or ten or more, is an error."""
+    with pytest.raises(ValidationError):
+        ClusteringConfig(embedding_model="m", n_clusters=n_clusters)
+
+
+@pytest.mark.parametrize("n_clusters", [2, 9])
+def test_clustering_n_clusters_bounds_are_accepted(n_clusters):
+    """The bounds 2 and 9 are allowed."""
+    config = ClusteringConfig(embedding_model="m", n_clusters=n_clusters)
+    assert config.n_clusters == n_clusters
+
+
+def test_clustering_min_cluster_size_must_cover_min_val():
+    """A cluster merged up to the minimum size must be able to fill its val share."""
+    with pytest.raises(ValidationError, match="min_cluster_size"):
+        ClusteringConfig(
+            embedding_model="m",
+            n_clusters=6,
+            min_cluster_size=2,
+            min_val_per_cluster=3,
+        )
+
+
+def test_clustering_config_rejects_unknown_key():
+    """A misspelt key is an error, as for the other configs."""
+    with pytest.raises(ValidationError, match="bogus"):
+        ClusteringConfig.model_validate(_clustering(bogus=1))
+
+
+def test_clustering_config_rejects_other_backends():
+    """Only fastembed is supported for now."""
+    with pytest.raises(ValidationError):
+        ClusteringConfig.model_validate(_clustering(embedding_backend="openai"))
+
+
+def test_clustering_strategy_params_hold_the_config_and_code_version():
+    """The clustering settings are part of the stored set's identity."""
+    config = ClusteringConfig.model_validate(_clustering())
+    params = balancing_strategy_params(
+        BalancingStrategy.DROP_EXCLUDES_CLUSTERED, config
+    )
+    assert params["code_version"] == 1
+    assert params["config"]["n_clusters"] == 6
+    assert params["config"]["embedding_model"] == config.embedding_model
 
 
 def test_load_balancing_config_reads_the_synthesize_file(tmp_path):
@@ -229,6 +341,14 @@ def test_clustered_strategy_needs_a_config_path_too():
     """The config rule covers every strategy that reads a config file."""
     with pytest.raises(ValidationError, match="drop_excludes_clustered needs"):
         OptimisationConfig(**_config_settings("drop_excludes_clustered", None))
+
+
+def test_clustered_strategy_accepts_a_config_path():
+    """With a path the clustered strategy validates."""
+    config = OptimisationConfig(
+        **_config_settings("drop_excludes_clustered", "configs/clustering_config.yaml")
+    )
+    assert config.balancing_strategy == BalancingStrategy.DROP_EXCLUDES_CLUSTERED
 
 
 def test_config_path_is_kept_as_given():

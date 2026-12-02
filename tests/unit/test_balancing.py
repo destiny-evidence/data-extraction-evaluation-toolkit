@@ -10,6 +10,9 @@ from loguru import logger
 from deet.data_models.enums import BalancingStrategy
 from deet.exceptions import SplitsValidationError
 from deet.optimisers.balancing import BalancingContext, get_balancer
+from deet.optimisers.balancing.drop_excludes_clustered import (
+    balance_drop_excludes_clustered,
+)
 from deet.optimisers.balancing.drop_excludes_random import (
     balance_drop_excludes_random,
 )
@@ -127,10 +130,16 @@ def test_drop_excludes_random_raises_when_a_side_has_no_includes():
         )
 
 
-def test_drop_excludes_clustered_raises_not_implemented():
-    """The placeholder strategy raises through the registry."""
+def test_registry_maps_clustered_to_its_balancer():
+    """The clustered strategy is registered to the real balancer, not a stub."""
     balancer = get_balancer(BalancingStrategy.DROP_EXCLUDES_CLUSTERED)
-    with pytest.raises(NotImplementedError, match="drop_excludes_clustered"):
+    assert balancer is balance_drop_excludes_clustered
+
+
+def test_clustered_balancer_needs_a_clustering_config():
+    """Without its config the clustered balancer fails before any work is done."""
+    balancer = get_balancer(BalancingStrategy.DROP_EXCLUDES_CLUSTERED)
+    with pytest.raises(TypeError, match="ClusteringConfig"):
         balancer([1], [2], {1: True, 2: False}, random.Random(0), _context())  # noqa: S311
 
 

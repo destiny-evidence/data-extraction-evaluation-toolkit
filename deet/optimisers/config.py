@@ -73,16 +73,17 @@ class OptimisationConfig(BaseModel):
             " resampling_includes (repeat includes until both labels have equal"
             " counts); drop_excludes_random (drop random excludes until both labels"
             " have equal counts); synthesize_includes (an LLM rewrites include"
-            " abstracts; needs balancing_config_path); drop_excludes_clustered (not"
-            " implemented yet)."
+            " abstracts; needs balancing_config_path); drop_excludes_clustered (embed"
+            " and cluster the excludes, then drop them evenly per cluster; needs"
+            " balancing_config_path)."
         ),
     )
     balancing_config_path: Path | None = Field(
         default=None,
         description=(
             "YAML file with the settings of the balancing strategy (relative to the"
-            " project root, like seed_prompt_path). Required for synthesize_includes,"
-            " not allowed for the other strategies."
+            " project root, like seed_prompt_path). Required for synthesize_includes"
+            " and drop_excludes_clustered, not allowed for the other strategies."
         ),
     )
     metric: str = Field(

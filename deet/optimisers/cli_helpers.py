@@ -19,7 +19,11 @@ from deet.data_models.processed_gold_standard_annotations import ProcessedAnnota
 from deet.data_models.project import DeetProject, ExperimentArtefacts
 from deet.evaluators.gold_standard_llm_evaluator import GoldStandardLLMEvaluator
 from deet.evaluators.metrics import EvaluationMetricSettings
-from deet.exceptions import SplitsValidationError, SynthesisFailedError
+from deet.exceptions import (
+    ClusteringFailedError,
+    SplitsValidationError,
+    SynthesisFailedError,
+)
 from deet.extractors.base_extractor import DataExtractionConfig, ExtractionMethod
 from deet.extractors.cli_helpers import load_or_init_config, prepare_documents
 from deet.extractors.extractor_registry import get_data_extractor
@@ -89,8 +93,6 @@ def _load_balancing_config(opt_config: OptimisationConfig) -> BalancingConfig | 
         fail_with_message(f"YAML Syntax Error in {path}:\n{e}")
     except ValidationError as e:
         fail_with_message(f"Balancing config validation error in {path}:\n{e}")
-    except NotImplementedError as e:
-        fail_with_message(str(e))
 
 
 def _require_development_stage(deet_project: DeetProject) -> Any:  # noqa: ANN401
@@ -271,12 +273,17 @@ def _load_or_create_splits(  # noqa: PLR0913, PLR0917
         config=balancing_config,
         workdir=folder / PARTIAL_DIR_NAME,
         seed=opt_config.seed,
+        cache_dir=folder.parent,
     )
     try:
         splits, balanced = _create_splits(
             opt_config, strata, attribute_id, source_stage, context
         )
-    except (NotImplementedError, SplitsValidationError, SynthesisFailedError) as e:
+    except (
+        SplitsValidationError,
+        SynthesisFailedError,
+        ClusteringFailedError,
+    ) as e:
         fail_with_message(str(e))
     save_splits(
         folder,

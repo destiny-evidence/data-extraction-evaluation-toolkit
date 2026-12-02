@@ -11,8 +11,14 @@ Layout, under the project's ``train_val_splits_dir``::
             manifest.json                  written last (marks a complete set)
             synthetic_examples.csv         synthetic includes (synthesize_includes)
             balancing_config.yaml          copy of the balancing config file
+            clusters.csv                   exclude clusters (drop_excludes_clustered)
+            cluster_summary.csv            per-cluster summary (drop_excludes_clustered)
+            balancing_report.json          quotas, repairs and warnings (clustered)
             _partial/                      checkpoints of an unfinished run (removed)
             <extra files from the balancer>
+
+The embedding cache of the clustered strategy is one level up, in the development
+folder, so it is shared by every clustering setting that uses the same model.
 
 A stored set is reused only after it is checked against the current settings and
 gold labels. A mismatch raises ``StoredSplitsMismatchError``: it is never silently
@@ -20,7 +26,6 @@ reused or silently regenerated.
 """
 
 import csv
-import hashlib
 import io
 import json
 import shutil
@@ -38,6 +43,8 @@ from deet.optimisers.balancing.base import (
     PARTIAL_DIR_NAME,
     SyntheticExample,
 )
+from deet.optimisers.balancing.canonical import canonical_json as _canonical
+from deet.optimisers.balancing.canonical import short_hash as _short_hash
 from deet.optimisers.balancing.configs import CONFIG_MODELS
 from deet.optimisers.splits import OptimisationSplits
 
@@ -48,6 +55,9 @@ LABELS_NAME = "labels.json"
 MANIFEST_NAME = "manifest.json"
 SYNTHETIC_NAME = "synthetic_examples.csv"
 BALANCING_CONFIG_NAME = "balancing_config.yaml"
+CLUSTERS_NAME = "clusters.csv"
+CLUSTER_SUMMARY_NAME = "cluster_summary.csv"
+BALANCING_REPORT_NAME = "balancing_report.json"
 RESERVED_NAMES = frozenset(
     {
         SPLITS_NAME,
@@ -57,6 +67,7 @@ RESERVED_NAMES = frozenset(
         BALANCING_CONFIG_NAME,
     }
 )
+CLUSTER_COLUMNS = ["doc_id", "cluster", "original_side", "final_side"]
 SYNTHETIC_COLUMNS = [
     "synthetic_id",
     "source_doc_id",
@@ -80,16 +91,6 @@ class StoredSplits:
 
     splits: OptimisationSplits
     synthetic_examples: list[SyntheticExample]
-
-
-def _canonical(obj: Any) -> str:  # noqa: ANN401
-    """Return the canonical JSON text used for hashing."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-
-
-def _short_hash(text: str) -> str:
-    """Return the first 8 hex characters of the SHA-256 of ``text``."""
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 
 
 def _snapshot_content(evaluation_splits_path: Path) -> str:
@@ -233,6 +234,69 @@ def _synthetic_problems(
     return problems
 
 
+def _clustering_problems(
+    strategy_dir: Path,
+    stored_labels: Mapping[str, str],
+    splits: OptimisationSplits,
+) -> list[str]:
+    """
+    Check the stored cluster files of ``drop_excludes_clustered`` against the splits.
+
+    Every stored exclude must have one row in ``clusters.csv``, with a cluster below
+    the report's ``k_effective``, and its ``final_side`` must be the side it is in.
+    """
+    missing = [
+        name
+        for name in (CLUSTERS_NAME, BALANCING_REPORT_NAME)
+        if not (strategy_dir / name).exists()
+    ]
+    if missing:
+        return [f"{', '.join(missing)} missing"]
+    try:
+        k_effective = int(
+            _read_json(strategy_dir / BALANCING_REPORT_NAME)["k_effective"]
+        )
+    except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
+        return [f"{BALANCING_REPORT_NAME} is not valid: {e}"]
+
+    with (strategy_dir / CLUSTERS_NAME).open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != CLUSTER_COLUMNS:
+            columns_msg = (
+                f"{CLUSTERS_NAME} has columns {reader.fieldnames}, expected"
+                f" {CLUSTER_COLUMNS}"
+            )
+            return [columns_msg]
+        rows = list(reader)
+
+    problems: list[str] = []
+    final_side: dict[int, str] = {}
+    for row in rows:
+        try:
+            doc_id = int(row["doc_id"])
+            cluster = int(row["cluster"])
+        except (TypeError, ValueError):
+            problems.append(f"{CLUSTERS_NAME} has a row that is not a number")
+            continue
+        if not 0 <= cluster < k_effective:
+            problems.append(f"document {doc_id} is in cluster {cluster}, not in range")
+        final_side[doc_id] = row["final_side"]
+
+    stored_excludes = {
+        int(doc_id) for doc_id, value in stored_labels.items() if value == "exclude"
+    }
+    if len(rows) != len(final_side) or set(final_side) != stored_excludes:
+        problems.append(f"the documents in {CLUSTERS_NAME} are not the stored excludes")
+    for side, ids in (("train", splits.train_ids), ("val", splits.val_ids)):
+        problems.extend(
+            f"exclude {doc_id} is on the {side} side but"
+            f" {CLUSTERS_NAME} says {final_side.get(doc_id)!r}"
+            for doc_id in ids
+            if doc_id in stored_excludes and final_side.get(doc_id) != side
+        )
+    return problems
+
+
 def _verify(  # noqa: PLR0913
     strategy_dir: Path,
     splits: OptimisationSplits,
@@ -288,6 +352,11 @@ def _verify(  # noqa: PLR0913
     if unknown:
         problems.append(f"{len(unknown)} stored IDs have no label, e.g. {unknown[:5]}")
     problems.extend(_synthetic_problems(splits, stored_labels, synthetic_examples))
+
+    if params["strategy"] == BalancingStrategy.DROP_EXCLUDES_CLUSTERED.value:
+        problems.extend(
+            _clustering_problems(strategy_dir, stored_labels, splits),
+        )
 
     if problems:
         reasons = "; ".join(problems)

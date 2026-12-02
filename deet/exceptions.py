@@ -174,3 +174,7 @@ class SplitsValidationError(Exception):
 
 class SynthesisFailedError(Exception):
     """Raised when synthetic optimiser examples cannot be made within their limits."""
+
+
+class ClusteringFailedError(Exception):
+    """Raised when the exclude embeddings or clusters for balancing cannot be made."""

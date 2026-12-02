@@ -23,6 +23,9 @@ class BalancingContext:
     # Folder for checkpoints. Created lazily by a strategy that needs it.
     workdir: Path
     seed: int
+    # Folder shared by all strategies of one development set, for caches such as the
+    # exclude embeddings. None = do not cache.
+    cache_dir: Path | None = None
 
 
 class SyntheticExample(BaseModel):

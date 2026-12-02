@@ -1,17 +1,27 @@
 """Stored optimiser train and val sets: layout, reuse and verification."""
 
+import csv
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 import typer
+import yaml
 
 from deet.data_models.base import AttributeType
 from deet.data_models.enums import BALANCING_STRATEGIES_WITH_CONFIG, BalancingStrategy
+from deet.exceptions import ClusteringFailedError
 from deet.optimisers import cli_helpers
-from deet.optimisers.balancing.base import SyntheticExample
-from deet.optimisers.balancing.configs import MutationConfig, balancing_strategy_params
+from deet.optimisers.balancing import embeddings
+from deet.optimisers.balancing.base import BalancingContext, SyntheticExample
+from deet.optimisers.balancing.configs import (
+    ClusteringConfig,
+    MutationConfig,
+    balancing_strategy_params,
+)
 from deet.optimisers.config import GEPAConfig, OptimisationConfig
 from deet.optimisers.program import attribute_field_name
 from deet.optimisers.splits import OptimisationSplits
@@ -325,13 +335,233 @@ def test_incomplete_set_is_rebuilt_in_place(tmp_path, monkeypatch):
     assert len(list((tmp_path / "train-val_splits").rglob("manifest.json"))) == 1
 
 
-def test_unimplemented_strategy_creates_no_folder(tmp_path, monkeypatch):
-    """The placeholder strategy fails before any train-val folder is written."""
+def test_clustering_failure_creates_no_set_files(tmp_path, monkeypatch):
+    """If the embedder is unavailable, no splits, labels or manifest are written."""
     project = _project(tmp_path)
-    strategy = BalancingStrategy.DROP_EXCLUDES_CLUSTERED
+    opt_config, _ = _clustered_opt_config(tmp_path)
+
+    def no_fastembed(model_name):
+        msg = "needs the semantic extra"
+        raise ClusteringFailedError(msg)
+
+    monkeypatch.setattr(embeddings, "_load_model", no_fastembed)
     with pytest.raises(typer.Exit):
-        _run(project, _opt_config(strategy), monkeypatch, [])
-    assert not (tmp_path / "train-val_splits").exists()
+        _run_clustered(project, opt_config, _clustering_config(), monkeypatch)
+    assert not list((tmp_path / "train-val_splits").rglob("splits.json"))
+    assert not list((tmp_path / "train-val_splits").rglob("manifest.json"))
+
+
+# Stored sets of drop_excludes_clustered: artefacts, cache location and checks.
+
+CLUSTER_YAML = """\
+embedding_backend: fastembed
+embedding_model: fake-model
+n_clusters: 3
+min_cluster_size: 2
+min_val_per_cluster: 1
+pca_components: null
+kmeans_n_init: 2
+"""
+CLUSTER_STORE_FILES = {
+    "splits.json",
+    "labels.json",
+    "manifest.json",
+    "balancing_config.yaml",
+    "clusters.csv",
+    "cluster_summary.csv",
+    "balancing_report.json",
+}
+
+
+def _clustering_config() -> ClusteringConfig:
+    return ClusteringConfig.model_validate(yaml.safe_load(CLUSTER_YAML))
+
+
+def _clustered_opt_config(tmp_path) -> tuple[OptimisationConfig, Path]:
+    config_path = tmp_path / "clustering.yaml"
+    config_path.write_text(CLUSTER_YAML, encoding="utf-8")
+    opt_config = OptimisationConfig(
+        val_fraction=0.25,
+        seed=42,
+        balancing_strategy=BalancingStrategy.DROP_EXCLUDES_CLUSTERED,
+        balancing_config_path=config_path,
+        gepa=GEPAConfig(
+            auto="light",
+            reflection_provider=LLMProvider.OLLAMA,
+            reflection_model="llama3",
+        ),
+    )
+    return opt_config, config_path
+
+
+class _CountingEmbedder:
+    """Counts how often a model is loaded and how many texts are embedded."""
+
+    def __init__(self) -> None:
+        self.loads = 0
+        self.texts = 0
+
+    def load(self, model_name):
+        del model_name
+        self.loads += 1
+        counter = self
+
+        class _Model:
+            def embed(self, texts):
+                for text in texts:
+                    counter.texts += 1
+                    seed = int(hashlib.sha256(text.encode("utf-8")).hexdigest()[:8], 16)
+                    yield np.random.default_rng(seed).normal(size=6)
+
+        return _Model()
+
+
+def _run_clustered(project, opt_config, cfg, monkeypatch):
+    """Run the CLI flow for the clustered strategy with the given clustering config."""
+    return cli_helpers._load_or_create_splits(
+        project, opt_config, _examples(), _processed(), "development", cfg
+    )
+
+
+def _clustered_set(tmp_path, monkeypatch):
+    """Build and save one clustered set through the real create path."""
+    eval_path = _write_eval(tmp_path / "evaluation_splits.json")
+    config = _clustering_config()
+    config_path = tmp_path / "clustering.yaml"
+    config_path.write_text(CLUSTER_YAML, encoding="utf-8")
+    params = {
+        **PARAMS,
+        "strategy": "drop_excludes_clustered",
+        "strategy_params": balancing_strategy_params(
+            BalancingStrategy.DROP_EXCLUDES_CLUSTERED, config
+        ),
+    }
+    labels = _label_text(_labels())
+    snapshot_hash, params_hash = store_key(eval_path, params)
+    folder = strategy_dir(
+        tmp_path / "train-val_splits",
+        len(DOC_IDS),
+        BalancingStrategy.DROP_EXCLUDES_CLUSTERED,
+        snapshot_hash,
+        params_hash,
+    )
+    context = BalancingContext(
+        texts={doc_id: f"Abstract {doc_id}." for doc_id in DOC_IDS},
+        config=config,
+        workdir=folder / "_partial",
+        seed=params["seed"],
+        cache_dir=folder.parent,
+    )
+    splits, balanced = OptimisationSplits.create_with_artefacts(
+        DOC_IDS,
+        val_fraction=params["val_fraction"],
+        seed=params["seed"],
+        source_stage="development",
+        strata=_labels(),
+        stratified_on_attribute_id=ATTRIBUTE_ID,
+        balancing_strategy=BalancingStrategy.DROP_EXCLUDES_CLUSTERED,
+        balancing_context=context,
+    )
+    save_splits(
+        folder,
+        splits,
+        params=params,
+        labels=labels,
+        evaluation_splits_path=eval_path,
+        artefacts=balanced.artefacts,
+        balancing_config_path=config_path,
+    )
+    return folder, splits, params, labels, eval_path
+
+
+@pytest.fixture
+def fake_clustering_embedder(monkeypatch):
+    """Replace the fastembed model with a counting fake for the clustered tests."""
+    counter = _CountingEmbedder()
+    monkeypatch.setattr(embeddings, "_load_model", counter.load)
+    return counter
+
+
+def test_clustered_set_round_trips_with_its_artefacts(
+    tmp_path, fake_clustering_embedder
+):
+    """The splits and the three cluster files are stored and read back unchanged."""
+    folder, splits, params, labels, eval_path = _clustered_set(tmp_path, None)
+    assert {p.name for p in folder.iterdir()} >= CLUSTER_STORE_FILES
+    loaded = load_stored_splits(
+        folder, params=params, labels=labels, evaluation_splits_path=eval_path
+    )
+    assert loaded.splits == splits
+
+
+def test_clustered_embedding_cache_is_in_the_dev_folder(
+    tmp_path, fake_clustering_embedder
+):
+    """The vectors live one level above the strategy folder, not inside it."""
+    folder, *_ = _clustered_set(tmp_path, None)
+    assert list(folder.parent.glob("embeddings_*.npz"))
+    assert not list(folder.glob("embeddings_*.npz"))
+
+
+def test_removing_a_cluster_row_raises(tmp_path, fake_clustering_embedder):
+    """clusters.csv must have a row for every stored exclude."""
+    folder, _, params, labels, eval_path = _clustered_set(tmp_path, None)
+    clusters_path = folder / "clusters.csv"
+    lines = clusters_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    clusters_path.write_text("".join(lines[:-1]), encoding="utf-8")
+    with pytest.raises(StoredSplitsMismatchError, match="not the stored excludes"):
+        load_stored_splits(
+            folder, params=params, labels=labels, evaluation_splits_path=eval_path
+        )
+
+
+def test_changed_final_side_raises(tmp_path, fake_clustering_embedder):
+    """A row whose final_side names another side than the one it is on fails."""
+    folder, splits, params, labels, eval_path = _clustered_set(tmp_path, None)
+    clusters_path = folder / "clusters.csv"
+    with clusters_path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    train_exclude = next(r for r in rows if int(r["doc_id"]) in set(splits.train_ids))
+    train_exclude["final_side"] = "val"
+    with clusters_path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    with pytest.raises(StoredSplitsMismatchError, match="is on the train side"):
+        load_stored_splits(
+            folder, params=params, labels=labels, evaluation_splits_path=eval_path
+        )
+
+
+def test_clustered_pipeline_stores_then_reuses_without_embedding(
+    tmp_path, monkeypatch, fake_clustering_embedder
+):
+    """The first call embeds and stores; the second loads with no embedder call."""
+    project = _project(tmp_path)
+    opt_config, _ = _clustered_opt_config(tmp_path)
+
+    first_splits, _ = _run_clustered(
+        project, opt_config, _clustering_config(), monkeypatch
+    )
+    assert fake_clustering_embedder.loads == 1
+    assert fake_clustering_embedder.texts == 30  # the 30 excludes, once each
+
+    manifests = list((tmp_path / "train-val_splits").rglob("manifest.json"))
+    assert len(manifests) == 1
+    folder = manifests[0].parent
+    assert {p.name for p in folder.iterdir()} >= CLUSTER_STORE_FILES
+    dev_folder = folder.parent
+    assert list(dev_folder.glob("embeddings_*.npz"))
+    assert not list(folder.glob("embeddings_*.npz"))
+
+    fake_clustering_embedder.loads = 0
+    fake_clustering_embedder.texts = 0
+    second_splits, _ = _run_clustered(
+        project, opt_config, _clustering_config(), monkeypatch
+    )
+    assert second_splits == first_splits
+    assert fake_clustering_embedder.loads == 0
+    assert fake_clustering_embedder.texts == 0
 
 
 # Stored sets of synthesize_includes: synthetic examples, config snapshot, checks.

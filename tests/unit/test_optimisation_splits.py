@@ -186,9 +186,9 @@ def test_drop_excludes_random_gives_equal_counts_in_train_and_val():
     }
 
 
-def test_unimplemented_strategies_raise_on_split():
-    """The placeholder strategy cannot produce a split yet."""
-    with pytest.raises(NotImplementedError):
+def test_clustered_split_without_config_raises_type_error():
+    """The clustered strategy needs its config; a bare split call has none."""
+    with pytest.raises(TypeError, match="ClusteringConfig"):
         _split(
             strata=_imbalanced_labels(),
             balancing_strategy=BalancingStrategy.DROP_EXCLUDES_CLUSTERED,

@@ -2,10 +2,12 @@
 
 from deet.data_models.enums import BalancingStrategy
 from deet.optimisers.balancing.base import Balancer
+from deet.optimisers.balancing.drop_excludes_clustered import (
+    balance_drop_excludes_clustered,
+)
 from deet.optimisers.balancing.drop_excludes_random import (
     balance_drop_excludes_random,
 )
-from deet.optimisers.balancing.not_implemented import not_implemented
 from deet.optimisers.balancing.resampling_includes import (
     balance_resampling_includes,
 )
@@ -18,9 +20,7 @@ BALANCERS: dict[BalancingStrategy, Balancer] = {
     BalancingStrategy.NONE: balance_none,
     BalancingStrategy.RESAMPLING_INCLUDES: balance_resampling_includes,
     BalancingStrategy.DROP_EXCLUDES_RANDOM: balance_drop_excludes_random,
-    BalancingStrategy.DROP_EXCLUDES_CLUSTERED: not_implemented(
-        BalancingStrategy.DROP_EXCLUDES_CLUSTERED
-    ),
+    BalancingStrategy.DROP_EXCLUDES_CLUSTERED: balance_drop_excludes_clustered,
     BalancingStrategy.SYNTHESIZE_INCLUDES: balance_synthesize_includes,
 }
 
