@@ -19,6 +19,7 @@ from deet.data_models.processed_gold_standard_annotations import ProcessedAnnota
 from deet.data_models.project import DeetProject, ExperimentArtefacts
 from deet.evaluators.gold_standard_llm_evaluator import GoldStandardLLMEvaluator
 from deet.evaluators.metrics import EvaluationMetricSettings
+from deet.exceptions import SplitsValidationError
 from deet.extractors.base_extractor import DataExtractionConfig, ExtractionMethod
 from deet.extractors.cli_helpers import load_or_init_config, prepare_documents
 from deet.extractors.extractor_registry import get_data_extractor
@@ -34,7 +35,14 @@ from deet.optimisers.program import (
     predictor_instructions,
     save_program,
 )
-from deet.optimisers.splits import OptimisationSplits
+from deet.optimisers.splits import OptimisationSplits, include_flag
+from deet.optimisers.train_val_store import (
+    StoredSplitsMismatchError,
+    load_stored_splits,
+    save_splits,
+    store_key,
+    strategy_dir,
+)
 from deet.optimisers.usage import UsageMonitor, set_active_monitor
 from deet.ui import fail_with_message, notify
 
@@ -121,47 +129,123 @@ def _snapshot_metric(metric: str, artefacts: ExperimentArtefacts) -> None:
         fail_with_message(str(e))
 
 
+def _build_strata(
+    opt_config: OptimisationConfig,
+    examples: dict[int, Any],
+    processed: ProcessedAnnotationData,
+) -> tuple[dict[int, Any], int]:
+    """
+    Return the gold label of every example, and the id of the attribute it is.
+
+    The optimiser splits are always stratified on one attribute: a boolean one, or
+    any type when screening is on.
+    """
+    if len(processed.attributes) != 1 or (
+        not opt_config.screening
+        and processed.attributes[0].output_data_type != AttributeType.BOOL
+    ):
+        fail_with_message(
+            "Optimiser splits are stratified on one boolean attribute. Set"
+            " attribute_id to choose it and, for a non-boolean attribute, set"
+            " screening: true."
+        )
+    attribute = processed.attributes[0]
+    field = attribute_field_name(attribute, screening=opt_config.screening)
+    strata = {doc_id: ex[field] for doc_id, ex in examples.items()}
+    return strata, attribute.attribute_id
+
+
 def _create_splits(
+    opt_config: OptimisationConfig,
+    strata: dict[int, Any],
+    attribute_id: int,
+    source_stage: str,
+) -> tuple[OptimisationSplits, dict[str, str]]:
+    """Split the development documents and balance them, as the config says."""
+    return OptimisationSplits.create_with_artefacts(
+        list(strata),
+        val_fraction=opt_config.val_fraction,
+        seed=opt_config.seed,
+        source_stage=source_stage,
+        strata=strata,
+        stratified_on_attribute_id=attribute_id,
+        balancing_strategy=opt_config.balancing_strategy,
+    )
+
+
+def _store_params(opt_config: OptimisationConfig, attribute_id: int) -> dict[str, Any]:
+    """Return the settings that identify a stored train/val set."""
+    return {
+        "strategy": opt_config.balancing_strategy.value,
+        "seed": opt_config.seed,
+        "val_fraction": opt_config.val_fraction,
+        "attribute_id": attribute_id,
+        "screening": opt_config.screening,
+        "strategy_params": {},
+    }
+
+
+def _load_or_create_splits(
+    deet_project: DeetProject,
     opt_config: OptimisationConfig,
     examples: dict[int, Any],
     processed: ProcessedAnnotationData,
     source_stage: str,
 ) -> OptimisationSplits:
     """
-    Split the development documents into optimiser train and val sets.
+    Return the stored train/val sets for these settings, creating them if needed.
 
-    Stratifies on the label when there is exactly one boolean attribute.
+    Used for every balancing strategy. An unimplemented strategy fails before
+    any folder is written.
     """
-    strata: dict[int, Any] | None = None
-    stratified_on: int | None = None
-    if opt_config.stratify:
-        if len(processed.attributes) == 1 and (
-            opt_config.screening
-            or processed.attributes[0].output_data_type == AttributeType.BOOL
-        ):
-            attribute = processed.attributes[0]
-            field = attribute_field_name(attribute, screening=opt_config.screening)
-            strata = {doc_id: ex[field] for doc_id, ex in examples.items()}
-            stratified_on = attribute.attribute_id
-        else:
-            logger.info("Not stratifying: needs exactly one boolean attribute.")
-
-    if opt_config.balance and strata is None:
-        fail_with_message(
-            "balance: true needs stratification on one boolean attribute, but"
-            " stratification was skipped (see the log above). Refusing to run"
-            " unbalanced."
-        )
-
-    return OptimisationSplits.create(
-        list(examples),
-        val_fraction=opt_config.val_fraction,
-        seed=opt_config.seed,
-        source_stage=source_stage,
-        strata=strata,
-        stratified_on_attribute_id=stratified_on,
-        balance=opt_config.balance and strata is not None,
+    strata, attribute_id = _build_strata(opt_config, examples, processed)
+    try:
+        labels = {
+            doc_id: "include" if include_flag(value) else "exclude"
+            for doc_id, value in strata.items()
+        }
+    except SplitsValidationError as e:
+        fail_with_message(str(e))
+    params = _store_params(opt_config, attribute_id)
+    evaluation_splits_path = deet_project.evaluation_splits_path
+    snapshot_hash, params_hash = store_key(evaluation_splits_path, params)
+    folder = strategy_dir(
+        deet_project.train_val_splits_dir,
+        len(strata),
+        opt_config.balancing_strategy,
+        snapshot_hash,
+        params_hash,
     )
+
+    try:
+        stored = load_stored_splits(
+            folder,
+            params=params,
+            labels=labels,
+            evaluation_splits_path=evaluation_splits_path,
+        )
+    except StoredSplitsMismatchError as e:
+        fail_with_message(str(e))
+    if stored is not None:
+        notify(f"Loaded stored train/val sets from {folder}")
+        return stored
+
+    try:
+        splits, artefacts = _create_splits(
+            opt_config, strata, attribute_id, source_stage
+        )
+    except NotImplementedError as e:
+        fail_with_message(str(e))
+    save_splits(
+        folder,
+        splits,
+        params=params,
+        labels=labels,
+        evaluation_splits_path=evaluation_splits_path,
+        artefacts=artefacts,
+    )
+    notify(f"Stored train/val sets in {folder}")
+    return splits
 
 
 def _build_seed(
@@ -376,8 +460,12 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
         config.default_context_type,
         screening=opt_config.screening,
     )
-    splits = _create_splits(
-        opt_config, examples, processed, str(strategy.splits.current_stage)
+    splits = _load_or_create_splits(
+        deet_project,
+        opt_config,
+        examples,
+        processed,
+        str(strategy.splits.current_stage),
     )
     splits.dump_to_json(artefacts.optimisation_splits_snapshot)
     artefacts.optimisation_config_snapshot.write_text(
@@ -387,7 +475,7 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
     notify(
         f"Optimiser split: {len(splits.train_ids)} train,"
         f" {len(splits.val_ids)} val documents"
-        f" ({'balanced' if splits.balanced else 'unbalanced'})."
+        f" (balancing_strategy: {splits.balancing_strategy.value})."
     )
 
     seed = _build_seed(opt_config, config, processed)

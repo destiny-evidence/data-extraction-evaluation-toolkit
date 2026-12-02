@@ -4,6 +4,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
+from deet.data_models.enums import BalancingStrategy
 from deet.optimisers.config import GEPAConfig, OptimisationConfig, SeedPrompt
 from deet.settings import LLMProvider
 
@@ -98,14 +99,48 @@ def test_seed_prompt_from_missing_file_raises(tmp_path):
         SeedPrompt.from_yaml(tmp_path / "missing.yaml")
 
 
-def test_balance_without_stratify_is_rejected():
-    """Balancing needs stratification, so balance with stratify off fails validation."""
-    gepa = GEPAConfig(auto="light", **REFLECTION)
+def _config(**kwargs) -> OptimisationConfig:
+    return OptimisationConfig(gepa=GEPAConfig(auto="light", **REFLECTION), **kwargs)
+
+
+def test_balancing_strategy_defaults_to_none():
+    """Balancing is opt-in: the default is `none`."""
+    assert _config().balancing_strategy == BalancingStrategy.NONE
+
+
+@pytest.mark.parametrize("strategy", list(BalancingStrategy))
+def test_each_balancing_strategy_string_parses(strategy):
+    """Every strategy is accepted by its string value."""
+    assert _config(balancing_strategy=strategy.value).balancing_strategy == strategy
+
+
+def test_unknown_balancing_strategy_is_rejected():
+    """A misspelt strategy fails validation rather than running unbalanced."""
     with pytest.raises(ValidationError):
-        OptimisationConfig(gepa=gepa, balance=True, stratify=False)
+        _config(balancing_strategy="resampling")
 
 
-def test_balance_defaults_to_off():
-    """Balancing is opt-in."""
-    gepa = GEPAConfig(auto="light", **REFLECTION)
-    assert OptimisationConfig(gepa=gepa).balance is False
+@pytest.mark.parametrize(
+    "removed",
+    [{"balance": True}, {"balance": False}, {"stratify": True}, {"stratify": False}],
+)
+def test_removed_keys_are_rejected_from_yaml(removed):
+    """Old keys are ignored silently by pydantic, so they must fail loudly."""
+    data = {"gepa": {"auto": "light", **REFLECTION}, **removed}
+    with pytest.raises(ValidationError, match="balancing_strategy"):
+        OptimisationConfig.model_validate(data)
+
+
+@pytest.mark.parametrize(
+    ("strategy", "folder"),
+    [
+        (BalancingStrategy.NONE, "unbalanced"),
+        (BalancingStrategy.RESAMPLING_INCLUDES, "resampling_includes"),
+        (BalancingStrategy.DROP_EXCLUDES_RANDOM, "drop_excludes_random"),
+        (BalancingStrategy.DROP_EXCLUDES_CLUSTERED, "drop_excludes_clustered"),
+        (BalancingStrategy.SYNTHESIZE_INCLUDES, "synthesize_includes"),
+    ],
+)
+def test_folder_name_of_each_strategy(strategy, folder):
+    """`none` is stored as `unbalanced`; the others use their value."""
+    assert strategy.folder_name == folder

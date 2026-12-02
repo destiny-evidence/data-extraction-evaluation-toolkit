@@ -27,6 +27,21 @@ class EvaluationStrategyName(StrEnum):
     DEV_VAL_TEST = auto()
 
 
+class BalancingStrategy(StrEnum):
+    """How the optimiser train and val sets are balanced after the stratified split."""
+
+    NONE = "none"
+    RESAMPLING_INCLUDES = "resampling_includes"
+    DROP_EXCLUDES_RANDOM = "drop_excludes_random"
+    DROP_EXCLUDES_CLUSTERED = "drop_excludes_clustered"
+    SYNTHESIZE_INCLUDES = "synthesize_includes"
+
+    @property
+    def folder_name(self) -> str:
+        """Name used for the strategy folder: `none` is stored as `unbalanced`."""
+        return "unbalanced" if self is BalancingStrategy.NONE else self.value
+
+
 class OptimiserName(StrEnum):
     """
     Supported automated prompt optimisers.

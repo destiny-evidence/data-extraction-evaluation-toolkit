@@ -165,6 +165,11 @@ class DeetProject(BaseModel):
         return self.root / "evaluation_splits.json"
 
     @property
+    def train_val_splits_dir(self) -> Path:
+        """Return path to the folder holding the stored optimiser train/val sets."""
+        return self.root / "train-val_splits"
+
+    @property
     def gold_standard_data_abspath(self) -> Path:
         """
         Return a usable path to the gold-standard data.

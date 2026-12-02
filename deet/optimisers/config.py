@@ -6,7 +6,7 @@ from typing import Literal, Self
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from deet.data_models.enums import OptimiserName
+from deet.data_models.enums import BalancingStrategy, OptimiserName
 from deet.settings import LLMProvider
 
 
@@ -61,12 +61,15 @@ class OptimisationConfig(BaseModel):
     optimiser: OptimiserName = OptimiserName.GEPA
     val_fraction: float = Field(default=0.3, gt=0.0, lt=1.0)
     seed: int = 42
-    stratify: bool = True
-    balance: bool = Field(
-        default=False,
+    balancing_strategy: BalancingStrategy = Field(
+        default=BalancingStrategy.NONE,
         description=(
-            "Oversample the minority label in the optimiser trainset and valset"
-            " (by repeating IDs). Needs stratify: true."
+            "How to balance the optimiser train and val sets after the split, which"
+            " is always stratified on the gold label. One of: none (no balancing);"
+            " resampling_includes (repeat includes until both labels have equal"
+            " counts); drop_excludes_random (drop random excludes until both labels"
+            " have equal counts); drop_excludes_clustered and synthesize_includes"
+            " (not implemented yet)."
         ),
     )
     metric: str = Field(
@@ -101,13 +104,22 @@ class OptimisationConfig(BaseModel):
     )
     gepa: GEPAConfig
 
-    @model_validator(mode="after")
-    def balance_needs_stratify(self) -> Self:
-        """Balancing pads strata, so it needs stratification to be on."""
-        if self.balance and not self.stratify:
-            msg = "balance: true needs stratify: true."
+    @model_validator(mode="before")
+    @classmethod
+    def reject_removed_keys(cls, data: object) -> object:
+        """
+        Fail on the removed keys, which pydantic would otherwise ignore silently.
+
+        An old config with `balance: true` or `stratify: false` would then run with
+        different behaviour and no warning.
+        """
+        if isinstance(data, dict) and ("balance" in data or "stratify" in data):
+            msg = (
+                "`balance` was replaced by `balancing_strategy`; `stratify` was"
+                " removed because splits are always stratified."
+            )
             raise ValueError(msg)
-        return self
+        return data
 
     @model_validator(mode="after")
     def attribute_id_needs_seed(self) -> Self:
