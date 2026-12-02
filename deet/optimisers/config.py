@@ -6,7 +6,11 @@ from typing import Literal, Self
 import yaml
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from deet.data_models.enums import BalancingStrategy, OptimiserName
+from deet.data_models.enums import (
+    BALANCING_STRATEGIES_WITH_CONFIG,
+    BalancingStrategy,
+    OptimiserName,
+)
 from deet.settings import LLMProvider
 
 
@@ -68,8 +72,17 @@ class OptimisationConfig(BaseModel):
             " is always stratified on the gold label. One of: none (no balancing);"
             " resampling_includes (repeat includes until both labels have equal"
             " counts); drop_excludes_random (drop random excludes until both labels"
-            " have equal counts); drop_excludes_clustered and synthesize_includes"
-            " (not implemented yet)."
+            " have equal counts); synthesize_includes (an LLM rewrites include"
+            " abstracts; needs balancing_config_path); drop_excludes_clustered (not"
+            " implemented yet)."
+        ),
+    )
+    balancing_config_path: Path | None = Field(
+        default=None,
+        description=(
+            "YAML file with the settings of the balancing strategy (relative to the"
+            " project root, like seed_prompt_path). Required for synthesize_includes,"
+            " not allowed for the other strategies."
         ),
     )
     metric: str = Field(
@@ -126,6 +139,24 @@ class OptimisationConfig(BaseModel):
         """Without a prompt csv, the seed file is the only source of the prompt."""
         if self.attribute_id is not None and self.seed_prompt_path is None:
             msg = "attribute_id needs seed_prompt_path."
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def balancing_config_matches_strategy(self) -> Self:
+        """Only the strategies with a config read one, and they must have one."""
+        needs_config = self.balancing_strategy in BALANCING_STRATEGIES_WITH_CONFIG
+        if needs_config and self.balancing_config_path is None:
+            msg = (
+                f"balancing_strategy {self.balancing_strategy.value} needs"
+                " balancing_config_path."
+            )
+            raise ValueError(msg)
+        if not needs_config and self.balancing_config_path is not None:
+            msg = (
+                "balancing_config_path is only for synthesize_includes, but"
+                f" balancing_strategy is {self.balancing_strategy.value}."
+            )
             raise ValueError(msg)
         return self
 

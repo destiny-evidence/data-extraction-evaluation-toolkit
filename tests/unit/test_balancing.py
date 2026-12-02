@@ -2,17 +2,23 @@
 
 import random
 from collections import Counter
+from pathlib import Path
 
 import pytest
 from loguru import logger
 
 from deet.data_models.enums import BalancingStrategy
 from deet.exceptions import SplitsValidationError
-from deet.optimisers.balancing import get_balancer
+from deet.optimisers.balancing import BalancingContext, get_balancer
 from deet.optimisers.balancing.drop_excludes_random import (
     balance_drop_excludes_random,
 )
 from deet.optimisers.balancing.unbalanced import balance_none
+
+
+def _context() -> BalancingContext:
+    """Return a context for strategies that need no texts or config."""
+    return BalancingContext(texts={}, config=None, workdir=Path("unused"), seed=0)
 
 
 def _labels(n_include: int, n_exclude: int) -> dict[int, bool]:
@@ -32,19 +38,30 @@ def _counts(ids: list[int], is_include: dict[int, bool]) -> Counter:
     return Counter(is_include[doc_id] for doc_id in ids)
 
 
+def _drop(train, val, is_include, rng):
+    return balance_drop_excludes_random(train, val, is_include, rng, _context())
+
+
 def test_unbalanced_returns_sorted_copies_unchanged():
     """`none` returns both sets sorted and otherwise untouched."""
-    result = balance_none([3, 1, 2], [9, 7], _labels(2, 5), random.Random(0))  # noqa: S311
+    result = balance_none(
+        [3, 1, 2],
+        [9, 7],
+        _labels(2, 5),
+        random.Random(0),  # noqa: S311
+        _context(),
+    )
     assert result.train_ids == [1, 2, 3]
     assert result.val_ids == [7, 9]
     assert result.artefacts == {}
+    assert result.synthetic_examples == []
 
 
 def test_unbalanced_consumes_no_random_values():
     """`none` leaves the random generator in the same state."""
     rng = random.Random(3)  # noqa: S311
     before = rng.getstate()
-    balance_none([1, 2], [3], _labels(1, 2), rng)
+    balance_none([1, 2], [3], _labels(1, 2), rng, _context())
     assert rng.getstate() == before
 
 
@@ -53,7 +70,7 @@ def test_drop_excludes_random_gives_equal_counts_per_side():
     is_include = _labels(10, 90)
     train = [d for d in is_include if d % 2 == 0]
     val = [d for d in is_include if d % 2 == 1]
-    result = balance_drop_excludes_random(train, val, is_include, random.Random(1))  # noqa: S311
+    result = _drop(train, val, is_include, random.Random(1))  # noqa: S311
 
     for side, ids in ((train, result.train_ids), (val, result.val_ids)):
         kept = _counts(ids, is_include)
@@ -67,12 +84,7 @@ def test_drop_excludes_random_is_deterministic_for_a_fixed_seed():
     train, val = _alternating_sides()
 
     def run(seed: int):
-        return balance_drop_excludes_random(
-            train,
-            val,
-            is_include,
-            random.Random(seed),  # noqa: S311
-        )
+        return _drop(train, val, is_include, random.Random(seed))  # noqa: S311
 
     assert run(5) == run(5)
     assert run(5).train_ids != run(6).train_ids
@@ -82,12 +94,7 @@ def test_drop_excludes_random_keeps_train_and_val_disjoint():
     """Dropping excludes never moves an ID between train and val."""
     is_include = _labels(10, 90)
     train, val = _alternating_sides()
-    result = balance_drop_excludes_random(
-        train,
-        val,
-        is_include,
-        random.Random(2),  # noqa: S311
-    )
+    result = _drop(train, val, is_include, random.Random(2))  # noqa: S311
     assert set(result.train_ids).isdisjoint(result.val_ids)
     assert set(result.train_ids) <= set(train)
     assert set(result.val_ids) <= set(val)
@@ -100,12 +107,7 @@ def test_drop_excludes_random_warns_and_keeps_all_excludes_when_fewer():
     messages: list[str] = []
     handle = logger.add(lambda m: messages.append(m.record["message"]), level="WARNING")
     try:
-        result = balance_drop_excludes_random(
-            ids,
-            ids,
-            is_include,
-            random.Random(0),  # noqa: S311
-        )
+        result = _drop(ids, ids, is_include, random.Random(0))  # noqa: S311
     finally:
         logger.remove(handle)
 
@@ -117,7 +119,7 @@ def test_drop_excludes_random_raises_when_a_side_has_no_includes():
     """A side with no includes cannot be balanced by dropping excludes."""
     is_include = _labels(0, 10)
     with pytest.raises(SplitsValidationError, match="train"):
-        balance_drop_excludes_random(
+        _drop(
             list(range(1, 6)),
             list(range(6, 11)),
             is_include,
@@ -125,15 +127,11 @@ def test_drop_excludes_random_raises_when_a_side_has_no_includes():
         )
 
 
-@pytest.mark.parametrize(
-    "strategy",
-    [BalancingStrategy.DROP_EXCLUDES_CLUSTERED, BalancingStrategy.SYNTHESIZE_INCLUDES],
-)
-def test_unimplemented_strategies_raise_not_implemented(strategy):
-    """The placeholder strategies raise through the registry."""
-    balancer = get_balancer(strategy)
-    with pytest.raises(NotImplementedError, match=strategy.value):
-        balancer([1], [2], {1: True, 2: False}, random.Random(0))  # noqa: S311
+def test_drop_excludes_clustered_raises_not_implemented():
+    """The placeholder strategy raises through the registry."""
+    balancer = get_balancer(BalancingStrategy.DROP_EXCLUDES_CLUSTERED)
+    with pytest.raises(NotImplementedError, match="drop_excludes_clustered"):
+        balancer([1], [2], {1: True, 2: False}, random.Random(0), _context())  # noqa: S311
 
 
 def test_registry_covers_every_strategy():

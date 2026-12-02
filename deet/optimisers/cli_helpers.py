@@ -19,14 +19,25 @@ from deet.data_models.processed_gold_standard_annotations import ProcessedAnnota
 from deet.data_models.project import DeetProject, ExperimentArtefacts
 from deet.evaluators.gold_standard_llm_evaluator import GoldStandardLLMEvaluator
 from deet.evaluators.metrics import EvaluationMetricSettings
-from deet.exceptions import SplitsValidationError
+from deet.exceptions import SplitsValidationError, SynthesisFailedError
 from deet.extractors.base_extractor import DataExtractionConfig, ExtractionMethod
 from deet.extractors.cli_helpers import load_or_init_config, prepare_documents
 from deet.extractors.extractor_registry import get_data_extractor
 from deet.optimisers import get_optimiser
+from deet.optimisers.balancing.base import (
+    PARTIAL_DIR_NAME,
+    BalancedSets,
+    BalancingContext,
+    SyntheticExample,
+)
+from deet.optimisers.balancing.configs import (
+    BalancingConfig,
+    balancing_strategy_params,
+    load_balancing_config,
+)
 from deet.optimisers.config import OptimisationConfig, SeedPrompt
 from deet.optimisers.dspy_setup import build_task_lm, require_dspy
-from deet.optimisers.examples import build_examples
+from deet.optimisers.examples import build_examples, build_synthetic_examples
 from deet.optimisers.metrics import get_metric, snapshot_metric
 from deet.optimisers.program import (
     attribute_field_name,
@@ -65,6 +76,21 @@ def _load_optimisation_config(path: Path) -> OptimisationConfig:
         fail_with_message(f"YAML Syntax Error in {path}:\n{e}")
     except ValidationError as e:
         fail_with_message(f"Optimisation config validation error in {path}:\n{e}")
+
+
+def _load_balancing_config(opt_config: OptimisationConfig) -> BalancingConfig | None:
+    """Load the balancing strategy's settings, or fail with an informative message."""
+    path = opt_config.balancing_config_path
+    try:
+        return load_balancing_config(opt_config.balancing_strategy, path)
+    except FileNotFoundError:
+        fail_with_message(f"Balancing config file not found: {path}")
+    except yaml.YAMLError as e:
+        fail_with_message(f"YAML Syntax Error in {path}:\n{e}")
+    except ValidationError as e:
+        fail_with_message(f"Balancing config validation error in {path}:\n{e}")
+    except NotImplementedError as e:
+        fail_with_message(str(e))
 
 
 def _require_development_stage(deet_project: DeetProject) -> Any:  # noqa: ANN401
@@ -160,7 +186,8 @@ def _create_splits(
     strata: dict[int, Any],
     attribute_id: int,
     source_stage: str,
-) -> tuple[OptimisationSplits, dict[str, str]]:
+    balancing_context: BalancingContext,
+) -> tuple[OptimisationSplits, BalancedSets]:
     """Split the development documents and balance them, as the config says."""
     return OptimisationSplits.create_with_artefacts(
         list(strata),
@@ -170,10 +197,15 @@ def _create_splits(
         strata=strata,
         stratified_on_attribute_id=attribute_id,
         balancing_strategy=opt_config.balancing_strategy,
+        balancing_context=balancing_context,
     )
 
 
-def _store_params(opt_config: OptimisationConfig, attribute_id: int) -> dict[str, Any]:
+def _store_params(
+    opt_config: OptimisationConfig,
+    attribute_id: int,
+    balancing_config: BalancingConfig | None,
+) -> dict[str, Any]:
     """Return the settings that identify a stored train/val set."""
     return {
         "strategy": opt_config.balancing_strategy.value,
@@ -181,22 +213,25 @@ def _store_params(opt_config: OptimisationConfig, attribute_id: int) -> dict[str
         "val_fraction": opt_config.val_fraction,
         "attribute_id": attribute_id,
         "screening": opt_config.screening,
-        "strategy_params": {},
+        "strategy_params": balancing_strategy_params(
+            opt_config.balancing_strategy, balancing_config
+        ),
     }
 
 
-def _load_or_create_splits(
+def _load_or_create_splits(  # noqa: PLR0913, PLR0917
     deet_project: DeetProject,
     opt_config: OptimisationConfig,
     examples: dict[int, Any],
     processed: ProcessedAnnotationData,
     source_stage: str,
-) -> OptimisationSplits:
+    balancing_config: BalancingConfig | None,
+) -> tuple[OptimisationSplits, list[SyntheticExample]]:
     """
     Return the stored train/val sets for these settings, creating them if needed.
 
     Used for every balancing strategy. An unimplemented strategy fails before
-    any folder is written.
+    any folder is written. Returns the splits and the synthetic examples they use.
     """
     strata, attribute_id = _build_strata(opt_config, examples, processed)
     try:
@@ -206,7 +241,7 @@ def _load_or_create_splits(
         }
     except SplitsValidationError as e:
         fail_with_message(str(e))
-    params = _store_params(opt_config, attribute_id)
+    params = _store_params(opt_config, attribute_id, balancing_config)
     evaluation_splits_path = deet_project.evaluation_splits_path
     snapshot_hash, params_hash = store_key(evaluation_splits_path, params)
     folder = strategy_dir(
@@ -228,13 +263,20 @@ def _load_or_create_splits(
         fail_with_message(str(e))
     if stored is not None:
         notify(f"Loaded stored train/val sets from {folder}")
-        return stored
+        return stored.splits, stored.synthetic_examples
 
+    texts = {doc_id: str(ex["context"]) for doc_id, ex in examples.items()}
+    context = BalancingContext(
+        texts=texts,
+        config=balancing_config,
+        workdir=folder / PARTIAL_DIR_NAME,
+        seed=opt_config.seed,
+    )
     try:
-        splits, artefacts = _create_splits(
-            opt_config, strata, attribute_id, source_stage
+        splits, balanced = _create_splits(
+            opt_config, strata, attribute_id, source_stage, context
         )
-    except NotImplementedError as e:
+    except (NotImplementedError, SplitsValidationError, SynthesisFailedError) as e:
         fail_with_message(str(e))
     save_splits(
         folder,
@@ -242,10 +284,12 @@ def _load_or_create_splits(
         params=params,
         labels=labels,
         evaluation_splits_path=evaluation_splits_path,
-        artefacts=artefacts,
+        artefacts=balanced.artefacts,
+        synthetic_examples=balanced.synthetic_examples,
+        balancing_config_path=opt_config.balancing_config_path,
     )
     notify(f"Stored train/val sets in {folder}")
-    return splits
+    return splits, balanced.synthetic_examples
 
 
 def _build_seed(
@@ -409,7 +453,7 @@ def run_optimisation_pipeline(  # noqa: PLR0913, PLR0917
         set_active_monitor(None)
 
 
-def _run_optimisation_pipeline(  # noqa: PLR0913
+def _run_optimisation_pipeline(  # noqa: PLR0913, PLR0915
     deet_project: DeetProject,
     optimisation_config_path: Path,
     config_path: Path | None,
@@ -421,6 +465,7 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
     """Run the optimisation pipeline. ``monitor`` must already be the active monitor."""
     _require_dspy_or_exit()
     opt_config = _load_optimisation_config(optimisation_config_path)
+    balancing_config = _load_balancing_config(opt_config)
     strategy = _require_development_stage(deet_project)
 
     processed = deet_project.process_data()
@@ -460,13 +505,15 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
         config.default_context_type,
         screening=opt_config.screening,
     )
-    splits = _load_or_create_splits(
+    splits, synthetic = _load_or_create_splits(
         deet_project,
         opt_config,
         examples,
         processed,
         str(strategy.splits.current_stage),
+        balancing_config,
     )
+    examples.update(build_synthetic_examples(synthetic, examples))
     splits.dump_to_json(artefacts.optimisation_splits_snapshot)
     artefacts.optimisation_config_snapshot.write_text(
         yaml.safe_dump(opt_config.model_dump(mode="json"), sort_keys=False),
@@ -477,6 +524,12 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
         f" {len(splits.val_ids)} val documents"
         f" (balancing_strategy: {splits.balancing_strategy.value})."
     )
+    if synthetic:
+        n_train = sum(1 for example in synthetic if example.side == "train")
+        notify(
+            f"{len(synthetic)} synthetic includes"
+            f" ({n_train} train, {len(synthetic) - n_train} val)."
+        )
 
     seed = _build_seed(opt_config, config, processed)
     if opt_config.seed_prompt_path is None:

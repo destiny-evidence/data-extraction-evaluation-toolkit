@@ -9,6 +9,9 @@ from deet.optimisers.balancing.not_implemented import not_implemented
 from deet.optimisers.balancing.resampling_includes import (
     balance_resampling_includes,
 )
+from deet.optimisers.balancing.synthesize_includes import (
+    balance_synthesize_includes,
+)
 from deet.optimisers.balancing.unbalanced import balance_none
 
 BALANCERS: dict[BalancingStrategy, Balancer] = {
@@ -18,9 +21,7 @@ BALANCERS: dict[BalancingStrategy, Balancer] = {
     BalancingStrategy.DROP_EXCLUDES_CLUSTERED: not_implemented(
         BalancingStrategy.DROP_EXCLUDES_CLUSTERED
     ),
-    BalancingStrategy.SYNTHESIZE_INCLUDES: not_implemented(
-        BalancingStrategy.SYNTHESIZE_INCLUDES
-    ),
+    BalancingStrategy.SYNTHESIZE_INCLUDES: balance_synthesize_includes,
 }
 
 

@@ -4,7 +4,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from deet.data_models.enums import BalancingStrategy
+from deet.data_models.enums import BALANCING_STRATEGIES_WITH_CONFIG, BalancingStrategy
 from deet.optimisers.config import GEPAConfig, OptimisationConfig, SeedPrompt
 from deet.settings import LLMProvider
 
@@ -110,8 +110,10 @@ def test_balancing_strategy_defaults_to_none():
 
 @pytest.mark.parametrize("strategy", list(BalancingStrategy))
 def test_each_balancing_strategy_string_parses(strategy):
-    """Every strategy is accepted by its string value."""
-    assert _config(balancing_strategy=strategy.value).balancing_strategy == strategy
+    """Every strategy is accepted by its value, with a config path if it needs one."""
+    path = "balancing.yaml" if strategy in BALANCING_STRATEGIES_WITH_CONFIG else None
+    config = _config(balancing_strategy=strategy.value, balancing_config_path=path)
+    assert config.balancing_strategy == strategy
 
 
 def test_unknown_balancing_strategy_is_rejected():

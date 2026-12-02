@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 from deet.data_models.enums import BalancingStrategy
 from deet.exceptions import SplitsValidationError
-from deet.optimisers.balancing import get_balancer
+from deet.optimisers.balancing import BalancedSets, BalancingContext, get_balancer
 
 
 def include_flag(label: Any) -> bool:  # noqa: ANN401
@@ -54,6 +54,7 @@ class OptimisationSplits(BaseModel):
         strata: Mapping[int, Hashable],
         stratified_on_attribute_id: int,
         balancing_strategy: BalancingStrategy = BalancingStrategy.NONE,
+        balancing_context: BalancingContext | None = None,
     ) -> "OptimisationSplits":
         """Return the splits. See ``create_with_artefacts``."""
         splits, _ = cls.create_with_artefacts(
@@ -64,6 +65,7 @@ class OptimisationSplits(BaseModel):
             strata=strata,
             stratified_on_attribute_id=stratified_on_attribute_id,
             balancing_strategy=balancing_strategy,
+            balancing_context=balancing_context,
         )
         return splits
 
@@ -78,7 +80,8 @@ class OptimisationSplits(BaseModel):
         strata: Mapping[int, Hashable],
         stratified_on_attribute_id: int,
         balancing_strategy: BalancingStrategy = BalancingStrategy.NONE,
-    ) -> tuple["OptimisationSplits", dict[str, str]]:
+        balancing_context: BalancingContext | None = None,
+    ) -> tuple["OptimisationSplits", BalancedSets]:
         """
         Deterministically split ``doc_ids`` into train and val, then balance them.
 
@@ -86,9 +89,15 @@ class OptimisationSplits(BaseModel):
         label share. Then ``balancing_strategy`` balances train and val on their
         own. Same inputs + seed => same split.
 
-        Returns the splits and the extra files the balancing strategy produced
-        (empty for all current strategies).
+        ``balancing_context`` carries the texts, the strategy config and a work
+        folder. It may be omitted for strategies that need none of them.
+
+        Returns the splits and what the balancing strategy produced: extra files and
+        synthetic examples.
         """
+        context = balancing_context or BalancingContext(
+            texts={}, config=None, workdir=Path(), seed=seed
+        )
         unique_ids = sorted(set(doc_ids))
         missing = [doc_id for doc_id in unique_ids if doc_id not in strata]
         if missing:
@@ -120,7 +129,9 @@ class OptimisationSplits(BaseModel):
             raise SplitsValidationError(too_few)
 
         is_include = {doc_id: include_flag(strata[doc_id]) for doc_id in unique_ids}
-        balanced = get_balancer(balancing_strategy)(train, val, is_include, rng)
+        balanced = get_balancer(balancing_strategy)(
+            train, val, is_include, rng, context
+        )
 
         splits = cls(
             seed=seed,
@@ -131,7 +142,7 @@ class OptimisationSplits(BaseModel):
             train_ids=sorted(balanced.train_ids),
             val_ids=sorted(balanced.val_ids),
         )
-        return splits, balanced.artefacts
+        return splits, balanced
 
     def dump_to_json(self, path: Path) -> None:
         """Persist the split to json."""

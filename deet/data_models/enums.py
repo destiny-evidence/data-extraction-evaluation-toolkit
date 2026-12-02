@@ -42,6 +42,15 @@ class BalancingStrategy(StrEnum):
         return "unbalanced" if self is BalancingStrategy.NONE else self.value
 
 
+# Strategies whose settings live in a balancing config file (balancing_config_path).
+BALANCING_STRATEGIES_WITH_CONFIG = frozenset(
+    {
+        BalancingStrategy.DROP_EXCLUDES_CLUSTERED,
+        BalancingStrategy.SYNTHESIZE_INCLUDES,
+    }
+)
+
+
 class OptimiserName(StrEnum):
     """
     Supported automated prompt optimisers.

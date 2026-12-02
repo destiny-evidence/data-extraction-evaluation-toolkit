@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from loguru import logger
 
 from deet.exceptions import SplitsValidationError
-from deet.optimisers.balancing.base import BalancedSets
+from deet.optimisers.balancing.base import BalancedSets, BalancingContext
 
 
 def _drop_excludes(
@@ -46,6 +46,7 @@ def balance_drop_excludes_random(
     val_ids: list[int],
     is_include: Mapping[int, bool],
     rng: random.Random,
+    context: BalancingContext,
 ) -> BalancedSets:
     """
     Drop random excludes so that includes and excludes are equal in train and in val.
@@ -53,6 +54,7 @@ def balance_drop_excludes_random(
     Train is balanced first, then val, both from the same ``rng``.
     Every include is kept.
     """
+    del context  # dropping excludes needs only the labels
     train = _drop_excludes(train_ids, is_include, rng, side="train")
     val = _drop_excludes(val_ids, is_include, rng, side="val")
     return BalancedSets(train_ids=train, val_ids=val)

@@ -9,6 +9,9 @@ Layout, under the project's ``train_val_splits_dir``::
             splits.json
             labels.json                    {"<doc_id>": "include" | "exclude"}
             manifest.json                  written last (marks a complete set)
+            synthetic_examples.csv         synthetic includes (synthesize_includes)
+            balancing_config.yaml          copy of the balancing config file
+            _partial/                      checkpoints of an unfinished run (removed)
             <extra files from the balancer>
 
 A stored set is reused only after it is checked against the current settings and
@@ -16,15 +19,26 @@ gold labels. A mismatch raises ``StoredSplitsMismatchError``: it is never silent
 reused or silently regenerated.
 """
 
+import csv
 import hashlib
+import io
 import json
 import shutil
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import yaml
+from pydantic import ValidationError
+
 from deet.data_models.enums import BalancingStrategy
+from deet.optimisers.balancing.base import (
+    PARTIAL_DIR_NAME,
+    SyntheticExample,
+)
+from deet.optimisers.balancing.configs import CONFIG_MODELS
 from deet.optimisers.splits import OptimisationSplits
 
 SCHEMA_VERSION = 1
@@ -32,11 +46,40 @@ SNAPSHOT_NAME = "development_snapshot.json"
 SPLITS_NAME = "splits.json"
 LABELS_NAME = "labels.json"
 MANIFEST_NAME = "manifest.json"
-RESERVED_NAMES = frozenset({SPLITS_NAME, LABELS_NAME, MANIFEST_NAME})
+SYNTHETIC_NAME = "synthetic_examples.csv"
+BALANCING_CONFIG_NAME = "balancing_config.yaml"
+RESERVED_NAMES = frozenset(
+    {
+        SPLITS_NAME,
+        LABELS_NAME,
+        MANIFEST_NAME,
+        SYNTHETIC_NAME,
+        BALANCING_CONFIG_NAME,
+    }
+)
+SYNTHETIC_COLUMNS = [
+    "synthetic_id",
+    "source_doc_id",
+    "side",
+    "label",
+    "mode",
+    "variant",
+    "model",
+    "created_at",
+    "context",
+]
 
 
 class StoredSplitsMismatchError(Exception):
     """A stored train/val set does not match the current settings or gold labels."""
+
+
+@dataclass(frozen=True)
+class StoredSplits:
+    """A complete stored set: the splits and the synthetic examples they include."""
+
+    splits: OptimisationSplits
+    synthetic_examples: list[SyntheticExample]
 
 
 def _canonical(obj: Any) -> str:  # noqa: ANN401
@@ -88,13 +131,116 @@ def _read_json(path: Path) -> Any:  # noqa: ANN401
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _verify(
+def _synthetic_csv(examples: Sequence[SyntheticExample]) -> str:
+    """Return the synthetic examples as csv text, sorted by ID."""
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=SYNTHETIC_COLUMNS, lineterminator="\n")
+    writer.writeheader()
+    for example in sorted(examples, key=lambda e: e.synthetic_id):
+        writer.writerow(
+            {
+                "synthetic_id": example.synthetic_id,
+                "source_doc_id": example.source_doc_id,
+                "side": example.side,
+                "label": example.label,
+                "mode": example.mode,
+                "variant": example.variant,
+                "model": example.model,
+                "created_at": example.created_at,
+                "context": example.context,
+            }
+        )
+    return buffer.getvalue()
+
+
+def _read_synthetic_csv(path: Path) -> list[SyntheticExample]:
+    """Read the synthetic examples back. Raises on a file with the wrong columns."""
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames != SYNTHETIC_COLUMNS:
+            msg = (
+                f"{path} has columns {reader.fieldnames}, expected {SYNTHETIC_COLUMNS}."
+            )
+            raise StoredSplitsMismatchError(msg)
+        return [
+            SyntheticExample.model_validate(
+                {
+                    "synthetic_id": int(row["synthetic_id"]),
+                    "source_doc_id": int(row["source_doc_id"]),
+                    "side": row["side"],
+                    "context": row["context"],
+                    "label": row["label"],
+                    "mode": row["mode"],
+                    "variant": int(row["variant"]),
+                    "model": row["model"],
+                    "created_at": row["created_at"],
+                }
+            )
+            for row in reader
+        ]
+
+
+def _config_problems(strategy_dir: Path, params: Mapping[str, Any]) -> list[str]:
+    """
+    Check the stored balancing config against the settings it was made with.
+
+    Compares the parsed and validated values, so comment-only edits do not count.
+    """
+    strategy_params = params.get("strategy_params", {})
+    if "config" not in strategy_params:
+        return []
+    path = strategy_dir / BALANCING_CONFIG_NAME
+    if not path.exists():
+        return [f"{BALANCING_CONFIG_NAME} is missing"]
+    model_cls = CONFIG_MODELS[BalancingStrategy(params["strategy"])]
+    try:
+        stored = model_cls.model_validate(
+            yaml.safe_load(path.read_text(encoding="utf-8"))
+        ).model_dump(mode="json")
+    except (yaml.YAMLError, ValidationError) as e:
+        return [f"{BALANCING_CONFIG_NAME} is not a valid config: {e}"]
+    if stored != strategy_params["config"]:
+        return ["the balancing config changed since the sets were made"]
+    return []
+
+
+def _synthetic_problems(
+    splits: OptimisationSplits,
+    labels: Mapping[str, str],
+    synthetic_examples: Sequence[SyntheticExample],
+) -> list[str]:
+    """Check that the synthetic examples and the split IDs agree with each other."""
+    problems: list[str] = []
+    by_id = {example.synthetic_id: example for example in synthetic_examples}
+    side_ids = {"train": set(splits.train_ids), "val": set(splits.val_ids)}
+
+    split_synthetic = {d for d in [*splits.train_ids, *splits.val_ids] if d < 0}
+    if split_synthetic != set(by_id):
+        problems.append(
+            "the synthetic IDs in the splits do not match the synthetic examples file"
+        )
+    for example in synthetic_examples:
+        if labels.get(str(example.source_doc_id)) != "include":
+            problems.append(
+                f"synthetic {example.synthetic_id} comes from document"
+                f" {example.source_doc_id}, which is not a stored include"
+            )
+        if example.synthetic_id not in side_ids[example.side]:
+            problems.append(
+                f"synthetic {example.synthetic_id} is on the {example.side} side in"
+                " the examples file but not in that side of the splits"
+            )
+    return problems
+
+
+def _verify(  # noqa: PLR0913
     strategy_dir: Path,
     splits: OptimisationSplits,
     *,
     params: Mapping[str, Any],
     labels: Mapping[int, str],
     evaluation_splits_path: Path,
+    synthetic_examples: Sequence[SyntheticExample],
 ) -> None:
     """Raise ``StoredSplitsMismatchError`` unless the stored set matches."""
     problems: list[str] = []
@@ -114,17 +260,34 @@ def _verify(
         for key in ("strategy", "seed", "val_fraction", "attribute_id", "screening")
         if manifest.get(key) != params.get(key)
     )
+    # Manifests written before balancing configs existed have no strategy_params.
+    stored_strategy_params = manifest.get("strategy_params", {})
+    if stored_strategy_params != params.get("strategy_params", {}):
+        problems.append(
+            "the balancing settings are"
+            f" {stored_strategy_params!r} in the manifest but"
+            f" {params.get('strategy_params', {})!r} in the current settings"
+        )
+    if manifest.get("n_synthetic", 0) != len(synthetic_examples):
+        problems.append("the number of synthetic examples differs from the manifest")
+    problems.extend(_config_problems(strategy_dir, params))
 
     stored_labels = _read_json(strategy_dir / LABELS_NAME)
     if stored_labels != _label_text(labels):
         problems.append("the gold labels changed since the sets were made")
 
+    synthetic_ids = {example.synthetic_id for example in synthetic_examples}
     unknown = sorted(
-        {str(doc_id) for doc_id in [*splits.train_ids, *splits.val_ids]}
+        {
+            str(doc_id)
+            for doc_id in [*splits.train_ids, *splits.val_ids]
+            if doc_id not in synthetic_ids
+        }
         - set(stored_labels)
     )
     if unknown:
         problems.append(f"{len(unknown)} stored IDs have no label, e.g. {unknown[:5]}")
+    problems.extend(_synthetic_problems(splits, stored_labels, synthetic_examples))
 
     if problems:
         reasons = "; ".join(problems)
@@ -142,7 +305,7 @@ def load_stored_splits(
     params: Mapping[str, Any],
     labels: Mapping[int, str],
     evaluation_splits_path: Path,
-) -> OptimisationSplits | None:
+) -> StoredSplits | None:
     """
     Return the stored sets, or ``None`` if there is no complete set to reuse.
 
@@ -156,14 +319,17 @@ def load_stored_splits(
     splits = OptimisationSplits.model_validate_json(
         (strategy_dir / SPLITS_NAME).read_text(encoding="utf-8")
     )
+    synthetic_path = strategy_dir / SYNTHETIC_NAME
+    synthetic = _read_synthetic_csv(synthetic_path) if synthetic_path.exists() else []
     _verify(
         strategy_dir,
         splits,
         params=params,
         labels=labels,
         evaluation_splits_path=evaluation_splits_path,
+        synthetic_examples=synthetic,
     )
-    return splits
+    return StoredSplits(splits=splits, synthetic_examples=synthetic)
 
 
 def save_splits(  # noqa: PLR0913
@@ -174,12 +340,15 @@ def save_splits(  # noqa: PLR0913
     labels: Mapping[int, str],
     evaluation_splits_path: Path,
     artefacts: Mapping[str, str],
+    synthetic_examples: Sequence[SyntheticExample] = (),
+    balancing_config_path: Path | None = None,
 ) -> None:
     """
     Write a set and its key, with ``manifest.json`` written last.
 
     A crash before the manifest leaves an incomplete folder, which the next
-    ``load_stored_splits`` treats as a miss and rebuilds in place.
+    ``load_stored_splits`` treats as a miss and rebuilds in place. The ``_partial``
+    checkpoints are removed once the manifest is written.
     """
     clashes = RESERVED_NAMES & set(artefacts)
     if clashes:
@@ -199,6 +368,14 @@ def save_splits(  # noqa: PLR0913
     )
     for name, text in artefacts.items():
         (strategy_dir / name).write_text(text, encoding="utf-8")
+    if synthetic_examples:
+        # newline="" keeps the line breaks inside abstracts exactly as written.
+        with (strategy_dir / SYNTHETIC_NAME).open(
+            "w", encoding="utf-8", newline=""
+        ) as f:
+            f.write(_synthetic_csv(synthetic_examples))
+    if balancing_config_path is not None:
+        shutil.copy2(balancing_config_path, strategy_dir / BALANCING_CONFIG_NAME)
 
     snapshot_hash, params_hash = store_key(evaluation_splits_path, params)
     manifest = {
@@ -210,7 +387,9 @@ def save_splits(  # noqa: PLR0913
         "attribute_id": params["attribute_id"],
         "screening": params["screening"],
         "stratified_on_attribute_id": splits.stratified_on_attribute_id,
+        "strategy_params": params.get("strategy_params", {}),
         "n_documents": len(labels),
+        "n_synthetic": len(synthetic_examples),
         "snapshot_hash": snapshot_hash,
         "params_hash": params_hash,
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -218,3 +397,6 @@ def save_splits(  # noqa: PLR0913
     (strategy_dir / MANIFEST_NAME).write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
     )
+    partial = strategy_dir / PARTIAL_DIR_NAME
+    if partial.exists():
+        shutil.rmtree(partial)

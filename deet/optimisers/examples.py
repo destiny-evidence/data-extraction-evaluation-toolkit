@@ -1,6 +1,6 @@
 """Convert deet documents and gold-standard annotations into DSPy examples."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from loguru import logger
@@ -16,6 +16,7 @@ from deet.data_models.processed_gold_standard_annotations import (
     ProcessedAnnotationData,
 )
 from deet.exceptions import NoAbstractError
+from deet.optimisers.balancing.base import SyntheticExample
 from deet.optimisers.dspy_setup import require_dspy
 from deet.optimisers.program import attribute_field_name
 
@@ -101,6 +102,24 @@ def build_examples(
             **labels,
         ).with_inputs("context")
     return examples
+
+
+def build_synthetic_examples(
+    rows: Sequence[SyntheticExample],
+    examples: Mapping[int, Any],
+) -> dict[int, Any]:
+    """
+    Turn synthetic includes into DSPy examples, keyed by their synthetic ID.
+
+    Each one is a copy of its source's example, so it has the same label fields and
+    input keys. Only the context (the rewritten abstract) and the document ID change.
+    """
+    return {
+        row.synthetic_id: examples[row.source_doc_id].copy(
+            context=row.context, document_id=row.synthetic_id
+        )
+        for row in rows
+    }
 
 
 def prediction_to_annotations(

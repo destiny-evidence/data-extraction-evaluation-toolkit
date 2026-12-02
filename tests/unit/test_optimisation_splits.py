@@ -187,13 +187,12 @@ def test_drop_excludes_random_gives_equal_counts_in_train_and_val():
 
 
 def test_unimplemented_strategies_raise_on_split():
-    """The placeholder strategies cannot produce a split yet."""
-    for strategy in (
-        BalancingStrategy.DROP_EXCLUDES_CLUSTERED,
-        BalancingStrategy.SYNTHESIZE_INCLUDES,
-    ):
-        with pytest.raises(NotImplementedError):
-            _split(strata=_imbalanced_labels(), balancing_strategy=strategy)
+    """The placeholder strategy cannot produce a split yet."""
+    with pytest.raises(NotImplementedError):
+        _split(
+            strata=_imbalanced_labels(),
+            balancing_strategy=BalancingStrategy.DROP_EXCLUDES_CLUSTERED,
+        )
 
 
 @pytest.mark.parametrize(("value", "expected"), [(True, True), (0, False), (1, True)])

@@ -1,14 +1,17 @@
 """Stored optimiser train and val sets: layout, reuse and verification."""
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 import typer
 
 from deet.data_models.base import AttributeType
-from deet.data_models.enums import BalancingStrategy
+from deet.data_models.enums import BALANCING_STRATEGIES_WITH_CONFIG, BalancingStrategy
 from deet.optimisers import cli_helpers
+from deet.optimisers.balancing.base import SyntheticExample
+from deet.optimisers.balancing.configs import MutationConfig, balancing_strategy_params
 from deet.optimisers.config import GEPAConfig, OptimisationConfig
 from deet.optimisers.program import attribute_field_name
 from deet.optimisers.splits import OptimisationSplits
@@ -121,7 +124,8 @@ def test_stored_splits_are_loaded_back(tmp_path):
         labels=_label_text(labels),
         evaluation_splits_path=eval_path,
     )
-    assert loaded == splits
+    assert loaded.splits == splits
+    assert loaded.synthetic_examples == []
 
 
 def test_missing_manifest_is_a_miss(tmp_path):
@@ -222,10 +226,12 @@ def _project(tmp_path):
 
 
 def _opt_config(strategy=BalancingStrategy.NONE) -> OptimisationConfig:
+    needs_config = strategy in BALANCING_STRATEGIES_WITH_CONFIG
     return OptimisationConfig(
         val_fraction=0.25,
         seed=42,
         balancing_strategy=strategy,
+        balancing_config_path=Path("balancing.yaml") if needs_config else None,
         gepa=GEPAConfig(
             auto="light",
             reflection_provider=LLMProvider.OLLAMA,
@@ -245,7 +251,10 @@ def _examples() -> dict[int, dict]:
     field = attribute_field_name(
         SimpleNamespace(attribute_id=ATTRIBUTE_ID), screening=False
     )
-    return {doc_id: {field: value} for doc_id, value in _labels().items()}
+    return {
+        doc_id: {field: value, "context": f"Abstract of document {doc_id}."}
+        for doc_id, value in _labels().items()
+    }
 
 
 _REAL_CREATE_SPLITS = cli_helpers._create_splits
@@ -254,13 +263,15 @@ _REAL_CREATE_SPLITS = cli_helpers._create_splits
 def _run(project, opt_config, monkeypatch, calls: list[int]):
     """Call the CLI flow, counting how often the sets are built."""
 
-    def counting(opt_config, strata, attribute_id, source_stage):
+    def counting(opt_config, strata, attribute_id, source_stage, context):
         calls.append(1)
-        return _REAL_CREATE_SPLITS(opt_config, strata, attribute_id, source_stage)
+        return _REAL_CREATE_SPLITS(
+            opt_config, strata, attribute_id, source_stage, context
+        )
 
     monkeypatch.setattr(cli_helpers, "_create_splits", counting)
     return cli_helpers._load_or_create_splits(
-        project, opt_config, _examples(), _processed(), "development"
+        project, opt_config, _examples(), _processed(), "development", None
     )
 
 
@@ -314,13 +325,270 @@ def test_incomplete_set_is_rebuilt_in_place(tmp_path, monkeypatch):
     assert len(list((tmp_path / "train-val_splits").rglob("manifest.json"))) == 1
 
 
-@pytest.mark.parametrize(
-    "strategy",
-    [BalancingStrategy.DROP_EXCLUDES_CLUSTERED, BalancingStrategy.SYNTHESIZE_INCLUDES],
-)
-def test_unimplemented_strategies_create_no_folder(tmp_path, monkeypatch, strategy):
-    """The placeholder strategies fail before any train-val folder is written."""
+def test_unimplemented_strategy_creates_no_folder(tmp_path, monkeypatch):
+    """The placeholder strategy fails before any train-val folder is written."""
     project = _project(tmp_path)
+    strategy = BalancingStrategy.DROP_EXCLUDES_CLUSTERED
     with pytest.raises(typer.Exit):
         _run(project, _opt_config(strategy), monkeypatch, [])
     assert not (tmp_path / "train-val_splits").exists()
+
+
+# Stored sets of synthesize_includes: synthetic examples, config snapshot, checks.
+
+SYNTH_YAML = """\
+provider: azure
+model: gpt-5.6-terra
+inclusion_criteria: Climate and health.
+instructions: Write an abstract.
+mutation_modes:
+  paraphrase: Rewrite in other words.
+"""
+
+
+def _mutation_config_file(tmp_path, text=SYNTH_YAML) -> Path:
+    path = tmp_path / "mutation.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _synth_params(config_path: Path) -> dict:
+    config = MutationConfig.from_yaml(config_path)
+    strategy_params = balancing_strategy_params(
+        BalancingStrategy.SYNTHESIZE_INCLUDES, config
+    )
+    return {
+        **PARAMS,
+        "strategy": "synthesize_includes",
+        "strategy_params": strategy_params,
+    }
+
+
+def _synth_examples() -> list[SyntheticExample]:
+    return [
+        SyntheticExample(
+            synthetic_id=-1,
+            source_doc_id=4,
+            side="train",
+            context="First line, with a comma.\nSecond line.",
+            mode="paraphrase",
+            variant=1,
+            model="gpt-5.6-terra",
+            created_at="2026-12-02T10:00:00+00:00",
+        ),
+        SyntheticExample(
+            synthetic_id=-2,
+            source_doc_id=8,
+            side="val",
+            context="A second synthetic abstract.",
+            mode="paraphrase",
+            variant=1,
+            model="gpt-5.6-terra",
+            created_at="2026-12-02T10:00:01+00:00",
+        ),
+    ]
+
+
+def _synth_splits() -> OptimisationSplits:
+    return OptimisationSplits(
+        seed=42,
+        val_fraction=0.25,
+        source_stage="development",
+        stratified_on_attribute_id=ATTRIBUTE_ID,
+        balancing_strategy=BalancingStrategy.SYNTHESIZE_INCLUDES,
+        train_ids=[-1, 1, 2, 3, 4],
+        val_ids=[-2, 5, 6, 7, 8],
+    )
+
+
+def _save_synth(tmp_path, *, examples=None, config_path=None):
+    """Save a synthesize_includes set; return (folder, params, labels, eval_path)."""
+    eval_path = _write_eval(tmp_path / "evaluation_splits.json")
+    config_path = config_path or _mutation_config_file(tmp_path)
+    params = _synth_params(config_path)
+    labels = _label_text(_labels())
+    examples = _synth_examples() if examples is None else examples
+    snapshot_hash, params_hash = store_key(eval_path, params)
+    folder = strategy_dir(
+        tmp_path / "train-val_splits",
+        len(DOC_IDS),
+        BalancingStrategy.SYNTHESIZE_INCLUDES,
+        snapshot_hash,
+        params_hash,
+    )
+    save_splits(
+        folder,
+        _synth_splits(),
+        params=params,
+        labels=labels,
+        evaluation_splits_path=eval_path,
+        artefacts={},
+        synthetic_examples=examples,
+        balancing_config_path=config_path,
+    )
+    return folder, params, labels, eval_path
+
+
+def test_synthetic_set_round_trips_with_its_config(tmp_path):
+    """The splits, synthetic examples, CSV and config snapshot are read back."""
+    folder, params, labels, eval_path = _save_synth(tmp_path)
+    loaded = load_stored_splits(
+        folder, params=params, labels=labels, evaluation_splits_path=eval_path
+    )
+    assert loaded.splits == _synth_splits()
+    # Stored and returned sorted by synthetic_id (ascending, so -2 before -1).
+    assert loaded.synthetic_examples == sorted(
+        _synth_examples(), key=lambda e: e.synthetic_id
+    )
+    assert (folder / "synthetic_examples.csv").exists()
+    assert (folder / "balancing_config.yaml").exists()
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["n_synthetic"] == 2
+    assert manifest["strategy_params"] == params["strategy_params"]
+
+
+def test_changed_config_value_gives_a_new_strategy_folder(tmp_path):
+    """A different criteria text is a different set, so a different folder."""
+    eval_path = _write_eval(tmp_path / "evaluation_splits.json")
+    base = _synth_params(_mutation_config_file(tmp_path))
+    changed_text = SYNTH_YAML.replace("Climate and health.", "Climate only.")
+    changed = _synth_params(_mutation_config_file(tmp_path, changed_text))
+    assert store_key(eval_path, base)[1] != store_key(eval_path, changed)[1]
+
+
+def test_comment_only_edit_to_the_config_keeps_the_folder(tmp_path):
+    """Comments and layout do not change the set, so the folder and the load stay."""
+    config_path = _mutation_config_file(tmp_path)
+    eval_path = _write_eval(tmp_path / "evaluation_splits.json")
+    before = store_key(eval_path, _synth_params(config_path))
+    config_path.write_text("# a new comment\n" + SYNTH_YAML, encoding="utf-8")
+    assert store_key(eval_path, _synth_params(config_path)) == before
+
+    saved = tmp_path / "saved"
+    saved.mkdir()
+    folder, params, labels, eval_path = _save_synth(saved)
+    snapshot = folder / "balancing_config.yaml"
+    snapshot.write_text("# note added later\n" + snapshot.read_text(), encoding="utf-8")
+    assert load_stored_splits(
+        folder, params=params, labels=labels, evaluation_splits_path=eval_path
+    )
+
+
+def test_tampered_config_snapshot_raises(tmp_path):
+    """A snapshot whose values differ from the stored settings is a mismatch."""
+    folder, params, labels, eval_path = _save_synth(tmp_path)
+    snapshot = folder / "balancing_config.yaml"
+    snapshot.write_text(
+        snapshot.read_text(encoding="utf-8").replace("Climate and health.", "Other."),
+        encoding="utf-8",
+    )
+    with pytest.raises(StoredSplitsMismatchError, match="balancing config changed"):
+        load_stored_splits(
+            folder, params=params, labels=labels, evaluation_splits_path=eval_path
+        )
+
+
+def test_tampered_manifest_strategy_params_raises(tmp_path):
+    """A manifest that records other balancing settings is a mismatch."""
+    folder, params, labels, eval_path = _save_synth(tmp_path)
+    manifest_path = folder / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["strategy_params"]["code_version"] = 99
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(StoredSplitsMismatchError, match="balancing settings"):
+        load_stored_splits(
+            folder, params=params, labels=labels, evaluation_splits_path=eval_path
+        )
+
+
+def test_synthetic_row_from_an_exclude_raises(tmp_path):
+    """A synthetic example must come from a stored include."""
+    folder, params, labels, eval_path = _save_synth(
+        tmp_path,
+        examples=[
+            _synth_examples()[0].model_copy(update={"source_doc_id": 1}),
+            _synth_examples()[1],
+        ],
+    )
+    with pytest.raises(StoredSplitsMismatchError, match="not a stored include"):
+        load_stored_splits(
+            folder, params=params, labels=labels, evaluation_splits_path=eval_path
+        )
+
+
+def test_synthetic_row_on_the_wrong_side_raises(tmp_path):
+    """A synthetic example must sit in the split side its row names."""
+    folder, params, labels, eval_path = _save_synth(
+        tmp_path,
+        examples=[
+            _synth_examples()[0].model_copy(update={"side": "val"}),
+            _synth_examples()[1],
+        ],
+    )
+    with pytest.raises(StoredSplitsMismatchError, match="not in that side"):
+        load_stored_splits(
+            folder, params=params, labels=labels, evaluation_splits_path=eval_path
+        )
+
+
+def test_partial_folder_is_removed_once_the_manifest_is_written(tmp_path):
+    """Checkpoints of an unfinished run are gone from a complete set."""
+    config_path = _mutation_config_file(tmp_path)
+    eval_path = _write_eval(tmp_path / "evaluation_splits.json")
+    params = _synth_params(config_path)
+    snapshot_hash, params_hash = store_key(eval_path, params)
+    folder = strategy_dir(
+        tmp_path / "train-val_splits",
+        len(DOC_IDS),
+        BalancingStrategy.SYNTHESIZE_INCLUDES,
+        snapshot_hash,
+        params_hash,
+    )
+    partial = folder / "_partial"
+    partial.mkdir(parents=True)
+    (partial / "synthetic.jsonl").write_text("{}\n", encoding="utf-8")
+
+    save_splits(
+        folder,
+        _synth_splits(),
+        params=params,
+        labels=_label_text(_labels()),
+        evaluation_splits_path=eval_path,
+        artefacts={},
+        synthetic_examples=_synth_examples(),
+        balancing_config_path=config_path,
+    )
+    assert (folder / "manifest.json").exists()
+    assert not partial.exists()
+
+
+def test_strategies_without_config_keep_their_params_hash(tmp_path):
+    """Hashes of the older strategies are unchanged: their strategy_params is {}."""
+    eval_path = _write_eval(tmp_path / "evaluation_splits.json")
+    params = {
+        "strategy": "resampling_includes",
+        "seed": 42,
+        "val_fraction": 0.25,
+        "attribute_id": ATTRIBUTE_ID,
+        "screening": False,
+        "strategy_params": {},
+    }
+    # Computed before the balancing configs were added.
+    assert store_key(eval_path, params) == ("c4c6c0ae", "f290ad49")
+
+
+def test_manifest_without_strategy_params_still_loads(tmp_path):
+    """A set stored before this change (no strategy_params in the manifest) loads."""
+    folder, _, params, labels, eval_path = _make_set(tmp_path)
+    manifest_path = folder / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    del manifest["strategy_params"]
+    manifest.pop("n_synthetic")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    loaded = load_stored_splits(
+        folder,
+        params=params,
+        labels=_label_text(labels),
+        evaluation_splits_path=eval_path,
+    )
+    assert loaded.synthetic_examples == []

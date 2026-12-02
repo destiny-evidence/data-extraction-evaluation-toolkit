@@ -5,7 +5,7 @@ from collections import defaultdict
 from collections.abc import Mapping
 
 from deet.exceptions import SplitsValidationError
-from deet.optimisers.balancing.base import BalancedSets
+from deet.optimisers.balancing.base import BalancedSets, BalancingContext
 
 
 def _resample(
@@ -51,6 +51,7 @@ def balance_resampling_includes(
     val_ids: list[int],
     is_include: Mapping[int, bool],
     rng: random.Random,
+    context: BalancingContext,
 ) -> BalancedSets:
     """
     Repeat IDs so that includes and excludes have equal counts in train and in val.
@@ -58,6 +59,7 @@ def balance_resampling_includes(
     Train is resampled first, then val, both from the same ``rng``.
     """
     labels = {is_include[doc_id] for doc_id in [*train_ids, *val_ids]}
+    del context  # resampling needs only the labels
     train = _resample(train_ids, is_include, labels, rng, side="train")
     val = _resample(val_ids, is_include, labels, rng, side="val")
     return BalancedSets(train_ids=sorted(train), val_ids=sorted(val))
