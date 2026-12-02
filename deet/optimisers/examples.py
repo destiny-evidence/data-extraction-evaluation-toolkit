@@ -8,6 +8,7 @@ from loguru import logger
 from deet.data_models.base import (
     AnnotationType,
     Attribute,
+    AttributeType,
     GoldStandardAnnotation,
 )
 from deet.data_models.documents import ContextType, Document
@@ -53,6 +54,8 @@ def build_examples(
     documents: Sequence[Document],
     attributes: list[Attribute],
     context_type: ContextType,
+    *,
+    screening: bool = False,
 ) -> dict[int, Any]:
     """
     Build one labelled DSPy example per document that has gold annotations.
@@ -62,6 +65,7 @@ def build_examples(
         documents: Prepared documents to build examples from.
         attributes: Attributes to label.
         context_type: How to build each document's context.
+        screening: If True, the label field is called ``include``.
 
     Returns:
         ``dspy.Example`` objects keyed by document id. The ``context`` field is the
@@ -86,7 +90,7 @@ def build_examples(
             continue
 
         labels = {
-            attribute_field_name(a): gold_by_id[doc_id]
+            attribute_field_name(a, screening=screening): gold_by_id[doc_id]
             .get_attribute_annotation(a)
             .output_data
             for a in attributes
@@ -104,6 +108,7 @@ def prediction_to_annotations(
     attributes: list[Attribute],
     *,
     include_reasoning: bool,
+    screening: bool = False,
 ) -> list[GoldStandardAnnotation]:
     """
     Turn a DSPy prediction into LLM gold-standard annotations, one per attribute.
@@ -112,6 +117,8 @@ def prediction_to_annotations(
         prediction: The ``dspy.Prediction`` returned by the program.
         attributes: Attributes that were extracted.
         include_reasoning: Whether to keep the chain-of-thought reasoning.
+        screening: If True, read the ``include`` field. A boolean answer is stored
+            as 0/1 when the attribute is an integer.
 
     Returns:
         One ``GoldStandardAnnotation`` per attribute.
@@ -121,13 +128,24 @@ def prediction_to_annotations(
     if reasoning is not None:
         # dspy wraps reasoning in a Reasoning type; annotations need plain text.
         reasoning = str(getattr(reasoning, "content", reasoning))
-    return [
-        GoldStandardAnnotation(
-            attribute=attribute,
-            raw_data=getattr(prediction, attribute_field_name(attribute), None),
-            annotation_type=AnnotationType.LLM,
-            additional_text=None,
-            reasoning=reasoning,
+    annotations = []
+    for attribute in attributes:
+        raw = getattr(
+            prediction, attribute_field_name(attribute, screening=screening), None
         )
-        for attribute in attributes
-    ]
+        if (
+            screening
+            and isinstance(raw, bool)
+            and attribute.output_data_type == AttributeType.INTEGER
+        ):
+            raw = int(raw)
+        annotations.append(
+            GoldStandardAnnotation(
+                attribute=attribute,
+                raw_data=raw,
+                annotation_type=AnnotationType.LLM,
+                additional_text=None,
+                reasoning=reasoning,
+            )
+        )
+    return annotations

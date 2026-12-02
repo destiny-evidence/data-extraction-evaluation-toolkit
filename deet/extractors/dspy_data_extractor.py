@@ -85,6 +85,7 @@ class DSPyDataExtractor(BaseDataExtractor):
                 prediction,
                 selected,
                 include_reasoning=self.config.include_reasoning,
+                screening=self.config.dspy_screening,
             ),
             messages=messages,
             input_tokens=_sum_usage(usage, "prompt_tokens"),
@@ -129,7 +130,10 @@ class DSPyDataExtractor(BaseDataExtractor):
                     str(self.config.prompt_config.system_prompt), selected
                 )
                 self._programs[key] = load_program(
-                    selected, instructions, self.config.program_path
+                    selected,
+                    instructions,
+                    self.config.program_path,
+                    screening=self.config.dspy_screening,
                 )
             return self._programs[key]
 

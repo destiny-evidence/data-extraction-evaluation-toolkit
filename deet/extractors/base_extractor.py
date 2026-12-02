@@ -203,6 +203,15 @@ class DataExtractionConfig(BaseModel):
         json_schema_extra={"skip_prompt": True},
     )
 
+    dspy_screening: bool = Field(
+        default=False,
+        description=(
+            "Only used when method is dspy. If True, the program has one boolean"
+            " `include` output (true = include, false = exclude)."
+        ),
+        json_schema_extra={"skip_prompt": True},
+    )
+
     dynamic_json_schema: bool = Field(
         default=True,
         description=(
@@ -259,10 +268,12 @@ class DataExtractionConfig(BaseModel):
     def _omit_unset_program_path(
         self, handler: SerializerFunctionWrapHandler
     ) -> dict[str, Any]:
-        """Drop ``program_path`` from dumps when unset (keeps snapshots unchanged)."""
+        """Drop ``program_path`` and ``dspy_screening`` from dumps when unset."""
         data = handler(self)
         if self.program_path is None:
             data.pop("program_path", None)
+        if not self.dspy_screening:
+            data.pop("dspy_screening", None)
         return data
 
     @classmethod

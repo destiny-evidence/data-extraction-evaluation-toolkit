@@ -219,8 +219,21 @@ class GEPAOptimiser(BaseOptimiser):
         recorder = _ProposalRecorder()
         gepa_kwargs: dict[str, Any] = {"callbacks": [recorder]}
         monitor = get_active_monitor()
+        stoppers: list[Any] = []
         if monitor is not None and monitor.max_cost is not None:
-            gepa_kwargs["stop_callbacks"] = [monitor.stopper]
+            stoppers.append(monitor.stopper)
+        if g.no_improvement_iterations is not None or g.score_threshold is not None:
+            from gepa.utils.stop_condition import (  # noqa: PLC0415
+                NoImprovementStopper,
+                ScoreThresholdStopper,
+            )
+
+            if g.no_improvement_iterations is not None:
+                stoppers.append(NoImprovementStopper(g.no_improvement_iterations))
+            if g.score_threshold is not None:
+                stoppers.append(ScoreThresholdStopper(g.score_threshold))
+        if stoppers:
+            gepa_kwargs["stop_callbacks"] = stoppers
         optimiser = dspy.GEPA(
             metric=get_metric(self.config.metric),
             auto=g.auto,

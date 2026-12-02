@@ -136,10 +136,11 @@ def _create_splits(
     stratified_on: int | None = None
     if opt_config.stratify:
         if len(processed.attributes) == 1 and (
-            processed.attributes[0].output_data_type == AttributeType.BOOL
+            opt_config.screening
+            or processed.attributes[0].output_data_type == AttributeType.BOOL
         ):
             attribute = processed.attributes[0]
-            field = attribute_field_name(attribute)
+            field = attribute_field_name(attribute, screening=opt_config.screening)
             strata = {doc_id: ex[field] for doc_id, ex in examples.items()}
             stratified_on = attribute.attribute_id
         else:
@@ -369,7 +370,11 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
         fail_with_message("No documents could be prepared for optimisation.")
 
     examples = build_examples(
-        processed, documents, processed.attributes, config.default_context_type
+        processed,
+        documents,
+        processed.attributes,
+        config.default_context_type,
+        screening=opt_config.screening,
     )
     splits = _create_splits(
         opt_config, examples, processed, str(strategy.splits.current_stage)
@@ -390,7 +395,9 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
         seed.to_yaml(artefacts.seed_prompt_snapshot)
     else:
         shutil.copy2(opt_config.seed_prompt_path, artefacts.seed_prompt_snapshot)
-    student = build_program(processed.attributes, seed.instructions)
+    student = build_program(
+        processed.attributes, seed.instructions, screening=opt_config.screening
+    )
     task_lm = build_task_lm(config)
 
     trainset = [examples[i] for i in splits.train_ids]
@@ -424,6 +431,7 @@ def _run_optimisation_pipeline(  # noqa: PLR0913
         update={
             "method": ExtractionMethod.DSPY,
             "program_path": artefacts.optimised_program.relative_to(deet_project.root),
+            "dspy_screening": opt_config.screening,
         }
     )
     _evaluate_on_development(processed, documents, parsing, dspy_config, artefacts)

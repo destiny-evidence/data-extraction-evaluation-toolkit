@@ -7,9 +7,28 @@ from typing import Any
 from deet.data_models.base import Attribute, attribute_response_key
 from deet.optimisers.dspy_setup import require_dspy
 
+SCREENING_FIELD_NAME = "include"
+SCREENING_FIELD_DESC = (
+    "Whether the study should be included in the meta-analysis pool."
+    " true (1) = include, false (0) = exclude."
+)
 
-def attribute_field_name(attribute: Attribute) -> str:
-    """Return the DSPy field name for an attribute, e.g. ``attribute_1234``."""
+
+def attribute_field_name(attribute: Attribute, *, screening: bool = False) -> str:
+    """
+    Return the DSPy field name for an attribute.
+
+    Args:
+        attribute: The attribute.
+        screening: If True, the single screening output is called ``include``.
+            Otherwise the name is ``attribute_<id>``, e.g. ``attribute_1234``.
+
+    Returns:
+        The field name.
+
+    """
+    if screening:
+        return SCREENING_FIELD_NAME
     return attribute_response_key(attribute.attribute_id)
 
 
@@ -63,6 +82,35 @@ def build_signature(attributes: list[Attribute], instructions: str) -> type:
     return dspy.make_signature(fields, instructions, signature_name="DeetExtraction")
 
 
+def build_screening_signature(attributes: list[Attribute], instructions: str) -> type:
+    """
+    Build a DSPy signature for a single include/exclude screening decision.
+
+    The one output is called ``include`` and is a ``bool`` (true = include in the
+    meta-analysis pool, false = exclude), whatever the attribute's own data type.
+
+    Args:
+        attributes: Exactly one attribute, the screening decision.
+        instructions: The signature instructions.
+
+    Returns:
+        A ``dspy.Signature`` subclass.
+
+    Raises:
+        ValueError: If ``attributes`` does not hold exactly one attribute.
+
+    """
+    if len(attributes) != 1:
+        msg = f"A screening signature needs exactly one attribute, got {len(attributes)}."
+        raise ValueError(msg)
+    dspy = require_dspy()
+    fields: dict[str, tuple[type, Any]] = {
+        "context": (str, dspy.InputField(desc="The document to read.")),
+        SCREENING_FIELD_NAME: (bool, dspy.OutputField(desc=SCREENING_FIELD_DESC)),
+    }
+    return dspy.make_signature(fields, instructions, signature_name="DeetScreening")
+
+
 @functools.cache
 def _program_class() -> type:
     """Create the ``ExtractionProgram`` class once, after dspy is imported."""
@@ -82,19 +130,31 @@ def _program_class() -> type:
     return ExtractionProgram
 
 
-def build_program(attributes: list[Attribute], instructions: str) -> Any:  # noqa: ANN401
+def build_program(
+    attributes: list[Attribute],
+    instructions: str,
+    *,
+    screening: bool = False,
+) -> Any:  # noqa: ANN401
     """
     Build an extraction program with the given instructions.
 
     Args:
         attributes: Attributes to extract.
         instructions: The signature instructions.
+        screening: If True, use ``build_screening_signature`` (one boolean
+            ``include`` output) instead of ``build_signature``.
 
     Returns:
         A ``dspy.Module`` (typed as Any so dspy stays out of the signature).
 
     """
-    return _program_class()(build_signature(attributes, instructions))
+    signature = (
+        build_screening_signature(attributes, instructions)
+        if screening
+        else build_signature(attributes, instructions)
+    )
+    return _program_class()(signature)
 
 
 def predictor_instructions(program: Any) -> dict[str, str]:  # noqa: ANN401
@@ -121,6 +181,8 @@ def load_program(
     attributes: list[Attribute],
     instructions: str,
     path: Path,
+    *,
+    screening: bool = False,
 ) -> Any:  # noqa: ANN401
     """
     Build a program and restore its saved state (including optimised instructions).
@@ -129,11 +191,12 @@ def load_program(
         attributes: Attributes the program was built for.
         instructions: Seed instructions, overwritten by the saved state.
         path: The JSON file written by ``save_program``.
+        screening: Whether the program was built with the screening signature.
 
     Returns:
         The loaded ``dspy.Module``.
 
     """
-    program = build_program(attributes, instructions)
+    program = build_program(attributes, instructions, screening=screening)
     program.load(str(path))
     return program

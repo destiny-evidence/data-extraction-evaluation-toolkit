@@ -9,7 +9,8 @@ Run from the command line with:
 The model is asked for a greeting. Exit code 0 means the model answered.
 """
 
-import sys, os
+import os
+import sys
 from typing import Annotated
 
 import litellm
@@ -46,8 +47,8 @@ def check_model(model: str, max_tokens: int = DEFAULT_MAX_TOKENS) -> str:
         raise RuntimeError(msg)
 
     print(model)
-    print(f'azure_api_base: {os.getenv('AZURE_API_BASE')}')
-    print(f'azure_api_base from settings: {settings.azure_api_base.get_secret_value()}')
+    print(f"azure_api_base: {os.getenv('AZURE_API_BASE')}")
+    print(f"azure_api_base from settings: {settings.azure_api_base.get_secret_value()}")
     # litellm._turn_on_debug()
 
     response = litellm.completion(

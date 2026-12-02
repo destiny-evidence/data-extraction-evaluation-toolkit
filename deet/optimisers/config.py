@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Literal, Self
 
 import yaml
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from deet.data_models.enums import OptimiserName
 from deet.settings import LLMProvider
@@ -24,6 +24,26 @@ class GEPAConfig(BaseModel):
     reflection_model: str
     reflection_temperature: float = Field(default=1.0, ge=0.0)
     reflection_max_tokens: int | None = 32000
+    # Optional early stopping on the best valset score. None (null/None) = off.
+    no_improvement_iterations: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "Stop after this many GEPA iterations without a new best valset score."
+        ),
+    )
+    score_threshold: float | None = Field(
+        default=None,
+        description="Stop once the best valset score reaches this value.",
+    )
+
+    @field_validator("no_improvement_iterations", "score_threshold", mode="before")
+    @classmethod
+    def none_string_is_none(cls, value: object) -> object:
+        """Treat the yaml string 'None' / 'null' as unset."""
+        if isinstance(value, str) and value.strip().lower() in {"none", "null", ""}:
+            return None
+        return value
 
     @model_validator(mode="after")
     def exactly_one_budget(self) -> Self:
@@ -63,6 +83,14 @@ class OptimisationConfig(BaseModel):
             " rows of the prompt csv."
         ),
     )
+    screening: bool = Field(
+        default=False,
+        description=(
+            "Use a screening signature: one boolean output called `include`"
+            " (true = include, false = exclude) instead of `attribute_<id>`."
+            " Needs exactly one attribute (set attribute_id)."
+        ),
+    )
     seed_prompt_path: Path | None = Field(
         default=None,
         description=(
@@ -86,6 +114,14 @@ class OptimisationConfig(BaseModel):
         """Without a prompt csv, the seed file is the only source of the prompt."""
         if self.attribute_id is not None and self.seed_prompt_path is None:
             msg = "attribute_id needs seed_prompt_path."
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def screening_needs_attribute_id(self) -> Self:
+        """The screening signature has one output, so one attribute must be chosen."""
+        if self.screening and self.attribute_id is None:
+            msg = "screening: true needs attribute_id."
             raise ValueError(msg)
         return self
 
