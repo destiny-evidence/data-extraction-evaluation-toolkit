@@ -22,6 +22,7 @@ from deet.extractors.base_extractor import DataExtractionConfig
 from deet.extractors.extractor_registry import get_data_extractor
 from deet.processors.directory_processor import create_documents_from_directory
 from deet.processors.linker import DocumentReferenceLinker, LinkingStrategy
+from deet.settings import DataExtractionSettings
 from deet.ui import fail_with_message, notify
 from deet.ui.terminal import console, render_template
 from deet.ui.terminal.components import info_panel
@@ -145,6 +146,7 @@ def run_extraction_pipeline(  # noqa: PLR0913
     ) = CustomPromptPopulationMethod.FILE,
     run_name: str = "",
     *,
+    settings: DataExtractionSettings | None = None,
     ignore_references: bool = False,
 ) -> tuple[
     ExtractionRunOutput,
@@ -201,7 +203,19 @@ def run_extraction_pipeline(  # noqa: PLR0913
         )
         fail_with_message(no_documents_in_stage)
 
-    data_extractor = get_data_extractor(config=config)
+    data_extractor = get_data_extractor(config=config, settings=settings)
+
+    processed_annotation_data.export_attributes_csv_file(
+        experiment_artefacts.prompts_snapshot
+    )
+
+    experiment_artefacts.config_snapshot.write_text(
+        yaml.safe_dump(data_extractor.config.model_dump(mode="json"), sort_keys=False),
+        encoding="utf-8",
+    )
+    logger.info(
+        f"Experiment config and prompts saved to {experiment_artefacts.base_dir}."
+    )
 
     document_parsing: dict[str, DocumentParsingStats] = {}
     with measure_elapsed() as stage_timer:
@@ -235,19 +249,6 @@ def run_extraction_pipeline(  # noqa: PLR0913
             show_progress=True,
         )
     stage_durations[ExtractionPipelineStage.llm_extraction] = stage_timer.seconds
-
-    with measure_elapsed() as stage_timer:
-        processed_annotation_data.export_attributes_csv_file(
-            experiment_artefacts.prompts_snapshot
-        )
-
-        experiment_artefacts.config_snapshot.write_text(
-            yaml.safe_dump(
-                data_extractor.config.model_dump(mode="json"), sort_keys=False
-            ),
-            encoding="utf-8",
-        )
-    stage_durations[ExtractionPipelineStage.artifact_export] = stage_timer.seconds
 
     run_output.metadata.total_pipeline_duration_seconds = round(
         time.perf_counter() - pipeline_start, 3
