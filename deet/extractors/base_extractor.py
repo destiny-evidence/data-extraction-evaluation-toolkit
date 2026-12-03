@@ -6,7 +6,7 @@ from abc import ABC, abstractmethod
 from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum, auto
 from functools import partial
 from importlib.resources import files
@@ -364,11 +364,94 @@ def _failure_from(error: Exception) -> DocumentExtractionFailure:
     )
 
 
+_Outcome = _ProcessedDocument | _FailedDocument
+
+
+@dataclass
+class _CollectedResults:
+    """Successful and failed documents from a run, with token and cost totals."""
+
+    annotated_documents: list[GoldStandardAnnotatedDocument] = field(
+        default_factory=list
+    )
+    failed_documents: dict[str, DocumentExtractionFailure] = field(default_factory=dict)
+    prompt_payloads: dict[str, Any] = field(default_factory=dict)
+    per_document: dict[str, PerDocumentExtractionStats] = field(default_factory=dict)
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cached_input_tokens: int = 0
+    cost_usd: float | None = None
+
+    @classmethod
+    def from_outcomes(cls, outcomes: list[_Outcome | None]) -> "_CollectedResults":
+        """
+        Collect outcomes in input order.
+
+        ``None`` marks a document not processed before the run stopped; it
+        appears in neither ``annotated_documents`` nor ``failed_documents``.
+        """
+        results = cls()
+        for outcome in outcomes:
+            if outcome is not None:
+                results.add(outcome)
+        return results
+
+    def add(self, outcome: _Outcome) -> None:
+        """Record one document's outcome."""
+        if isinstance(outcome, _FailedDocument):
+            self.failed_documents[outcome.doc_id] = outcome.failure
+            return
+        result = outcome.result
+        self.annotated_documents.append(
+            GoldStandardAnnotatedDocument(
+                document=outcome.document, annotations=result.annotations
+            )
+        )
+        self.prompt_payloads[outcome.doc_id] = result.messages
+        self.per_document[outcome.doc_id] = outcome.stats
+        self.input_tokens += result.input_tokens
+        self.output_tokens += result.output_tokens
+        self.cached_input_tokens += result.cached_input_tokens
+        if result.total_cost_usd is not None:
+            self.cost_usd = (self.cost_usd or 0.0) + result.total_cost_usd
+
+    def to_run_output(
+        self, model: str | None, stopped_by: RunAbortingError | None
+    ) -> ExtractionRunOutput:
+        """Build the run output, recording the error that stopped the run, if any."""
+        return ExtractionRunOutput(
+            annotated_documents=self.annotated_documents,
+            metadata=ExtractionRunMetadata(
+                model=model,
+                total_input_tokens=self.input_tokens,
+                total_output_tokens=self.output_tokens,
+                total_cached_input_tokens=self.cached_input_tokens,
+                total_cost_usd=(
+                    round(self.cost_usd, 6) if self.cost_usd is not None else None
+                ),
+                per_document=self.per_document,
+                failed_documents=self.failed_documents,
+                stopped_by=(
+                    _failure_from(stopped_by) if stopped_by is not None else None
+                ),
+            ),
+        )
+
+
 def _no_documents_extracted(
-    failed_documents: dict[str, DocumentExtractionFailure],
-) -> NoDocumentsExtractedError:
-    """Build the error for a run where every processed document failed."""
-    counts = Counter(failure.error_type for failure in failed_documents.values())
+    results: _CollectedResults,
+) -> NoDocumentsExtractedError | None:
+    """
+    Return an error if documents were processed but none succeeded.
+
+    An empty input is not a failure; documents that all failed or were
+    skipped are. The message counts the reasons.
+    """
+    if results.annotated_documents or not results.failed_documents:
+        return None
+    counts = Counter(
+        failure.error_type for failure in results.failed_documents.values()
+    )
     reasons = ", ".join(f"{n} x {error_type}" for error_type, n in counts.most_common())
     msg = (
         "No documents were extracted: every document failed or was skipped "
@@ -378,13 +461,40 @@ def _no_documents_extracted(
     return NoDocumentsExtractedError(msg)
 
 
+def _run_in_input_order(
+    documents: list[Document],
+    max_workers: int,
+    process: Callable[[int, Document], tuple[int, _Outcome]],
+    *,
+    show_progress: bool,
+) -> tuple[list[_Outcome | None], RunAbortingError | None]:
+    """
+    Process every document and return the outcomes in input order.
+
+    Threads finish in any order, so each outcome is placed by its index. The
+    progress bar advances once per finished document.
+
+    A ``RunAbortingError`` stops the run but is returned rather than raised,
+    so the caller can save documents that already finished (and were paid
+    for) before raising it. Documents not processed by then are ``None``.
+    """
+    outcomes: list[_Outcome | None] = [None] * len(documents)
+    completed = _iter_completed(documents, max_workers, process)
+    try:
+        with optional_progress(documents, show_progress=show_progress) as tracked:
+            for _ in tracked:
+                index, outcome = next(completed)
+                outcomes[index] = outcome
+    except RunAbortingError as e:
+        return outcomes, e
+    return outcomes, None
+
+
 def _iter_completed(
     documents: list[Document],
     max_workers: int,
-    process: Callable[
-        [int, Document], tuple[int, _ProcessedDocument | _FailedDocument]
-    ],
-) -> Iterator[tuple[int, _ProcessedDocument | _FailedDocument]]:
+    process: Callable[[int, Document], tuple[int, _Outcome]],
+) -> Iterator[tuple[int, _Outcome]]:
     """
     Yield `(index, result)` pairs as each document finishes extraction.
 
@@ -392,6 +502,10 @@ def _iter_completed(
     Otherwise submits every document to a `ThreadPoolExecutor` and yields
     each pair as it completes — so completion order is non-deterministic,
     and the caller uses `index` to restore input order.
+
+    If an error stops the iteration, queued documents are cancelled, because
+    leaving the pool waits for every submitted future; only documents already
+    running finish.
     """
     if max_workers == 1:
         for i, document in enumerate(documents):
@@ -406,8 +520,6 @@ def _iter_completed(
                 for future in as_completed(futures):
                     yield future.result()
             except BaseException:
-                # Leaving the pool waits for every submitted future, so drop
-                # queued documents; only those already running will finish.
                 for future in futures:
                     future.cancel()
                 raise
@@ -511,7 +623,6 @@ class BaseDataExtractor(ABC):
                 context_type=context_type,
             )
         except RunAbortingError:
-            # Config-level error: every document would fail the same way.
             raise
         except DocumentSkippedError as e:
             logger.warning(f"Skipping {document.name}: {e}")
@@ -555,27 +666,12 @@ class BaseDataExtractor(ABC):
         """
         Extract data from all documents.
 
-        Each document is processed independently, either concurrently on a thread
-        pool sized to ``config.max_workers``, or sequentially when `max_workers==1`.
-        Results are collected back into input order
-        order regardless of completion order.
-        A document that's missing what it needs for the chosen context type is skipped
-        with a warning.
-        Failures to extract from a single document
-        (e.g. because of content policy violations)
-        are warned about, so that they do not crash a whole run.
-        Failures that would affect every document
-        (e.g. because of misconfigured llm settings)
-        stop the run with a ``RunAbortingError``, as do
-        ``config.max_consecutive_failures`` documents in a row (at most the
-        number of documents) failing with the same unexpected error type.
-        Documents finished before the error are still written to
-        ``output_file`` and ``prompt_outfile``. Skipped and failed documents,
-        and the error that stopped the run, are listed in the run metadata.
-        If documents were processed but none succeeded, a
-        ``NoDocumentsExtractedError`` is raised once all have been tried; an
-        empty ``documents`` returns an empty output.
-
+        Documents are processed concurrently on ``config.max_workers`` threads,
+        or sequentially when ``max_workers == 1``; results keep input order.
+        A document that fails on its own is skipped with a warning and listed
+        in the run metadata. An error that would fail every document stops the
+        run, but documents already finished are still written to
+        ``output_file`` and ``prompt_outfile`` first.
 
         Args:
             attributes: List of attributes to extract.
@@ -598,89 +694,50 @@ class BaseDataExtractor(ABC):
         """
         if context_type is None:
             context_type = self.config.default_context_type
-
-        parsing_by_doc = document_parsing or {}
-        prompt_payloads: dict[str, Any] = {}
-        per_document: dict[str, PerDocumentExtractionStats] = {}
-
-        llm_annotated_docs: list[GoldStandardAnnotatedDocument] = []
-        total_input_tokens = 0
-        total_output_tokens = 0
-        total_cached_input_tokens = 0
-        total_cost: float | None = None
-
         documents = list(documents)
-        max_workers = max(1, self.config.max_workers)
         process = partial(
             self._process_document,
             attributes=attributes,
             filter_attribute_ids=filter_attribute_ids,
             context_type=context_type,
-            parsing_by_doc=parsing_by_doc,
+            parsing_by_doc=document_parsing or {},
             failures=_ConsecutiveFailures(
                 limit=max(1, min(self.config.max_consecutive_failures, len(documents)))
             ),
         )
 
-        # Collect into input order regardless of completion order.
-        ordered: list[_ProcessedDocument | _FailedDocument | None] = [None] * len(
-            documents
+        outcomes, aborting_error = _run_in_input_order(
+            documents,
+            max(1, self.config.max_workers),
+            process,
+            show_progress=show_progress,
         )
-        completed = _iter_completed(documents, max_workers, process)
-        # Kept until results are saved, so a mid-run stop (e.g. exhausted
-        # quota) does not discard documents that were already paid for.
-        aborting_error: RunAbortingError | None = None
-        try:
-            with optional_progress(documents, show_progress=show_progress) as tracked:
-                for _ in tracked:  # advance the bar once per finished document
-                    index, outcome = next(completed)
-                    ordered[index] = outcome
-        except RunAbortingError as e:
-            aborting_error = e
+        results = _CollectedResults.from_outcomes(outcomes)
+        aborting_error = aborting_error or _no_documents_extracted(results)
+        run_output = results.to_run_output(self.config.model, aborting_error)
+        self._write_outputs(
+            run_output, results.prompt_payloads, output_file, prompt_outfile
+        )
 
-        failed_documents: dict[str, DocumentExtractionFailure] = {}
-        for bundle in ordered:
-            if bundle is None:  # not processed before the run stopped
-                continue
-            if isinstance(bundle, _FailedDocument):
-                failed_documents[bundle.doc_id] = bundle.failure
-                continue
-            result = bundle.result
-            doc_id_str = bundle.doc_id
-            llm_annotated_docs.append(
-                GoldStandardAnnotatedDocument(
-                    document=bundle.document, annotations=result.annotations
+        if aborting_error is not None:
+            logger.warning(
+                _stopped_run_summary(
+                    extracted=len(results.annotated_documents),
+                    failed=len(results.failed_documents),
+                    total=len(documents),
                 )
             )
-            prompt_payloads[doc_id_str] = result.messages
-            per_document[doc_id_str] = bundle.stats
-            total_input_tokens += result.input_tokens
-            total_output_tokens += result.output_tokens
-            total_cached_input_tokens += result.cached_input_tokens
-            if result.total_cost_usd is not None:
-                total_cost = (total_cost or 0.0) + result.total_cost_usd
+            raise aborting_error
+        return run_output
 
-        # An empty input is not a failure; documents that all failed are.
-        if aborting_error is None and failed_documents and not llm_annotated_docs:
-            aborting_error = _no_documents_extracted(failed_documents)
-
-        run_metadata = ExtractionRunMetadata(
-            model=self.config.model,
-            total_input_tokens=total_input_tokens,
-            total_output_tokens=total_output_tokens,
-            total_cached_input_tokens=total_cached_input_tokens,
-            total_cost_usd=round(total_cost, 6) if total_cost is not None else None,
-            per_document=per_document,
-            failed_documents=failed_documents,
-            stopped_by=(
-                _failure_from(aborting_error) if aborting_error is not None else None
-            ),
-        )
-        run_output = ExtractionRunOutput(
-            annotated_documents=llm_annotated_docs,
-            metadata=run_metadata,
-        )
-
+    def _write_outputs(
+        self,
+        run_output: ExtractionRunOutput,
+        prompt_payloads: dict[str, Any],
+        output_file: Path | None,
+        prompt_outfile: Path | None,
+    ) -> None:
+        """Write the run output and the prompt payloads, where paths are given."""
         if output_file is not None:
             self._save_results(run_output, output_file)
             logger.info(f"Combined LLM classifications written to: {output_file}")
@@ -690,18 +747,6 @@ class BaseDataExtractor(ABC):
                 json.dumps(prompt_payloads, indent=2), encoding="utf-8"
             )
             logger.info(f"Prompt payloads saved to: {prompt_outfile}")
-
-        if aborting_error is not None:
-            logger.warning(
-                _stopped_run_summary(
-                    extracted=len(llm_annotated_docs),
-                    failed=len(failed_documents),
-                    total=len(documents),
-                )
-            )
-            raise aborting_error
-
-        return run_output
 
     def _resolve_payload(self, payload: str | None, md_path: Path | None) -> str:
         """
