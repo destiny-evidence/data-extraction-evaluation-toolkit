@@ -2,6 +2,36 @@
 
 <!-- version list -->
 
+## v0.5.0-dev.8 (2026-12-03)
+
+### Chores
+
+- **deps**: Lock file maintenance
+  ([`b7a6e1e`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/b7a6e1eb93fbb13440eda69856eefcd5e106888c))
+
+- **deps**: Update dependency filelock to v4 [security]
+  ([`7479c6c`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/7479c6c356fa24c662d7b5c512bd7efd768f6594))
+
+### Features
+
+- Accept DataExtractionSettings in every extractor
+  ([`239f642`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/239f6420267cd53ab6e6e00a1edf55702c410cf1))
+
+- Allow injecting settings into run_extraction_pipeline
+  ([`04288be`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/04288bee12a5d8c3bcfca1916fbdd0ef7c78fde8))
+
+- Make importing deet free of logging side effects
+  ([`4c18ef5`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/4c18ef52d6a8bc38828de9628c11a2473eba3e18))
+
+### Refactoring
+
+- Defer cache imports in parser
+  ([`e23edbf`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/e23edbf672f454b920cde1ffb24effcf99a599e3))
+
+- Resolve LLMDataExtractor settings at construction
+  ([`5238840`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/52388405313203925b2e7a4f5e665fa6daed79de))
+
+
 ## v0.5.0-dev.7 (2026-11-26)
 
 ### Bug Fixes
