@@ -36,6 +36,7 @@ from deet.data_models.eppi import (
 from deet.data_models.extraction import DocumentExtractionResult, ExtractionRunOutput
 from deet.exceptions import (
     ContextTooLongError,
+    LLMModelNotFoundError,
     LLMQuotaExceededError,
     NoDocumentsExtractedError,
     RepeatedDocumentFailuresError,
@@ -1520,6 +1521,18 @@ class TestCallDecision:
         mock_litellm_decisions.return_value = DecisionsResponse(answers={})
         extractor = create_decision_extractor(mock_settings)
         with pytest.raises(TypeError, match="unexpected response type"):
+            extractor._call_decision(context="doc text", attributes=sample_bool_attrs)
+
+    def test_error_guidance_names_decision_model(
+        self, mock_settings, mock_litellm_decisions, sample_bool_attrs
+    ):
+        """Guidance names the decision deployment the call was sent to."""
+        mock_litellm_decisions.side_effect = litellm.NotFoundError(
+            message="provider said no", model="openai/s1-dep", llm_provider="openai"
+        )
+        extractor = create_decision_extractor(mock_settings)
+
+        with pytest.raises(LLMModelNotFoundError, match="'openai/s1-dep'"):
             extractor._call_decision(context="doc text", attributes=sample_bool_attrs)
 
 

@@ -405,13 +405,19 @@ class LLMDataExtractor(BaseDataExtractor):
             message holding the questions and a user message holding the context.
 
         """
-        response = litellm.decisions(
-            model=self.decision_model,
-            api_key=self.llm_api_key,
-            api_base=self.decision_api_base,
-            input=context,
-            questions=questions,
-        )
+        try:
+            response = litellm.decisions(
+                model=self.decision_model,
+                api_key=self.llm_api_key,
+                api_base=self.decision_api_base,
+                input=context,
+                questions=questions,
+            )
+        except Exception as e:
+            known_error = translate_llm_error(e, model=cast("str", self.decision_model))
+            if known_error is None:
+                raise
+            raise known_error from e
         if not isinstance(response, OpenAIDecisionResponse):
             msg = (
                 "litellm returned an unexpected response type from decisions():"
