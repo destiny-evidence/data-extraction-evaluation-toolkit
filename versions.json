@@ -15,11 +15,16 @@
     "aliases": []
   },
   {
-    "version": "v0.5.0-dev.8",
-    "title": "v0.5.0-dev.8",
+    "version": "v0.5.0-dev.9",
+    "title": "v0.5.0-dev.9",
     "aliases": [
       "stable"
     ]
+  },
+  {
+    "version": "v0.5.0-dev.8",
+    "title": "v0.5.0-dev.8",
+    "aliases": []
   },
   {
     "version": "v0.5.0-dev.7",
