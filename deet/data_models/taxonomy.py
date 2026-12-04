@@ -284,7 +284,43 @@ class MappedConceptScheme(ConceptScheme[MappedConcept]):
 
 
 def load_schemes_from_ttl(path: Path) -> list[ConceptScheme[Concept]]:
-    """Load a list of concept schemes from a ttl file."""
+    """
+    Load the concept schemes defined in a SKOS vocabulary file.
+
+    The file is parsed into an rdflib graph by the vendored taxonomy-builder
+    parser, and each ``skos:ConceptScheme`` in the graph becomes one
+    ``ConceptScheme`` holding its concepts. A concept's parents come from its
+    ``skos:broader`` statements, and concepts without any are the scheme's roots.
+
+    Example:
+        Given a Turtle file containing
+
+        ```turtle
+        @prefix dct: <http://purl.org/dc/terms/> .
+        @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+        @prefix subj: <https://example.org/subj/> .
+
+        <https://example.org/subj> a skos:ConceptScheme ;
+            dct:title "Subject area" .
+        subj:C1 a skos:Concept ;
+            skos:inScheme <https://example.org/subj> ;
+            skos:prefLabel "Infectious diseases" .
+        subj:C2 a skos:Concept ;
+            skos:inScheme <https://example.org/subj> ;
+            skos:broader subj:C1 ;
+            skos:prefLabel "Malaria" .
+        ```
+
+        the loaded scheme is traversed like this:
+
+        ```python
+        [scheme] = load_schemes_from_ttl(path)
+        scheme.title  # "Subject area"
+        [root] = scheme.roots  # "Infectious diseases", identifier "C1"
+        scheme.narrower(root.identifier)  # ["Malaria"]
+        ```
+
+    """
     g = parse_rdf(path.read_bytes(), detect_format(str(path)))
     result = analyze_graph(g)
     return [

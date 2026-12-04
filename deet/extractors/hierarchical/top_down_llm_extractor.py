@@ -7,6 +7,10 @@ of concepts judged to apply, and then their children, all the way to the leaves
 
 Sub-trees of non-applying concepts are never queried.
 
+Each concept is asked about at most once per document, at the first level where
+one of its parents applies. This covers concepts with several parents and keeps
+the descent finite when the vocabulary's broader relations contain a cycle.
+
 See docs/concepts/vocabulary.md for more information.
 """
 
@@ -94,8 +98,10 @@ class TopDownLLMExtractor(VocabularyLLMExtractor):
         for scheme in self.mapped_schemes:
             logger.info(f"extracting concepts from scheme: {scheme.title}")
             level_concepts = scheme.roots
+            queried: set[str] = set()
             level = 1
             while level_concepts:
+                queried.update(concept.identifier for concept in level_concepts)
                 logger.info(
                     f"Extracting attributes at level {level} of concept hierarchy."
                 )
@@ -132,12 +138,15 @@ class TopDownLLMExtractor(VocabularyLLMExtractor):
                 present_attribute_ids = {
                     ann.attribute.attribute_id for ann in annotations if ann.output_data
                 }
-                level_concepts = [
-                    child
-                    for concept in level_concepts
-                    if concept.attribute.attribute_id in present_attribute_ids
-                    for child in scheme.narrower(concept.identifier)
-                ]
+                level_concepts = list(
+                    {
+                        child.identifier: child
+                        for concept in level_concepts
+                        if concept.attribute.attribute_id in present_attribute_ids
+                        for child in scheme.narrower(concept.identifier)
+                        if child.identifier not in queried
+                    }.values()
+                )
                 logger.info(
                     (
                         "Based on the output above,"
