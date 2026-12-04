@@ -136,4 +136,6 @@ a handful of them.
     negative high in the tree means nothing below it is ever considered. If
     top-level concepts are broad, write their definitions generously.
 
+A concept with several parents is asked about once, at the first level where one of its parents applies.
+
 If a vocabulary contains several concept schemes, each is descended separately.
