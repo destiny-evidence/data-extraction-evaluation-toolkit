@@ -51,7 +51,7 @@ dependencies = [
     "httpx2>=2.13.1",
     "inquirerpy>=0.3.4",
     "jinja2>=3.1.6",
-    "litellm>1.101.0",
+    "litellm>=1.103.0",
     "loguru>=0.7.3",
     "openai>=1.0.0",
     "pdfminer.six>=20221105",
@@ -74,7 +74,7 @@ license-files = ["LICENSE"]
 name = "destiny-deet"
 readme = "README.md"
 requires-python = ">=3.12.16,<3.14,!=3.13.0,!=3.13.1,!=3.13.2,!=3.13.3,!=3.13.4,!=3.13.5,!=3.13.6,!=3.13.7,!=3.13.8,!=3.13.9,!=3.13.10,!=3.13.11,!=3.13.12,!=3.13.13,!=3.13.14,!=3.13.15,!=3.13.16,!=3.13.17"
-version = "0.5.0-dev.6"
+version = "0.5.0-dev.9"
 
 [project.optional-dependencies]
 lang-quality = [
@@ -189,7 +189,7 @@ ignore = [
     "TD002", # name for TO DO
     "TD003", # pedantic issue number requester in to dos
 ]
-per-file-ignores = {"deet/processors/parser.py" = ["PLC0415"], "deet/utils/assess_text_quality.py" = ["PLC0415"], "tests*" = ["ANN001", "ANN201", "ANN202", "ARG001", "D100", "D103", "INP001", "PLR0913", "PLR2004", "S101", "SLF001"]}
+per-file-ignores = {"deet/processors/marker_converter.py" = ["PLC0415"], "deet/processors/parser.py" = ["PLC0415"], "deet/utils/assess_text_quality.py" = ["PLC0415"], "tests*" = ["ANN001", "ANN201", "ANN202", "ARG001", "D100", "D103", "INP001", "PLR0913", "PLR2004", "S101", "SLF001"]}
 select = ["ALL"]
 mccabe.max-complexity = 18
 pep8-naming.classmethod-decorators = ["classmethod"]
