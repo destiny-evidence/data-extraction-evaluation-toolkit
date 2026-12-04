@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.5.0-dev.10 (2026-12-04)
+
+### Chores
+
+- Prevent querying taxonomy concepts more than once.
+  ([`5aae667`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/5aae6673841227ace120dabdde6d5bf0c9e011e2))
+
+### Features
+
+- Hierarchical top-down extraction over SKOS vocabularies
+  ([`bf1074f`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/bf1074f355d11603b0d4b7876119b31558c15648))
+
+
 ## v0.5.0-dev.9 (2026-12-04)
 
 
