@@ -33,7 +33,9 @@ from deet.data_models.documents import (
 from deet.data_models.extraction import (
     DocumentExtractionResult,
 )
+from deet.exceptions import ContextTooLongError
 from deet.extractors.base_extractor import BaseDataExtractor, DataExtractionConfig
+from deet.extractors.llm_errors import translate_llm_error
 from deet.settings import (
     DataExtractionSettings,
     DecisionApiType,
@@ -60,9 +62,6 @@ class LLMCallRecord(NamedTuple):
     cached_input_tokens: int
 
 
-settings = get_settings()
-
-
 class LLMDataExtractor(BaseDataExtractor):
     """
     Generalisable module for LLM-based data extraction from documents.
@@ -75,7 +74,7 @@ class LLMDataExtractor(BaseDataExtractor):
     def __init__(
         self,
         config: DataExtractionConfig,
-        settings: DataExtractionSettings = settings,
+        settings: DataExtractionSettings | None = None,
         custom_system_prompt_file: Path | None = None,
         *,
         show_litellm_debug_messages: bool = False,
@@ -85,13 +84,17 @@ class LLMDataExtractor(BaseDataExtractor):
 
         Args:
             config (DataExtractionConfig): config obj for data extraction run
-            custom_system_prompt_file (Path | None, optional): path to non-defualt
-            sys prompt file. Defaults to None.
+            settings (DataExtractionSettings | None, optional): provider
+                credentials. Defaults to get_settings() when None.
+            custom_system_prompt_file (Path | None, optional): path to non-default
+                sys prompt file. Defaults to None.
             show_litellm_debug_messages (bool, optional): show verbose litellm logs.
             Defaults to False.
 
         """
-        self.config = config
+        if settings is None:
+            settings = get_settings()
+        super().__init__(config, settings)
         self.custom_system_prompt_file = custom_system_prompt_file
         if self.config.provider == LLMProvider.AZURE:
             self.model = f"azure/{self.config.model}"
@@ -542,7 +545,8 @@ class LLMDataExtractor(BaseDataExtractor):
         (system prompt, attribute prompts, and anything else sent with the document).
 
         When the total token count exceeds our budget:
-        - If ``truncate_on_overflow`` is False (default), raises ValueError.
+        - If ``truncate_on_overflow`` is False (default), raises
+          ContextTooLongError.
         - If ``truncate_on_overflow`` is True, returns a truncated context.
         - If the whole context limit is taken up by overhead, raises ValueError.
 
@@ -558,7 +562,8 @@ class LLMDataExtractor(BaseDataExtractor):
             is True.
 
         Raises:
-            ValueError: When over budget and truncate_on_overflow is False.
+            ContextTooLongError: When over budget and truncate_on_overflow is
+                False.
             ValueError: When truncation is necessary but not possible because
                 overhead exceeds budget.
 
@@ -579,7 +584,7 @@ class LLMDataExtractor(BaseDataExtractor):
                 "Set truncate_on_overflow=True in your config to "
                 "automatically truncate, or increase max_context_tokens."
             )
-            raise ValueError(msg)
+            raise ContextTooLongError(msg)
 
         overhead_tokens = count_tokens(model, overhead)
         if overhead_tokens >= budget:
@@ -656,6 +661,9 @@ class LLMDataExtractor(BaseDataExtractor):
                 },
             },
             "max_tokens": self.config.max_tokens,
+            # Not ``num_retries``: that routes through litellm's tenacity-based
+            # retry helper, which is not installed and would mask the error.
+            "max_retries": self.config.max_retries,
         }
 
         # Add provider-specific parameters for context window handling
@@ -669,7 +677,13 @@ class LLMDataExtractor(BaseDataExtractor):
         if self.config.provider == LLMProvider.OLLAMA:
             completion_kwargs["num_ctx"] = self.config.max_context_tokens
 
-        response = cast("ModelResponse", litellm.completion(**completion_kwargs))
+        try:
+            response = cast("ModelResponse", litellm.completion(**completion_kwargs))
+        except Exception as e:
+            known_error = translate_llm_error(e, model=self.model)
+            if known_error is None:
+                raise
+            raise known_error from e
 
         msg = response.choices[0].message
 

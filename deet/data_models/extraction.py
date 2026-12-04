@@ -17,7 +17,6 @@ class ExtractionPipelineStage(StrEnum):
     prompt_population = "prompt_population"
     document_preparation = "document_preparation"
     llm_extraction = "llm_extraction"
-    artifact_export = "artifact_export"
 
 
 PIPELINE_STAGE_NOTES: Final[dict[ExtractionPipelineStage, str]] = {
@@ -33,9 +32,6 @@ PIPELINE_STAGE_NOTES: Final[dict[ExtractionPipelineStage, str]] = {
     ),
     ExtractionPipelineStage.llm_extraction: (
         "LLM extraction for each document. See per_document.llm_call_seconds."
-    ),
-    ExtractionPipelineStage.artifact_export: (
-        "Write prompts snapshot, config snapshot, and this metadata file."
     ),
 }
 
@@ -76,6 +72,16 @@ class RunMetadataNotes(BaseModel):
                 "no cache hit."
             ),
         },
+    )
+    failed_documents: str = (
+        "Documents that were skipped or failed during extraction, keyed by "
+        "document ID, with the error type and message. They have no entry in "
+        "annotated_documents."
+    )
+    stopped_by: str = (
+        "The error that stopped the run early, or null if the run finished. "
+        "Documents not yet processed when it stopped appear in neither "
+        "annotated_documents nor failed_documents."
     )
     total_cached_input_tokens: str = (
         "Sum of prompt tokens served from the provider cache across documents. "
@@ -155,6 +161,13 @@ class DocumentExtractionResult(BaseModel):
         )
 
 
+class DocumentExtractionFailure(BaseModel):
+    """Why one document has no extraction in a run."""
+
+    error_type: str
+    message: str
+
+
 class ExtractionRunMetadata(BaseModel):
     """Aggregate metadata for a batch extraction run."""
 
@@ -164,6 +177,8 @@ class ExtractionRunMetadata(BaseModel):
     total_cached_input_tokens: int = 0
     total_cost_usd: float | None = None
     per_document: dict[str, PerDocumentExtractionStats] = Field(default_factory=dict)
+    failed_documents: dict[str, DocumentExtractionFailure] = Field(default_factory=dict)
+    stopped_by: DocumentExtractionFailure | None = None
     total_pipeline_duration_seconds: float | None = None
     stage_durations_seconds: dict[str, float] = Field(default_factory=dict)
     notes: RunMetadataNotes = Field(default_factory=RunMetadataNotes)
