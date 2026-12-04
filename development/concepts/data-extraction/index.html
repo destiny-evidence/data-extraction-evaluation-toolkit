@@ -672,6 +672,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#decision-model-routing-for-boolean-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision-model routing for boolean attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#keyword" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1414,6 +1425,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#decision-model-routing-for-boolean-attributes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision-model routing for boolean attributes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#keyword" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1628,6 +1650,47 @@ which may improve performance.</p>
 </code></pre></div>
 <p>See <a href="../vocabulary/">Vocabularies and taxonomies</a> for how to prepare the
 vocabulary and mapping files, with a worked example.</p>
+<h3 id="decision-model-routing-for-boolean-attributes">Decision-model routing for boolean attributes</h3>
+<p>Both LLM methods can send boolean attributes to a decision model (otherwise known as a <a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev">system-one model</a>),
+an endpoint that answers yes/no questions about a document and returns a probability for each one.
+These models are cheaper and faster, and are optimised for classification tasks.</p>
+<p>Where decision models are used, all other non-boolean attribute types keep going to the chat-completion model.
+Setting the <a href="../../reference/api/#deet.extractors.base_extractor.DataExtractionConfig"><code>decision_model</code> field</a>
+enables decision models for every extraction call.
+A mixed attribute set therefore makes two calls, one per endpoint, and the results are merged into one extraction result.</p>
+<p>Currently, the decision model must be an Azure deployment.
+<code>decision_model</code> is the deployment name as served by the same resource that hosts the completion model, and <code>provider</code> must be <code>azure</code>.
+The <code>decision_api_type</code> field selects which Azure decisions endpoint the deployment is served from:</p>
+<ul>
+<li><code>openai</code> (default): Azure's OpenAI-compatible route at <code>api_base</code> + <code>/openai</code>.
+  Serves OpenAI-family deployments.</li>
+<li><code>system_one</code>: Microsoft's systemone endpoint.
+  Serves Microsoft's own decision models, such as <code>Microsoft-Decision-1</code>.</li>
+</ul>
+<p>The following config snippet would send boolean attributes to the decision endpoint using gpt-6-luna,
+and all other attributes to the completions endpoint using gpt-6-sol.
+Note that not all models support the decisions endpoint.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">azure</span>
+<span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpt-6-sol</span>
+<span class="nt">decision_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpt-6-luna</span>
+<span class="nt">decision_api_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai</span><span class="w">  </span><span class="c1"># or system_one</span>
+<span class="nt">decision_threshold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.5</span>
+</code></pre></div>
+<p>When using a decision model, each boolean attribute becomes one predicate question.
+The model answers with a probability that the attribute applies, and the annotation is <code>True</code> when that probability is at least <code>decision_threshold</code> (0.5 by default).
+The raw probability is written to the annotation's <code>reasoning</code> as a 4-decimal number, so it is visible in the <code>llm_reasoning</code> column of experiment output without re-running extraction.</p>
+<p>The model may refuse a question rather than answer it.
+A refused attribute gets no annotation and is reported in a warning, and top-down descent treats this like a <code>False</code> answer: it does not descend into that branch.</p>
+<p>The <code>decision_question_template</code> field controls how attribute prompts are framed as questions.
+Prompts ending in <code>?</code> are sent unchanged; other prompts are wrapped by the template, which by default renders as "Does this document concern $label? $prompt".
+Passing bare definitions rather than questions often results in refusals rather than answers.</p>
+<p>Set the template to <code>$prompt</code> to send all prompts as written.
+The template may use only <code>$label</code> and <code>$prompt</code>, with a literal <code>$</code> written as <code>$$</code>; other templates are rejected when the config is loaded.</p>
+<div class="admonition note">
+<p class="admonition-title">Configuration only</p>
+<p>The decision fields are currently not offered in the interactive configuration wizard.
+Set them in the YAML config file.</p>
+</div>
 <h3 id="keyword">Keyword</h3>
 <p>The keyword method does no LLM call at all: it simply checks whether the words we
 are looking for appear in the document. Here the <code>prompt</code> is not a question but a
