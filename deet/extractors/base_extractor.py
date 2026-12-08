@@ -9,7 +9,7 @@ from enum import StrEnum, auto
 from functools import partial
 from importlib.resources import files
 from pathlib import Path
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, Literal, cast
 
 import yaml
 from loguru import logger
@@ -138,6 +138,15 @@ class DataExtractionConfig(BaseModel):
         default=1.0,
         description="Sampling temperature for the LLM.",
         ge=0.0,
+    )
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] | None = (
+        Field(
+            default=None,
+            description=(
+                "Reasoning effort for reasoning models (e.g. gpt-5). Only used by "
+                "the dspy method. Omit to keep the dspy default."
+            ),
+        )
     )
     max_tokens: Annotated[
         int | None,

@@ -101,7 +101,9 @@ def build_screening_signature(attributes: list[Attribute], instructions: str) ->
 
     """
     if len(attributes) != 1:
-        msg = f"A screening signature needs exactly one attribute, got {len(attributes)}."
+        msg = (
+            f"A screening signature needs exactly one attribute, got {len(attributes)}."
+        )
         raise ValueError(msg)
     dspy = require_dspy()
     fields: dict[str, tuple[type, Any]] = {

@@ -108,8 +108,8 @@ def test_dump_to_json_round_trips(tmp_path):
 
 def test_split_records_the_balancing_strategy():
     """The model stores which balancing strategy produced the split."""
-    split = _split(balancing_strategy=BalancingStrategy.RESAMPLING_INCLUDES)
-    assert split.balancing_strategy == BalancingStrategy.RESAMPLING_INCLUDES
+    split = _split(balancing_strategy=BalancingStrategy.RESAMPLE_INCLUDES)
+    assert split.balancing_strategy == BalancingStrategy.RESAMPLE_INCLUDES
 
 
 def test_default_strategy_is_none():
@@ -134,7 +134,7 @@ def test_resampling_gives_equal_label_counts_in_train_and_val():
     """Each label has the same number of entries in train, and in val."""
     labels = _imbalanced_labels()
     split = _split(
-        strata=labels, balancing_strategy=BalancingStrategy.RESAMPLING_INCLUDES
+        strata=labels, balancing_strategy=BalancingStrategy.RESAMPLE_INCLUDES
     )
 
     for ids in (split.train_ids, split.val_ids):
@@ -145,7 +145,7 @@ def test_resampling_gives_equal_label_counts_in_train_and_val():
 def test_resampling_is_deterministic_for_a_fixed_seed():
     """The same inputs and seed give the same balanced split."""
     labels = _imbalanced_labels()
-    strategy = BalancingStrategy.RESAMPLING_INCLUDES
+    strategy = BalancingStrategy.RESAMPLE_INCLUDES
     first = _split(seed=5, strata=labels, balancing_strategy=strategy)
     assert first == _split(seed=5, strata=labels, balancing_strategy=strategy)
 
@@ -154,7 +154,7 @@ def test_resampled_train_and_val_are_disjoint_as_sets():
     """Resampling repeats IDs only within a side, never across train and val."""
     split = _split(
         strata=_imbalanced_labels(),
-        balancing_strategy=BalancingStrategy.RESAMPLING_INCLUDES,
+        balancing_strategy=BalancingStrategy.RESAMPLE_INCLUDES,
     )
     assert set(split.train_ids).isdisjoint(split.val_ids)
     assert set(split.train_ids) | set(split.val_ids) == set(DOC_IDS)
@@ -167,7 +167,7 @@ def test_resampling_raises_when_a_stratum_is_missing_from_val():
     with pytest.raises(SplitsValidationError):
         _split(
             strata=labels,
-            balancing_strategy=BalancingStrategy.RESAMPLING_INCLUDES,
+            balancing_strategy=BalancingStrategy.RESAMPLE_INCLUDES,
         )
 
 

@@ -3,7 +3,7 @@ Check that an LLM can be reached with the Azure credentials in deet's settings.
 
 Run from the command line with:
 
-    uv run python -m deet.scripts.model_tester gpt-luna-6
+    uv run python -m deet.scripts.model_tester gpt-5.6-luna
     uv run python -m deet.scripts.model_tester gpt-luna-6 --max-tokens 50
 
 The model is asked for a greeting. Exit code 0 means the model answered.

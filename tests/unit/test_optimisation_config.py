@@ -137,7 +137,7 @@ def test_removed_keys_are_rejected_from_yaml(removed):
     ("strategy", "folder"),
     [
         (BalancingStrategy.NONE, "unbalanced"),
-        (BalancingStrategy.RESAMPLING_INCLUDES, "resampling_includes"),
+        (BalancingStrategy.RESAMPLE_INCLUDES, "resample_includes"),
         (BalancingStrategy.DROP_EXCLUDES_RANDOM, "drop_excludes_random"),
         (BalancingStrategy.DROP_EXCLUDES_CLUSTERED, "drop_excludes_clustered"),
         (BalancingStrategy.SYNTHESIZE_INCLUDES, "synthesize_includes"),

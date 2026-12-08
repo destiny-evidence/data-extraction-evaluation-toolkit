@@ -31,7 +31,7 @@ class BalancingStrategy(StrEnum):
     """How the optimiser train and val sets are balanced after the stratified split."""
 
     NONE = "none"
-    RESAMPLING_INCLUDES = "resampling_includes"
+    RESAMPLE_INCLUDES = "resample_includes"
     DROP_EXCLUDES_RANDOM = "drop_excludes_random"
     DROP_EXCLUDES_CLUSTERED = "drop_excludes_clustered"
     SYNTHESIZE_INCLUDES = "synthesize_includes"

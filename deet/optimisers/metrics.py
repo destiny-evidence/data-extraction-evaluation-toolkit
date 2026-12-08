@@ -92,7 +92,6 @@ def get_metric(name: str) -> Callable[..., Any]:
     return metric
 
 
-
 def snapshot_metric(name: str, dest_dir: Path) -> list[Path]:
     """
     Copy the source of an import-path metric into ``dest_dir``.
@@ -123,9 +122,7 @@ def snapshot_metric(name: str, dest_dir: Path) -> list[Path]:
     origin = Path(spec.origin)
     if spec.parent:
         root = origin.parent
-        sources = sorted(
-            p for p in root.rglob("*.py") if "__pycache__" not in p.parts
-        )
+        sources = sorted(p for p in root.rglob("*.py") if "__pycache__" not in p.parts)
     else:
         root, sources = origin.parent, [origin]
 

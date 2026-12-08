@@ -34,6 +34,11 @@ from deet.optimisers.balancing.clustering import (
 )
 from deet.optimisers.balancing.configs import ClusteringConfig
 from deet.optimisers.balancing.embeddings import embed_texts
+from deet.optimisers.balancing.lexicon import (
+    anchor_scores,
+    combine_features,
+    lexicon_terms,
+)
 
 CLUSTERS_ARTEFACT = "clusters.csv"
 SUMMARY_ARTEFACT = "cluster_summary.csv"
@@ -49,6 +54,8 @@ SUMMARY_COLUMNS = [
     "top_terms",
     "nearest_doc_ids",
 ]
+# Extra columns, written after top_terms, when the config has a lexicon.
+GUIDED_COLUMNS = ["top_categories", "other_terms"]
 
 
 @dataclass
@@ -91,6 +98,28 @@ def _check_texts(exclude_ids: Sequence[int], texts: Mapping[int, str]) -> None:
         raise SplitsValidationError(no_text)
 
 
+def _clustering_features(embeddings: np.ndarray, cfg: ClusteringConfig) -> np.ndarray:
+    """
+    Return the matrix to cluster: the embeddings, anchor scores, or both.
+
+    The anchors are the lexicon terms embedded with the same model. They are few and
+    short, so they are not cached.
+    """
+    if cfg.feature_mode == "embedding" or cfg.lexicon is None:
+        return embeddings
+    flat = lexicon_terms(cfg.lexicon)
+    term_vectors = embed_texts(
+        dict(enumerate(flat.terms)),
+        model_name=cfg.embedding_model,
+        batch_size=cfg.embedding_batch_size,
+        cache_dir=None,
+    )
+    anchors = anchor_scores(
+        embeddings, np.vstack([term_vectors[i] for i in range(len(flat.terms))]), flat
+    )
+    return combine_features(embeddings, anchors, cfg.feature_mode, cfg.anchor_weight)
+
+
 def _cluster_excludes(
     exclude_ids: Sequence[int],
     context: BalancingContext,
@@ -104,10 +133,13 @@ def _cluster_excludes(
         cache_dir=context.cache_dir,
     )
     matrix = np.vstack([vectors[doc_id] for doc_id in exclude_ids])
-    result = cluster_embeddings(exclude_ids, matrix, cfg, context.seed)
+    features = _clustering_features(matrix, cfg)
+    result = cluster_embeddings(exclude_ids, features, cfg, context.seed)
     logger.info(
-        "Clustered {} excludes: {} clusters (asked {}), {} merges, silhouette {}",
+        "Clustered {} excludes on {} features: {} clusters (asked {}), {} merges,"
+        " silhouette {}",
         len(exclude_ids),
+        cfg.feature_mode,
         result.k_effective,
         result.k_requested,
         len(result.merges),
@@ -299,23 +331,35 @@ def _summary_csv(
     train: _SideDraw,
     val: _SideDraw,
 ) -> str:
-    """One row per cluster: sizes, draws and the terms and nearest documents."""
+    """
+    One row per cluster: sizes, draws and the terms and nearest documents.
+
+    With a lexicon the summaries also carry ``top_categories`` and ``other_terms``,
+    which get their own columns after ``top_terms``.
+    """
+    guided = any("top_categories" in summary for summary in summaries)
+    columns = list(SUMMARY_COLUMNS)
+    if guided:
+        at = columns.index("top_terms") + 1
+        columns[at:at] = GUIDED_COLUMNS
     rows = []
     for summary in summaries:
         cluster = summary["cluster"]
-        rows.append(
-            [
-                cluster,
-                summary["size"],
-                train.available[cluster],
-                val.available[cluster],
-                train.drawn[cluster],
-                val.drawn[cluster],
-                "; ".join(summary["top_terms"]),
-                ";".join(str(doc_id) for doc_id in summary["nearest_doc_ids"]),
-            ]
-        )
-    return _csv_text(SUMMARY_COLUMNS, rows)
+        row: list[Any] = [
+            cluster,
+            summary["size"],
+            train.available[cluster],
+            val.available[cluster],
+            train.drawn[cluster],
+            val.drawn[cluster],
+            "; ".join(summary["top_terms"]),
+            ";".join(str(doc_id) for doc_id in summary["nearest_doc_ids"]),
+        ]
+        if guided:
+            at = SUMMARY_COLUMNS.index("top_terms") + 1
+            row[at:at] = ["; ".join(summary[name]) for name in GUIDED_COLUMNS]
+        rows.append(row)
+    return _csv_text(columns, rows)
 
 
 def _side_report(side: _SideDraw, target: int) -> dict[str, Any]:
@@ -381,7 +425,7 @@ def balance_drop_excludes_clustered(
 
     final = {"train": set(train_side.ids), "val": set(val_side.ids)}
     summaries = summarise_clusters(
-        result, all_excludes, matrix, context.texts, cfg.top_terms
+        result, all_excludes, matrix, context.texts, cfg.top_terms, cfg.lexicon
     )
     report = {
         "k_requested": result.k_requested,

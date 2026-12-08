@@ -54,6 +54,7 @@ def build_lm(  # noqa: PLR0913
     temperature: float,
     max_tokens: int | None,
     max_context_tokens: int | None = None,
+    reasoning_effort: str | None = None,
     role: str | None = None,
 ) -> Any:  # noqa: ANN401 - returns a dspy.LM, typed as Any to keep dspy out of the signature
     """
@@ -69,6 +70,8 @@ def build_lm(  # noqa: PLR0913
         max_tokens: Output token limit. Omitted from the LM when ``None``.
         max_context_tokens: Context window, passed as ``num_ctx`` for Ollama.
             Omitted when ``None``.
+        reasoning_effort: Reasoning effort passed to the LM (e.g. ``"medium"``
+            for gpt-5). Omitted when ``None``, so dspy's default applies.
         role: Label for usage tracking (e.g. "student", "reflection"). The LM is
             attached to the active ``UsageMonitor``, if there is one.
 
@@ -83,6 +86,8 @@ def build_lm(  # noqa: PLR0913
     kwargs: dict[str, Any] = {"temperature": temperature}
     if max_tokens is not None:
         kwargs["max_tokens"] = max_tokens
+    if reasoning_effort is not None:
+        kwargs["reasoning_effort"] = reasoning_effort
 
     if provider == LLMProvider.AZURE:
         settings = get_settings()
@@ -123,5 +128,6 @@ def build_task_lm(config: "DataExtractionConfig") -> Any:  # noqa: ANN401
         temperature=config.temperature,
         max_tokens=config.max_tokens,
         max_context_tokens=config.max_context_tokens,
+        reasoning_effort=config.reasoning_effort,
         role="student",
     )

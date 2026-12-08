@@ -18,8 +18,10 @@ from sklearn.feature_extraction.text import (  # type:ignore[import-untyped]
 from sklearn.metrics import silhouette_score  # type:ignore[import-untyped]
 
 from deet.optimisers.balancing.configs import ClusteringConfig
+from deet.optimisers.balancing.lexicon import score_texts
 
 NEAREST_DOCS = 3
+TOP_CATEGORIES = 3
 # Silhouette and merging need at least two clusters and two documents.
 MIN_CLUSTERS = 2
 
@@ -163,7 +165,9 @@ def cluster_embeddings(
     )
 
 
-def _tfidf_terms(corpus: Sequence[str]) -> tuple[Any, Any] | None:
+def _tfidf_terms(
+    corpus: Sequence[str], stop_words: str | None = None
+) -> tuple[Any, Any] | None:
     """
     Return the fitted vectoriser and the tf-idf matrix, or None if no vocabulary.
 
@@ -172,19 +176,31 @@ def _tfidf_terms(corpus: Sequence[str]) -> tuple[Any, Any] | None:
     """
     for min_df in (2, 1):
         try:
-            vectorizer = TfidfVectorizer(max_df=0.5, min_df=min_df, sublinear_tf=True)
+            vectorizer = TfidfVectorizer(
+                max_df=0.5, min_df=min_df, sublinear_tf=True, stop_words=stop_words
+            )
             return vectorizer, vectorizer.fit_transform(corpus)
         except ValueError:
             continue
     return None
 
 
-def summarise_clusters(
+def _top_names(mean_scores: np.ndarray, names: Sequence[str], n: int) -> list[str]:
+    """Return the ``n`` names with the highest positive score, ties by name."""
+    ranked = sorted(
+        (j for j in range(len(names)) if mean_scores[j] > 0),
+        key=lambda j: (-mean_scores[j], names[j]),
+    )
+    return [str(names[j]) for j in ranked[:n]]
+
+
+def summarise_clusters(  # noqa: PLR0913, PLR0917
     result: ClusterResult,
     ids: Sequence[int],
     vectors: np.ndarray,
     texts: Mapping[int, str],
     top_terms: int,
+    lexicon: Mapping[str, Sequence[str]] | None = None,
 ) -> list[dict[str, Any]]:
     """
     Describe each cluster: its size, its most distinctive terms and its nearest docs.
@@ -192,11 +208,17 @@ def summarise_clusters(
     Terms are ranked by the mean tf-idf of the cluster, over all excludes, without
     stop words (some abstracts are not English). The nearest documents are the ones
     closest to the cluster mean by cosine similarity. No network or LLM call.
+
+    With a ``lexicon``, ``top_terms`` are the lexicon terms that occur in the cluster,
+    ``top_categories`` the lexicon categories, and ``other_terms`` the terms outside
+    the lexicon, found with English stop words removed.
     """
     sorted_ids, matrix = _sorted_rows(ids, vectors)
     normalised = _normalise(matrix)
     clusters = np.array([result.assignment[doc_id] for doc_id in sorted_ids])
-    tfidf = _tfidf_terms([texts[doc_id] for doc_id in sorted_ids])
+    corpus = [texts[doc_id] for doc_id in sorted_ids]
+    guided = score_texts(lexicon, corpus) if lexicon is not None else None
+    tfidf = _tfidf_terms(corpus, stop_words="english" if guided is not None else None)
     feature_names = tfidf[0].get_feature_names_out() if tfidf is not None else []
 
     summaries: list[dict[str, Any]] = []
@@ -205,11 +227,23 @@ def summarise_clusters(
         terms: list[str] = []
         if tfidf is not None and len(rows) > 0:
             mean_tfidf = np.asarray(tfidf[1][rows].mean(axis=0)).ravel()
-            ranked = sorted(
-                (j for j in range(len(feature_names)) if mean_tfidf[j] > 0),
-                key=lambda j: (-mean_tfidf[j], feature_names[j]),
-            )
-            terms = [str(feature_names[j]) for j in ranked[:top_terms]]
+            terms = _top_names(mean_tfidf, feature_names, top_terms)
+        extra: dict[str, list[str]] = {}
+        if guided is not None:
+            extra["top_categories"] = []
+            if len(rows) > 0:
+                extra["top_categories"] = _top_names(
+                    guided.category_tfidf[rows].mean(axis=0),
+                    guided.categories,
+                    TOP_CATEGORIES,
+                )
+                extra["other_terms"] = terms
+                terms = _top_names(
+                    guided.term_tfidf[rows].mean(axis=0), guided.terms, top_terms
+                )
+            else:
+                extra["other_terms"] = []
+                terms = []
 
         nearest: list[int] = []
         if len(rows) > 0:
@@ -231,6 +265,7 @@ def summarise_clusters(
                 "size": len(rows),
                 "top_terms": terms,
                 "nearest_doc_ids": nearest,
+                **extra,
             }
         )
     return summaries

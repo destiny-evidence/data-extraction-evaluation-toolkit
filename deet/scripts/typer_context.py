@@ -39,7 +39,7 @@ def project_required(f: Callable[P, R]) -> Callable[P, R]:
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         raw_typer_context = kwargs.get("typer_context")
 
-        typer_context = cast(typer.Context | None, raw_typer_context)
+        typer_context = cast("typer.Context | None", raw_typer_context)
 
         if not typer_context or not typer_context.obj or not typer_context.obj.project:
             no_project = (

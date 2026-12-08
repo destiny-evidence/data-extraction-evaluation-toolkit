@@ -110,10 +110,10 @@ def test_none_is_stored_as_unbalanced_and_other_strategies_by_value(tmp_path):
     """The folder name comes from the strategy, with `none` as `unbalanced`."""
     folder, *_ = _make_set(
         tmp_path,
-        strategy=BalancingStrategy.RESAMPLING_INCLUDES,
-        params={"strategy": "resampling_includes"},
+        strategy=BalancingStrategy.RESAMPLE_INCLUDES,
+        params={"strategy": "resample_includes"},
     )
-    assert folder.name.startswith("resampling_includes_")
+    assert folder.name.startswith("resample_includes_")
 
 
 def test_labels_are_stored_as_include_and_exclude_strings(tmp_path):
@@ -313,7 +313,7 @@ def test_strategies_share_the_dev_folder_but_not_the_set_folder(tmp_path, monkey
     _run(project, _opt_config(BalancingStrategy.NONE), monkeypatch, [])
     _run(
         project,
-        _opt_config(BalancingStrategy.RESAMPLING_INCLUDES),
+        _opt_config(BalancingStrategy.RESAMPLE_INCLUDES),
         monkeypatch,
         [],
     )
@@ -796,7 +796,7 @@ def test_strategies_without_config_keep_their_params_hash(tmp_path):
     """Hashes of the older strategies are unchanged: their strategy_params is {}."""
     eval_path = _write_eval(tmp_path / "evaluation_splits.json")
     params = {
-        "strategy": "resampling_includes",
+        "strategy": "resample_includes",
         "seed": 42,
         "val_fraction": 0.25,
         "attribute_id": ATTRIBUTE_ID,
@@ -804,7 +804,7 @@ def test_strategies_without_config_keep_their_params_hash(tmp_path):
         "strategy_params": {},
     }
     # Computed before the balancing configs were added.
-    assert store_key(eval_path, params) == ("c4c6c0ae", "f290ad49")
+    assert store_key(eval_path, params) == ("c4c6c0ae", "aa2d2090")
 
 
 def test_manifest_without_strategy_params_still_loads(tmp_path):

@@ -70,7 +70,7 @@ class OptimisationConfig(BaseModel):
         description=(
             "How to balance the optimiser train and val sets after the split, which"
             " is always stratified on the gold label. One of: none (no balancing);"
-            " resampling_includes (repeat includes until both labels have equal"
+            " resample_includes (repeat includes until both labels have equal"
             " counts); drop_excludes_random (drop random excludes until both labels"
             " have equal counts); synthesize_includes (an LLM rewrites include"
             " abstracts; needs balancing_config_path); drop_excludes_clustered (embed"

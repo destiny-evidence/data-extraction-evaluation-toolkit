@@ -1,4 +1,4 @@
-"""The `resampling_includes` strategy: repeat IDs of the smaller label."""
+"""The `resample_includes` strategy: repeat IDs of the smaller label."""
 
 import random
 from collections import defaultdict
@@ -46,7 +46,7 @@ def _resample(
     return balanced
 
 
-def balance_resampling_includes(
+def balance_resample_includes(
     train_ids: list[int],
     val_ids: list[int],
     is_include: Mapping[int, bool],

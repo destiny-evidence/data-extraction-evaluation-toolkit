@@ -91,7 +91,7 @@ def _load_balancing_config(opt_config: OptimisationConfig) -> BalancingConfig | 
         fail_with_message(f"Balancing config file not found: {path}")
     except yaml.YAMLError as e:
         fail_with_message(f"YAML Syntax Error in {path}:\n{e}")
-    except ValidationError as e:
+    except ValueError as e:  # includes pydantic's ValidationError
         fail_with_message(f"Balancing config validation error in {path}:\n{e}")
 
 

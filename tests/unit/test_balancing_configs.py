@@ -200,7 +200,7 @@ def test_load_balancing_config_is_none_for_strategies_without_config():
     """The older strategies have no config and must not read the path."""
     for strategy in (
         BalancingStrategy.NONE,
-        BalancingStrategy.RESAMPLING_INCLUDES,
+        BalancingStrategy.RESAMPLE_INCLUDES,
         BalancingStrategy.DROP_EXCLUDES_RANDOM,
     ):
         assert load_balancing_config(strategy, None) is None
@@ -226,7 +226,10 @@ def test_load_balancing_config_needs_a_path_for_clustered(tmp_path):
 def test_clustering_config_accepts_the_ic1_file(tmp_path):
     """The ic1 clustering file (or its inline copy) loads and validates."""
     path = tmp_path / "clustering.yaml"
-    path.write_text(_clustering_text(), encoding="utf-8")
+    if IC1_CLUSTERING.exists():
+        path = IC1_CLUSTERING  # load in place: it may name a lexicon file beside it
+    else:
+        path.write_text(INLINE_CLUSTERING, encoding="utf-8")
     config = ClusteringConfig.from_yaml(path)
     assert config.embedding_backend == "fastembed"
     assert config.embedding_model
@@ -329,7 +332,7 @@ def test_synthesize_needs_a_config_path():
 
 @pytest.mark.parametrize(
     "strategy",
-    ["none", "resampling_includes", "drop_excludes_random"],
+    ["none", "resample_includes", "drop_excludes_random"],
 )
 def test_strategies_without_config_reject_a_config_path(strategy):
     """A config file for a strategy that does not read one is an error."""

@@ -8,8 +8,8 @@ from deet.optimisers.balancing.drop_excludes_clustered import (
 from deet.optimisers.balancing.drop_excludes_random import (
     balance_drop_excludes_random,
 )
-from deet.optimisers.balancing.resampling_includes import (
-    balance_resampling_includes,
+from deet.optimisers.balancing.resample_includes import (
+    balance_resample_includes,
 )
 from deet.optimisers.balancing.synthesize_includes import (
     balance_synthesize_includes,
@@ -18,7 +18,7 @@ from deet.optimisers.balancing.unbalanced import balance_none
 
 BALANCERS: dict[BalancingStrategy, Balancer] = {
     BalancingStrategy.NONE: balance_none,
-    BalancingStrategy.RESAMPLING_INCLUDES: balance_resampling_includes,
+    BalancingStrategy.RESAMPLE_INCLUDES: balance_resample_includes,
     BalancingStrategy.DROP_EXCLUDES_RANDOM: balance_drop_excludes_random,
     BalancingStrategy.DROP_EXCLUDES_CLUSTERED: balance_drop_excludes_clustered,
     BalancingStrategy.SYNTHESIZE_INCLUDES: balance_synthesize_includes,

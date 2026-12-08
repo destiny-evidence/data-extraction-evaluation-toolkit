@@ -17,6 +17,7 @@ _REASONING_MODEL = re.compile(
     r"|gpt-5(?:\.\d+)*(?!-chat)(?:-.*)?)$"
 )
 _REASONING_MIN_MAX_TOKENS = 16000
+_MIN_TERM_LENGTH = 2
 
 
 def _is_reasoning_model(model: str) -> bool:
@@ -148,6 +149,81 @@ class ClusteringConfig(BalancingConfig):
     kmeans_n_init: int = Field(default=10, ge=1)
     embedding_batch_size: int = Field(default=64, ge=1)
     top_terms: int = Field(default=8, ge=1)
+    # Guidance lexicon (opt-in). Without one, nothing below changes the output.
+    lexicon_path: Path | None = Field(
+        default=None,
+        description=(
+            "Yaml file mapping topic category -> list of terms, relative to this"
+            " config file. Its content is loaded into `lexicon`."
+        ),
+    )
+    lexicon: dict[str, list[str]] | None = Field(
+        default=None,
+        description=(
+            "Topic category -> terms. With a lexicon, cluster_summary.csv lists the"
+            " lexicon terms and categories of each cluster."
+        ),
+    )
+    feature_mode: Literal["embedding", "anchors", "concat"] = Field(
+        default="embedding",
+        description=(
+            "What is clustered: the abstract embeddings, the similarity of each"
+            " abstract to the lexicon categories (anchors), or both."
+        ),
+    )
+    anchor_weight: float = Field(
+        default=1.0,
+        gt=0,
+        description="Weight of the anchor scores against the embeddings (concat).",
+    )
+
+    @classmethod
+    def from_yaml(cls, path: Path) -> Self:
+        """Load the settings, and the lexicon file that ``lexicon_path`` names."""
+        if not path.exists():
+            not_found = f"Balancing config file not found at: {path}"
+            raise FileNotFoundError(not_found)
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        lexicon_path = data.get("lexicon_path") if isinstance(data, dict) else None
+        if lexicon_path is not None:
+            if "lexicon" in data:
+                msg = "Give either lexicon_path or lexicon, not both."
+                raise ValueError(msg)
+            full_path = path.parent / str(lexicon_path)
+            if not full_path.exists():
+                not_found = f"Lexicon file not found at: {full_path}"
+                raise FileNotFoundError(not_found)
+            data["lexicon"] = yaml.safe_load(full_path.read_text(encoding="utf-8"))
+        return cls.model_validate(data)
+
+    @field_validator("lexicon")
+    @classmethod
+    def check_lexicon(
+        cls, lexicon: dict[str, list[str]] | None
+    ) -> dict[str, list[str]] | None:
+        """Every category needs at least one term, and every term two characters."""
+        if lexicon is None:
+            return None
+        if not lexicon:
+            msg = "lexicon must have at least one category."
+            raise ValueError(msg)
+        for category, terms in lexicon.items():
+            cleaned = [" ".join(term.split()) for term in terms]
+            if not cleaned or any(len(term) < _MIN_TERM_LENGTH for term in cleaned):
+                msg = (
+                    f"lexicon category {category!r} needs at least one term, and every"
+                    f" term at least {_MIN_TERM_LENGTH} characters."
+                )
+                raise ValueError(msg)
+        return lexicon
+
+    @model_validator(mode="after")
+    def check_feature_mode_has_lexicon(self) -> Self:
+        """Require a lexicon for the anchor features."""
+        if self.feature_mode != "embedding" and self.lexicon is None:
+            msg = f"feature_mode {self.feature_mode!r} needs a lexicon_path."
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def check_cluster_and_val_sizes(self) -> Self:
@@ -160,6 +236,13 @@ class ClusteringConfig(BalancingConfig):
             raise ValueError(msg)
         return self
 
+
+# Settings added later. Left out of the identity of a stored set while at these values.
+_LEXICON_DEFAULTS: dict[str, Any] = {
+    "lexicon": None,
+    "feature_mode": "embedding",
+    "anchor_weight": 1.0,
+}
 
 # Strategies that read a config file, mapped to the model that validates it.
 CONFIG_MODELS: dict[BalancingStrategy, type[BalancingConfig]] = {
@@ -202,11 +285,19 @@ def balancing_strategy_params(
     Return the settings that identify a stored set, for ``params["strategy_params"]``.
 
     Strategies without a config give ``{}``, so their stored folders keep the same
-    hash as before configs existed.
+    hash as before configs existed. The same goes for the lexicon settings of a
+    clustering config that does not use them. ``lexicon_path`` is left out because
+    the lexicon content identifies the set.
     """
     if config is None:
         return {}
+    dump = config.model_dump(mode="json")
+    if isinstance(config, ClusteringConfig):
+        dump.pop("lexicon_path", None)
+        for name, default in _LEXICON_DEFAULTS.items():
+            if dump.get(name) == default:
+                dump.pop(name, None)
     return {
-        "config": config.model_dump(mode="json"),
+        "config": dump,
         "code_version": CODE_VERSIONS[BalancingStrategy(strategy)],
     }
