@@ -6,8 +6,9 @@ means the same topic in train and in val. Then:
 
 1. Repair: every cluster gets at least ``min_val_per_cluster`` excludes in val, by
    moving a few random excludes from train (the stratified split is not changed).
-2. Per side, equal numbers of includes and excludes are kept. The excludes are drawn
-   from the clusters with the same share each (water-filling when a cluster is short).
+2. Per side, every include is kept with the number of excludes that makes includes
+   ``include_ratio`` of the side (equal numbers at 0.5). The excludes are drawn from
+   the clusters with the same share each (water-filling when a cluster is short).
 
 Every include is kept. Artefacts: ``clusters.csv``, ``cluster_summary.csv`` and
 ``balancing_report.json``, written next to the sets.
@@ -39,6 +40,7 @@ from deet.optimisers.balancing.lexicon import (
     combine_features,
     lexicon_terms,
 )
+from deet.optimisers.balancing.ratio import target_excludes
 
 CLUSTERS_ARTEFACT = "clusters.csv"
 SUMMARY_ARTEFACT = "cluster_summary.csv"
@@ -242,9 +244,11 @@ def _draw_side(  # noqa: PLR0913, PLR0917
     assignment: Mapping[int, int],
     k_effective: int,
     rng: random.Random,
+    include_ratio: float,
 ) -> _SideDraw:
     """Keep every include and draw an equal share of excludes per cluster."""
     n_inc = len(includes)
+    target = target_excludes(n_inc, include_ratio)
     pools: dict[int, list[int]] = {c: [] for c in range(k_effective)}
     for doc_id in excludes:  # already sorted, so the pools are sorted
         pools[assignment[doc_id]].append(doc_id)
@@ -255,14 +259,16 @@ def _draw_side(  # noqa: PLR0913, PLR0917
         logger.warning(text)
         warnings.append(text)
 
-    if len(excludes) < n_inc:
-        warn(
-            f"Optimiser {side} set has {len(excludes)} excludes but {n_inc} includes,"
-            " so drawing excludes cannot balance it. All excludes are kept and the"
-            " set stays imbalanced."
+    if len(excludes) < target:
+        too_few = (
+            f"Cannot balance optimiser {side} set by drawing excludes per cluster: it"
+            f" has {n_inc} includes and {len(excludes)} excludes, but include_ratio"
+            f" {include_ratio:.2f} needs {target} excludes. Lower include_ratio, use a"
+            " larger development set, or use resample_includes or synthesize_includes."
         )
+        raise SplitsValidationError(too_few)
 
-    quota = draw_quotas(available, n_inc, rng)
+    quota = draw_quotas(available, target, rng)
     drawn: dict[int, int] = {}
     chosen: list[int] = []
     for cluster in range(k_effective):
@@ -270,7 +276,7 @@ def _draw_side(  # noqa: PLR0913, PLR0917
         drawn[cluster] = len(picked)
         chosen.extend(picked)
 
-    threshold = n_inc // k_effective
+    threshold = target // k_effective
     underrepresented = [
         c for c in range(k_effective) if drawn[c] < threshold or drawn[c] == 0
     ]
@@ -280,12 +286,12 @@ def _draw_side(  # noqa: PLR0913, PLR0917
             f" {drawn[cluster]} excludes drawn of {available[cluster]} available"
             f" (an equal share is {threshold} or more)."
         )
-    if n_inc < k_effective:
+    if target < k_effective:
         empty = [c for c in range(k_effective) if drawn[c] == 0]
         if empty:
             warn(
-                f"Optimiser {side} set has {n_inc} includes for {k_effective} clusters,"
-                f" so clusters {empty} get no excludes."
+                f"Optimiser {side} set has {target} target excludes for"
+                f" {k_effective} clusters, so clusters {empty} get no excludes."
             )
 
     return _SideDraw(
@@ -362,10 +368,16 @@ def _summary_csv(
     return _csv_text(columns, rows)
 
 
-def _side_report(side: _SideDraw, target: int) -> dict[str, Any]:
-    """Return the per-side part of the balancing report."""
+def _side_report(side: _SideDraw, n_inc: int, target: int) -> dict[str, Any]:
+    """
+    Return the per-side part of the balancing report.
+
+    ``target`` is the number of includes (kept as before); ``target_excludes`` is the
+    number of excludes drawn for the include ratio.
+    """
     return {
-        "target": target,
+        "target": n_inc,
+        "target_excludes": target,
         "excludes_available": sum(side.available.values()),
         "quota": side.quota,
         "drawn": side.drawn,
@@ -381,7 +393,10 @@ def balance_drop_excludes_clustered(
     context: BalancingContext,
 ) -> BalancedSets:
     """
-    Cluster the excludes, repair val coverage, then draw an equal share per cluster.
+    Cluster the excludes, repair val coverage, then draw an even share per cluster.
+
+    The number of excludes drawn per side is the one that makes its includes
+    ``include_ratio`` of it (equal counts at 0.5).
 
     Train is balanced first, then val, both from the same ``rng``. Repair happens
     before both. ``context.config`` must be a ``ClusteringConfig``.
@@ -418,10 +433,13 @@ def balance_drop_excludes_clustered(
         for cluster, count in sorted(Counter(m["cluster"] for m in moves).items())
     ]
 
+    ratio = context.include_ratio
     train_side = _draw_side(
-        "train", train_inc, train_exc, assignment, result.k_effective, rng
+        "train", train_inc, train_exc, assignment, result.k_effective, rng, ratio
     )
-    val_side = _draw_side("val", val_inc, val_exc, assignment, result.k_effective, rng)
+    val_side = _draw_side(
+        "val", val_inc, val_exc, assignment, result.k_effective, rng, ratio
+    )
 
     final = {"train": set(train_side.ids), "val": set(val_side.ids)}
     summaries = summarise_clusters(
@@ -433,8 +451,12 @@ def balance_drop_excludes_clustered(
         "silhouette": result.silhouette,
         "merges": result.merges,
         "repair_moves": moves,
-        "train": _side_report(train_side, len(train_inc)),
-        "val": _side_report(val_side, len(val_inc)),
+        "train": _side_report(
+            train_side, len(train_inc), target_excludes(len(train_inc), ratio)
+        ),
+        "val": _side_report(
+            val_side, len(val_inc), target_excludes(len(val_inc), ratio)
+        ),
         "warnings": [*repair_warnings, *train_side.warnings, *val_side.warnings],
     }
     artefacts = {

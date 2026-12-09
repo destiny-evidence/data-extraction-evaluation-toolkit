@@ -26,6 +26,8 @@ class BalancingContext:
     # Folder shared by all strategies of one development set, for caches such as the
     # exclude embeddings. None = do not cache.
     cache_dir: Path | None = None
+    # Share of includes (INCLUDES/ALL) each side aims for. 0.5 = equal counts.
+    include_ratio: float = 0.5
 
 
 class SyntheticExample(BaseModel):

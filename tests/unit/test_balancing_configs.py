@@ -7,6 +7,7 @@ import yaml
 from pydantic import ValidationError
 
 from deet.data_models.enums import BalancingStrategy
+from deet.optimisers.balancing.canonical import canonical_json, short_hash
 from deet.optimisers.balancing.configs import (
     CODE_VERSIONS,
     CONFIG_MODELS,
@@ -360,3 +361,67 @@ def test_config_path_is_kept_as_given():
         **_config_settings("synthesize_includes", "configs/mutation_config.yaml")
     )
     assert config.balancing_config_path == Path("configs/mutation_config.yaml")
+
+
+def test_strategy_params_gain_the_ratio_only_when_it_is_not_half():
+    """A ratio other than 0.5 is part of the identity; 0.5 changes nothing."""
+    assert balancing_strategy_params(BalancingStrategy.DROP_EXCLUDES_RANDOM, None) == {}
+    assert (
+        balancing_strategy_params(BalancingStrategy.DROP_EXCLUDES_RANDOM, None, 0.5)
+        == {}
+    )
+    assert balancing_strategy_params(
+        BalancingStrategy.DROP_EXCLUDES_RANDOM, None, 0.3
+    ) == {"include_ratio": 0.3}
+
+
+def test_strategy_params_keep_the_config_and_add_the_ratio():
+    """With a config and a ratio other than 0.5, both are in the identity."""
+    config = MutationConfig.model_validate(yaml.safe_load(INLINE_DRAFT))
+    params = balancing_strategy_params(
+        BalancingStrategy.SYNTHESIZE_INCLUDES, config, 0.7
+    )
+    assert params["code_version"] == 1
+    assert params["config"]["model"] == "gpt-5.6-terra"
+    assert params["include_ratio"] == 0.7
+
+
+def test_hashes_of_half_ratio_sets_are_unchanged():
+    """
+    Params at 0.5 hash to what they hashed to before include_ratio existed.
+
+    The expected hashes were computed on the code before 2026-12-09.
+    """
+    base = {
+        "seed": 42,
+        "val_fraction": 0.3,
+        "attribute_id": 1,
+        "screening": False,
+    }
+    none_params = {**base, "strategy": "none", "strategy_params": {}}
+    random_params = {
+        **base,
+        "strategy": "drop_excludes_random",
+        "strategy_params": balancing_strategy_params(
+            BalancingStrategy.DROP_EXCLUDES_RANDOM, None, 0.5
+        ),
+    }
+    synth_config = MutationConfig.model_validate(
+        {
+            "provider": "ollama",
+            "model": "m",
+            "inclusion_criteria": "x",
+            "instructions": "y",
+            "mutation_modes": {"a": "do a"},
+        }
+    )
+    synth_params = {
+        **base,
+        "strategy": "synthesize_includes",
+        "strategy_params": balancing_strategy_params(
+            BalancingStrategy.SYNTHESIZE_INCLUDES, synth_config, 0.5
+        ),
+    }
+    assert short_hash(canonical_json(none_params)) == "83ba162e"
+    assert short_hash(canonical_json(random_params)) == "8032f10a"
+    assert short_hash(canonical_json(synth_params)) == "861fc372"

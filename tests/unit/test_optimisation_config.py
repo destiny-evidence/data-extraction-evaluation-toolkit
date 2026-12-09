@@ -146,3 +146,48 @@ def test_removed_keys_are_rejected_from_yaml(removed):
 def test_folder_name_of_each_strategy(strategy, folder):
     """`none` is stored as `unbalanced`; the others use their value."""
     assert strategy.folder_name == folder
+
+
+def test_include_ratio_defaults_to_one_half():
+    """Before 2026-12-09 the balancing aimed for equal counts; still the default."""
+    assert _config().include_ratio == 0.5
+
+
+@pytest.mark.parametrize("ratio", [0.01, 0.3, 0.33, 0.7, 0.99])
+def test_include_ratio_with_two_decimals_is_accepted(ratio):
+    """Any ratio in (0, 1) with at most two decimals is valid."""
+    config = _config(
+        balancing_strategy=BalancingStrategy.RESAMPLE_INCLUDES, include_ratio=ratio
+    )
+    assert config.include_ratio == ratio
+
+
+@pytest.mark.parametrize("ratio", [0.125, 0.3333, 0.001])
+def test_include_ratio_with_more_than_two_decimals_is_rejected(ratio):
+    """Folder names hold two decimals, so a finer ratio is an error."""
+    with pytest.raises(ValidationError, match="more than 2 decimals"):
+        _config(
+            balancing_strategy=BalancingStrategy.RESAMPLE_INCLUDES,
+            include_ratio=ratio,
+        )
+
+
+@pytest.mark.parametrize("ratio", [0.0, 1.0, -0.2, 1.5])
+def test_include_ratio_must_be_strictly_between_zero_and_one(ratio):
+    """0 and 1 would leave one label with no share at all."""
+    with pytest.raises(ValidationError):
+        _config(
+            balancing_strategy=BalancingStrategy.RESAMPLE_INCLUDES, include_ratio=ratio
+        )
+
+
+def test_include_ratio_other_than_half_is_rejected_for_strategy_none():
+    """Strategy none keeps the split as it is, so a ratio would do nothing."""
+    with pytest.raises(ValidationError, match="not used by balancing_strategy none"):
+        _config(balancing_strategy=BalancingStrategy.NONE, include_ratio=0.3)
+
+
+def test_half_include_ratio_is_accepted_for_strategy_none():
+    """The default ratio is allowed with strategy none."""
+    config = _config(balancing_strategy=BalancingStrategy.NONE, include_ratio=0.5)
+    assert config.include_ratio == 0.5

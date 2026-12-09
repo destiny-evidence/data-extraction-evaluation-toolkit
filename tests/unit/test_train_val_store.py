@@ -27,6 +27,7 @@ from deet.optimisers.program import attribute_field_name
 from deet.optimisers.splits import OptimisationSplits
 from deet.optimisers.train_val_store import (
     StoredSplitsMismatchError,
+    legacy_strategy_dir,
     load_stored_splits,
     save_splits,
     store_key,
@@ -235,12 +236,15 @@ def _project(tmp_path):
     )
 
 
-def _opt_config(strategy=BalancingStrategy.NONE) -> OptimisationConfig:
+def _opt_config(
+    strategy=BalancingStrategy.NONE, include_ratio=0.5
+) -> OptimisationConfig:
     needs_config = strategy in BALANCING_STRATEGIES_WITH_CONFIG
     return OptimisationConfig(
         val_fraction=0.25,
         seed=42,
         balancing_strategy=strategy,
+        include_ratio=include_ratio,
         balancing_config_path=Path("balancing.yaml") if needs_config else None,
         gepa=GEPAConfig(
             auto="light",
@@ -822,3 +826,161 @@ def test_manifest_without_strategy_params_still_loads(tmp_path):
         evaluation_splits_path=eval_path,
     )
     assert loaded.synthetic_examples == []
+
+
+def test_strategy_folder_carries_the_ratio_but_none_does_not(tmp_path):
+    """Folder names have the ratio as r0.xx; strategy none keeps unbalanced_<hash>."""
+    root = tmp_path / "train-val_splits"
+    random_strategy = BalancingStrategy.DROP_EXCLUDES_RANDOM
+    half = strategy_dir(root, 40, random_strategy, "snap", "abc")
+    thirty = strategy_dir(root, 40, random_strategy, "snap", "abc", include_ratio=0.3)
+    none = strategy_dir(root, 40, BalancingStrategy.NONE, "snap", "abc")
+    assert half.name == "drop_excludes_random_r0.50_abc"
+    assert thirty.name == "drop_excludes_random_r0.30_abc"
+    assert none.name == "unbalanced_abc"
+
+
+def test_legacy_folder_is_the_name_without_the_ratio(tmp_path):
+    """Sets made before include_ratio are found under the name without the ratio."""
+    root = tmp_path / "train-val_splits"
+    legacy = legacy_strategy_dir(
+        root, 40, BalancingStrategy.DROP_EXCLUDES_RANDOM, "snap", "abc"
+    )
+    assert legacy == root / "n_samples_40_snap" / "drop_excludes_random_abc"
+
+
+def test_manifest_records_the_ratio_and_defaults_to_half(tmp_path):
+    """Each manifest has its include_ratio; a set at 0.3 records 0.3."""
+    folder, *_ = _make_set(
+        tmp_path,
+        strategy=BalancingStrategy.RESAMPLE_INCLUDES,
+        params={
+            "strategy": "resample_includes",
+            "strategy_params": {"include_ratio": 0.3},
+        },
+    )
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["include_ratio"] == 0.3
+
+    (tmp_path / "half").mkdir()
+    folder_half, *_ = _make_set(
+        tmp_path / "half",
+        strategy=BalancingStrategy.RESAMPLE_INCLUDES,
+        params={"strategy": "resample_includes"},
+    )
+    manifest_half = json.loads(
+        (folder_half / "manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest_half["include_ratio"] == 0.5
+
+
+def test_old_manifest_without_a_ratio_verifies_as_half(tmp_path):
+    """A manifest from before include_ratio is read as 0.5 and still loads."""
+    params = {"strategy": "resample_includes"}
+    folder, _, params, labels, eval_path = _make_set(
+        tmp_path, strategy=BalancingStrategy.RESAMPLE_INCLUDES, params=params
+    )
+    manifest_path = folder / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    del manifest["include_ratio"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    loaded = load_stored_splits(
+        folder,
+        params=params,
+        labels=_label_text(labels),
+        evaluation_splits_path=eval_path,
+    )
+    assert loaded is not None
+
+
+def test_old_manifest_does_not_verify_at_another_ratio(tmp_path):
+    """Read as 0.5, an old manifest is a mismatch for a request at 0.3."""
+    params = {"strategy": "resample_includes"}
+    folder, _, _, labels, eval_path = _make_set(
+        tmp_path, strategy=BalancingStrategy.RESAMPLE_INCLUDES, params=params
+    )
+    manifest_path = folder / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    del manifest["include_ratio"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    thirty = {**params, "strategy_params": {"include_ratio": 0.3}}
+    with pytest.raises(StoredSplitsMismatchError, match=r"include_ratio is 0\.5"):
+        load_stored_splits(
+            folder,
+            params={**PARAMS, **thirty},
+            labels=_label_text(labels),
+            evaluation_splits_path=eval_path,
+        )
+
+
+def test_new_set_at_half_ratio_is_written_to_the_ratio_folder(tmp_path, monkeypatch):
+    """A new set at 0.5 goes to the folder with the ratio in its name."""
+    project = _project(tmp_path)
+    _run(project, _opt_config(BalancingStrategy.RESAMPLE_INCLUDES), monkeypatch, [])
+    names = [
+        p.name
+        for p in (tmp_path / "train-val_splits").rglob("*")
+        if p.is_dir() and p.name.startswith("resample_includes")
+    ]
+    assert len(names) == 1
+    assert names[0].startswith("resample_includes_r0.50_")
+
+
+def test_set_at_another_ratio_is_stored_under_its_own_folder(tmp_path, monkeypatch):
+    """A ratio of 0.3 gets its own folder, and a second call reuses it."""
+    project = _project(tmp_path)
+    calls: list[int] = []
+    opt = _opt_config(BalancingStrategy.RESAMPLE_INCLUDES, include_ratio=0.3)
+    first = _run(project, opt, monkeypatch, calls)
+    second = _run(project, opt, monkeypatch, calls)
+    assert len(calls) == 1
+    assert first == second
+    folders = [
+        p.name
+        for p in (tmp_path / "train-val_splits").rglob("*")
+        if p.is_dir() and p.name.startswith("resample_includes")
+    ]
+    assert len(folders) == 1
+    assert folders[0].startswith("resample_includes_r0.30_")
+
+
+def test_set_in_the_legacy_folder_is_reused_at_half_ratio(
+    tmp_path, monkeypatch, capsys
+):
+    """A set made before include_ratio is loaded from its old name, not rebuilt."""
+    project = _project(tmp_path)
+    calls: list[int] = []
+    opt = _opt_config(BalancingStrategy.RESAMPLE_INCLUDES)
+    _run(project, opt, monkeypatch, calls)
+
+    new_folder = next(
+        p
+        for p in (tmp_path / "train-val_splits").rglob("*")
+        if p.is_dir() and p.name.startswith("resample_includes_r0.50_")
+    )
+    snapshot_hash = new_folder.parent.name.split("_")[-1]
+    params_hash = new_folder.name.split("_")[-1]
+    legacy = legacy_strategy_dir(
+        tmp_path / "train-val_splits",
+        len(DOC_IDS),
+        BalancingStrategy.RESAMPLE_INCLUDES,
+        snapshot_hash,
+        params_hash,
+    )
+    # Make the folder look as an old run left it: old name, no include_ratio.
+    new_folder.rename(legacy)
+    manifest_path = legacy / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    del manifest["include_ratio"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    capsys.readouterr()
+    loaded = _run(project, opt, monkeypatch, calls)
+    assert len(calls) == 1
+    assert loaded[0].train_ids
+    assert "legacy folder" in capsys.readouterr().out
+    assert not any(
+        "_r0.50_" in p.name for p in (tmp_path / "train-val_splits").rglob("*")
+    )

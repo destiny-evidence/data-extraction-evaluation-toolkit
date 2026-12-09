@@ -5,7 +5,7 @@ Layout, under the project's ``train_val_splits_dir``::
 
     n_samples_<N>_<snapshot_hash>/
         development_snapshot.json          copy of evaluation_splits.json
-        <strategy folder>_<params_hash>/
+        <strategy folder>_r<ratio>_<params_hash>/
             splits.json
             labels.json                    {"<doc_id>": "include" | "exclude"}
             manifest.json                  written last (marks a complete set)
@@ -16,6 +16,13 @@ Layout, under the project's ``train_val_splits_dir``::
             balancing_report.json          quotas, repairs and warnings (clustered)
             _partial/                      checkpoints of an unfinished run (removed)
             <extra files from the balancer>
+
+The ``<ratio>`` part is ``r0.50``-style, the include ratio of the strategy, and is
+left out for strategy ``none``, which has no ratio. Sets made before 2026-12-09 have
+no ratio in their folder name (``<strategy folder>_<params_hash>``). They are the
+sets of ratio 0.5. ``_load_or_create_splits`` reads them from there, without renaming
+or writing into them (see ``legacy_strategy_dir``). A manifest without an
+``include_ratio`` key is read as 0.5.
 
 The embedding cache of the clustered strategy is one level up, in the development
 folder, so it is shared by every clustering setting that uses the same model.
@@ -46,6 +53,7 @@ from deet.optimisers.balancing.base import (
 from deet.optimisers.balancing.canonical import canonical_json as _canonical
 from deet.optimisers.balancing.canonical import short_hash as _short_hash
 from deet.optimisers.balancing.configs import CONFIG_MODELS
+from deet.optimisers.balancing.ratio import DEFAULT_INCLUDE_RATIO, folder_suffix
 from deet.optimisers.splits import OptimisationSplits
 
 SCHEMA_VERSION = 1
@@ -107,14 +115,40 @@ def store_key(
     return snapshot_hash, params_hash
 
 
-def strategy_dir(
+def strategy_dir(  # noqa: PLR0913, PLR0917
+    root: Path,
+    n_documents: int,
+    strategy: BalancingStrategy,
+    snapshot_hash: str,
+    params_hash: str,
+    include_ratio: float = DEFAULT_INCLUDE_RATIO,
+) -> Path:
+    """
+    Return the folder for one stored set, given its key.
+
+    The folder name carries the ratio, e.g. ``drop_excludes_random_r0.30_<hash>``.
+    Strategy ``none`` has no ratio, so its folder is ``unbalanced_<hash>``.
+    """
+    if strategy == BalancingStrategy.NONE:
+        name = f"{strategy.folder_name}_{params_hash}"
+    else:
+        name = f"{strategy.folder_name}_{folder_suffix(include_ratio)}_{params_hash}"
+    return root / f"n_samples_{n_documents}_{snapshot_hash}" / name
+
+
+def legacy_strategy_dir(
     root: Path,
     n_documents: int,
     strategy: BalancingStrategy,
     snapshot_hash: str,
     params_hash: str,
 ) -> Path:
-    """Return the folder for one stored set, given its key."""
+    """
+    Return the folder that sets made before include_ratio were stored in.
+
+    That was ``<strategy folder>_<params_hash>``, without the ratio. It is the folder of
+    ratio 0.5. Nothing is written to it.
+    """
     return (
         root
         / f"n_samples_{n_documents}_{snapshot_hash}"
@@ -332,6 +366,16 @@ def _verify(  # noqa: PLR0913
             f" {stored_strategy_params!r} in the manifest but"
             f" {params.get('strategy_params', {})!r} in the current settings"
         )
+    # Manifests written before include_ratio existed were made at the default 0.5.
+    stored_ratio = manifest.get("include_ratio", DEFAULT_INCLUDE_RATIO)
+    current_ratio = params.get("strategy_params", {}).get(
+        "include_ratio", DEFAULT_INCLUDE_RATIO
+    )
+    if stored_ratio != current_ratio:
+        problems.append(
+            f"include_ratio is {stored_ratio!r} in the manifest but {current_ratio!r}"
+            " in the current settings"
+        )
     if manifest.get("n_synthetic", 0) != len(synthetic_examples):
         problems.append("the number of synthetic examples differs from the manifest")
     problems.extend(_config_problems(strategy_dir, params))
@@ -457,6 +501,9 @@ def save_splits(  # noqa: PLR0913
         "screening": params["screening"],
         "stratified_on_attribute_id": splits.stratified_on_attribute_id,
         "strategy_params": params.get("strategy_params", {}),
+        "include_ratio": params.get("strategy_params", {}).get(
+            "include_ratio", DEFAULT_INCLUDE_RATIO
+        ),
         "n_documents": len(labels),
         "n_synthetic": len(synthetic_examples),
         "snapshot_hash": snapshot_hash,

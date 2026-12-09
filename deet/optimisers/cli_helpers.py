@@ -14,7 +14,11 @@ from pydantic import ValidationError
 
 from deet.data_models.base import AttributeType
 from deet.data_models.documents import Document
-from deet.data_models.enums import CustomPromptPopulationMethod, EvaluationStrategyName
+from deet.data_models.enums import (
+    BalancingStrategy,
+    CustomPromptPopulationMethod,
+    EvaluationStrategyName,
+)
 from deet.data_models.processed_gold_standard_annotations import ProcessedAnnotationData
 from deet.data_models.project import DeetProject, ExperimentArtefacts
 from deet.evaluators.gold_standard_llm_evaluator import GoldStandardLLMEvaluator
@@ -39,6 +43,7 @@ from deet.optimisers.balancing.configs import (
     balancing_strategy_params,
     load_balancing_config,
 )
+from deet.optimisers.balancing.ratio import DEFAULT_INCLUDE_RATIO
 from deet.optimisers.config import OptimisationConfig, SeedPrompt
 from deet.optimisers.dspy_setup import build_task_lm, require_dspy
 from deet.optimisers.examples import build_examples, build_synthetic_examples
@@ -53,6 +58,7 @@ from deet.optimisers.program import (
 from deet.optimisers.splits import OptimisationSplits, include_flag
 from deet.optimisers.train_val_store import (
     StoredSplitsMismatchError,
+    legacy_strategy_dir,
     load_stored_splits,
     save_splits,
     store_key,
@@ -216,9 +222,23 @@ def _store_params(
         "attribute_id": attribute_id,
         "screening": opt_config.screening,
         "strategy_params": balancing_strategy_params(
-            opt_config.balancing_strategy, balancing_config
+            opt_config.balancing_strategy,
+            balancing_config,
+            opt_config.include_ratio,
         ),
     }
+
+
+def _has_legacy_folder(opt_config: OptimisationConfig) -> bool:
+    """
+    Return True if sets for these settings may sit in a folder without the ratio.
+
+    Only the default ratio has one, and strategy none never had its folder renamed.
+    """
+    return (
+        opt_config.include_ratio == DEFAULT_INCLUDE_RATIO
+        and opt_config.balancing_strategy != BalancingStrategy.NONE
+    )
 
 
 def _load_or_create_splits(  # noqa: PLR0913, PLR0917
@@ -246,12 +266,14 @@ def _load_or_create_splits(  # noqa: PLR0913, PLR0917
     params = _store_params(opt_config, attribute_id, balancing_config)
     evaluation_splits_path = deet_project.evaluation_splits_path
     snapshot_hash, params_hash = store_key(evaluation_splits_path, params)
+    root = deet_project.train_val_splits_dir
     folder = strategy_dir(
-        deet_project.train_val_splits_dir,
+        root,
         len(strata),
         opt_config.balancing_strategy,
         snapshot_hash,
         params_hash,
+        include_ratio=opt_config.include_ratio,
     )
 
     try:
@@ -261,11 +283,33 @@ def _load_or_create_splits(  # noqa: PLR0913, PLR0917
             labels=labels,
             evaluation_splits_path=evaluation_splits_path,
         )
+        if stored is not None:
+            notify(f"Loaded stored train/val sets from {folder}")
+            return stored.splits, stored.synthetic_examples
+
+        # Sets made before include_ratio used the folder name without the ratio.
+        # They are the same sets at 0.5, so reuse them rather than recreate them.
+        if _has_legacy_folder(opt_config):
+            legacy_folder = legacy_strategy_dir(
+                root,
+                len(strata),
+                opt_config.balancing_strategy,
+                snapshot_hash,
+                params_hash,
+            )
+            stored = load_stored_splits(
+                legacy_folder,
+                params=params,
+                labels=labels,
+                evaluation_splits_path=evaluation_splits_path,
+            )
+            if stored is not None:
+                notify(
+                    f"Loaded stored train/val sets from legacy folder {legacy_folder}"
+                )
+                return stored.splits, stored.synthetic_examples
     except StoredSplitsMismatchError as e:
         fail_with_message(str(e))
-    if stored is not None:
-        notify(f"Loaded stored train/val sets from {folder}")
-        return stored.splits, stored.synthetic_examples
 
     texts = {doc_id: str(ex["context"]) for doc_id, ex in examples.items()}
     context = BalancingContext(
@@ -274,6 +318,7 @@ def _load_or_create_splits(  # noqa: PLR0913, PLR0917
         workdir=folder / PARTIAL_DIR_NAME,
         seed=opt_config.seed,
         cache_dir=folder.parent,
+        include_ratio=opt_config.include_ratio,
     )
     try:
         splits, balanced = _create_splits(

@@ -70,9 +70,9 @@ class OptimisationConfig(BaseModel):
         description=(
             "How to balance the optimiser train and val sets after the split, which"
             " is always stratified on the gold label. One of: none (no balancing);"
-            " resample_includes (repeat includes until both labels have equal"
-            " counts); drop_excludes_random (drop random excludes until both labels"
-            " have equal counts); synthesize_includes (an LLM rewrites include"
+            " resample_includes (repeat IDs until includes are include_ratio of each"
+            " side); drop_excludes_random (drop random excludes until includes are"
+            " include_ratio of each side); synthesize_includes (an LLM rewrites include"
             " abstracts; needs balancing_config_path); drop_excludes_clustered (embed"
             " and cluster the excludes, then drop them evenly per cluster; needs"
             " balancing_config_path)."
@@ -84,6 +84,16 @@ class OptimisationConfig(BaseModel):
             "YAML file with the settings of the balancing strategy (relative to the"
             " project root, like seed_prompt_path). Required for synthesize_includes"
             " and drop_excludes_clustered, not allowed for the other strategies."
+        ),
+    )
+    include_ratio: float = Field(
+        default=0.5,
+        gt=0.0,
+        lt=1.0,
+        description=(
+            "Share of includes (INCLUDES/ALL) the balancing strategy aims for, per"
+            " side. 0.5 = as many includes as excludes. Before 2026-12-09 this was"
+            " fixed at 0.5. At most 2 decimals. Only for strategies other than none."
         ),
     )
     metric: str = Field(
@@ -158,6 +168,25 @@ class OptimisationConfig(BaseModel):
                 "balancing_config_path is only for synthesize_includes, but"
                 f" balancing_strategy is {self.balancing_strategy.value}."
             )
+            raise ValueError(msg)
+        return self
+
+    @field_validator("include_ratio")
+    @classmethod
+    def include_ratio_has_two_decimals(cls, value: float) -> float:
+        """Reject ratios with more than two decimals: folder names hold two."""
+        if abs(round(value, 2) - value) >= 1e-9:  # noqa: PLR2004
+            msg = f"include_ratio {value} has more than 2 decimals."
+            raise ValueError(msg)
+        return value
+
+    @model_validator(mode="after")
+    def include_ratio_needs_a_strategy_that_uses_it(self) -> Self:
+        """Strategy none keeps the split as it is, so it has no ratio to change."""
+        if self.balancing_strategy == BalancingStrategy.NONE and (
+            self.include_ratio != 0.5  # noqa: PLR2004
+        ):
+            msg = "include_ratio is not used by balancing_strategy none."
             raise ValueError(msg)
         return self
 

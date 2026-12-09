@@ -8,6 +8,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from deet.data_models.enums import BalancingStrategy
+from deet.optimisers.balancing.ratio import DEFAULT_INCLUDE_RATIO
 from deet.settings import LLMProvider
 
 # Mirrors dspy's check for OpenAI reasoning models (gpt-5*, o*), which dspy rejects
@@ -279,7 +280,9 @@ def load_balancing_config(
 
 
 def balancing_strategy_params(
-    strategy: BalancingStrategy, config: BaseModel | None
+    strategy: BalancingStrategy,
+    config: BaseModel | None,
+    include_ratio: float = DEFAULT_INCLUDE_RATIO,
 ) -> dict[str, Any]:
     """
     Return the settings that identify a stored set, for ``params["strategy_params"]``.
@@ -288,16 +291,23 @@ def balancing_strategy_params(
     hash as before configs existed. The same goes for the lexicon settings of a
     clustering config that does not use them. ``lexicon_path`` is left out because
     the lexicon content identifies the set.
+
+    ``include_ratio`` is added as ``"include_ratio"`` only when it is not the default
+    0.5, so sets made at 0.5 keep their hash too. Before 2026-12-09 the ratio was
+    always 0.5.
     """
-    if config is None:
-        return {}
-    dump = config.model_dump(mode="json")
-    if isinstance(config, ClusteringConfig):
-        dump.pop("lexicon_path", None)
-        for name, default in _LEXICON_DEFAULTS.items():
-            if dump.get(name) == default:
-                dump.pop(name, None)
-    return {
-        "config": dump,
-        "code_version": CODE_VERSIONS[BalancingStrategy(strategy)],
-    }
+    params: dict[str, Any] = {}
+    if config is not None:
+        dump = config.model_dump(mode="json")
+        if isinstance(config, ClusteringConfig):
+            dump.pop("lexicon_path", None)
+            for name, default in _LEXICON_DEFAULTS.items():
+                if dump.get(name) == default:
+                    dump.pop(name, None)
+        params = {
+            "config": dump,
+            "code_version": CODE_VERSIONS[BalancingStrategy(strategy)],
+        }
+    if include_ratio != DEFAULT_INCLUDE_RATIO:
+        params["include_ratio"] = include_ratio
+    return params

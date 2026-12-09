@@ -183,12 +183,15 @@ def _config(**overrides) -> MutationConfig:
     return MutationConfig(**fields)
 
 
-def _context(tmp_path: Path, texts_for, config=None) -> BalancingContext:
+def _context(
+    tmp_path: Path, texts_for, config=None, include_ratio=0.5
+) -> BalancingContext:
     return BalancingContext(
         texts={doc_id: source_text(doc_id) for doc_id in texts_for},
         config=config or _config(),
         workdir=tmp_path / "_partial",
         seed=42,
+        include_ratio=include_ratio,
     )
 
 
@@ -200,7 +203,10 @@ IS_INCLUDE = {doc_id: doc_id in {1, 2, 3, 4, 21, 22} for doc_id in [*TRAIN, *VAL
 
 def _run(tmp_path, *, train=TRAIN, val=VAL, is_include=IS_INCLUDE, seed=42, **kw):
     config = kw.pop("config", None) or _config()
-    context = _context(tmp_path, [*train, *val], config=config)
+    include_ratio = kw.pop("include_ratio", 0.5)
+    context = _context(
+        tmp_path, [*train, *val], config=config, include_ratio=include_ratio
+    )
     return balance_synthesize_includes(
         list(train),
         list(val),
@@ -670,3 +676,54 @@ def test_failed_synthesis_leaves_no_stored_set(tmp_path, fake_lm, cap):
     root = tmp_path / "train-val_splits"
     assert list(root.rglob("splits.json")) == []
     assert list(root.rglob("manifest.json")) == []
+
+
+@pytest.mark.parametrize(
+    ("include_ratio", "train_synthetic", "val_synthetic"),
+    [(0.3, 3, 1), (0.7, 33, 17)],
+)
+def test_ratio_sets_how_many_synthetic_includes_each_side_gets(
+    include_ratio, train_synthetic, val_synthetic
+):
+    """Train has 4 includes and 16 excludes, val 2 and 8. The ratio sets the count."""
+    slots = module._plan(
+        TRAIN,
+        VAL,
+        IS_INCLUDE,
+        random.Random(42),  # noqa: S311
+        _config(),
+        include_ratio=include_ratio,
+    )
+    per_side = Counter(slot.side for slot in slots)
+    assert per_side == {"train": train_synthetic, "val": val_synthetic}
+
+
+def test_half_ratio_plans_the_same_as_the_default():
+    """Passing 0.5 explicitly plans exactly what the default plans."""
+    default = module._plan(TRAIN, VAL, IS_INCLUDE, random.Random(42), _config())  # noqa: S311
+    explicit = module._plan(
+        TRAIN,
+        VAL,
+        IS_INCLUDE,
+        random.Random(42),  # noqa: S311
+        _config(),
+        include_ratio=0.5,
+    )
+    assert explicit == default
+    assert len(default) == 18
+
+
+def test_ratio_below_the_current_share_raises_before_any_call(tmp_path, monkeypatch):
+    """
+    Train has 4 includes for 16 excludes, above a 0.10 share: no LM is built.
+
+    Synthesis only adds includes, so it fails with a clear message instead.
+    """
+
+    def must_not_build(*_args: object, **_kwargs: object) -> None:
+        msg = "the LM must not be built"
+        raise AssertionError(msg)
+
+    monkeypatch.setattr(module, "build_lm", must_not_build)
+    with pytest.raises(SplitsValidationError, match=r"include_ratio 0\.10"):
+        _run(tmp_path, include_ratio=0.1)

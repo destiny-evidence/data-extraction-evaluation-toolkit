@@ -31,6 +31,7 @@ from deet.optimisers.balancing.base import (
     SyntheticExample,
 )
 from deet.optimisers.balancing.configs import MutationConfig
+from deet.optimisers.balancing.ratio import needed_includes
 from deet.optimisers.dspy_setup import build_lm, require_dspy
 from deet.optimisers.usage import UsageMonitor, get_active_monitor
 
@@ -55,20 +56,22 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _plan(
+def _plan(  # noqa: PLR0913, PLR0917
     train_ids: Sequence[int],
     val_ids: Sequence[int],
     is_include: Mapping[int, bool],
     rng: random.Random,
     cfg: MutationConfig,
+    include_ratio: float = 0.5,
 ) -> list[_Slot]:
     """
     Decide every synthetic example, without any API call.
 
-    Per side, each include is a source. Sources are shuffled, and each gets
-    ``n_needed // n_inc`` variants, the first ``n_needed % n_inc`` one extra.
-    Modes cycle over the variants. Synthetic IDs are negative, assigned in the
-    order of (side, source, variant).
+    Per side, each include is a source. ``n_needed`` is the number of includes that
+    makes the includes ``include_ratio`` of the side, minus the includes it has.
+    Sources are shuffled, and each gets ``n_needed // n_inc`` variants, the first
+    ``n_needed % n_inc`` one extra. Modes cycle over the variants. Synthetic IDs are
+    negative, assigned in the order of (side, source, variant).
     """
     modes = list(cfg.mutation_modes)
     planned: list[tuple[Literal["train", "val"], int, int, str]] = []
@@ -79,14 +82,15 @@ def _plan(
     for side, ids in sides:
         includes = sorted(doc_id for doc_id in ids if is_include[doc_id])
         n_excl = sum(1 for doc_id in ids if not is_include[doc_id])
-        n_needed = n_excl - len(includes)
+        n_needed = needed_includes(n_excl, include_ratio) - len(includes)
         if n_needed < 0:
-            logger.warning(
-                "Optimiser {} set has more includes than excludes, so no synthetic"
-                " includes are made for it.",
-                side,
+            too_many = (
+                f"Optimiser {side} set has {len(includes)} includes for {n_excl}"
+                f" excludes, a larger share than include_ratio {include_ratio:.2f}."
+                " synthesize_includes only adds includes, so use a lower"
+                " include_ratio or a drop_excludes strategy for this set."
             )
-            continue
+            raise SplitsValidationError(too_many)
         if n_needed == 0:
             continue
         if not includes:
@@ -423,7 +427,8 @@ def balance_synthesize_includes(
     context: BalancingContext,
 ) -> BalancedSets:
     """
-    Add synthetic includes to train and val until includes equal excludes on each side.
+    Add synthetic includes to train and val until includes are ``include_ratio``
+    of each side.
 
     The plan is fixed before any call (see ``_plan``). Examples in the checkpoint
     file are reused when they still match the plan, and only the missing ones are
@@ -439,7 +444,9 @@ def balance_synthesize_includes(
         )
         raise SplitsValidationError(msg)
 
-    slots = _plan(train_ids, val_ids, is_include, rng, cfg)
+    slots = _plan(
+        train_ids, val_ids, is_include, rng, cfg, include_ratio=context.include_ratio
+    )
     if not slots:
         return BalancedSets(train_ids=sorted(train_ids), val_ids=sorted(val_ids))
 

@@ -68,7 +68,15 @@ def _cfg(**overrides) -> ClusteringConfig:
 
 
 def _balance(
-    train, val, *, seed=0, min_val=1, is_include=None, texts=None, cache_dir=None
+    train,
+    val,
+    *,
+    seed=0,
+    min_val=1,
+    is_include=None,
+    texts=None,
+    cache_dir=None,
+    include_ratio=0.5,
 ):
     cfg = _cfg(min_val_per_cluster=min_val)
     context = BalancingContext(
@@ -77,6 +85,7 @@ def _balance(
         workdir=Path("unused"),
         seed=seed,
         cache_dir=cache_dir,
+        include_ratio=include_ratio,
     )
     return balance_drop_excludes_clustered(
         list(train),
@@ -260,6 +269,7 @@ def test_artefacts_are_present_parse_and_agree_with_the_ids():
     assert report["train"]["target"] == 15
     assert set(report["train"]) == {
         "target",
+        "target_excludes",
         "excludes_available",
         "quota",
         "drawn",
@@ -400,3 +410,47 @@ def test_repair_is_deterministic_and_keeps_sides_disjoint():
     second = repair_val_coverage(train_excl, val_excl, assignment, 3, random.Random(4))  # noqa: S311
     assert first == second
     assert set(first[0]).isdisjoint(first[1])
+
+
+@pytest.mark.parametrize(
+    ("include_ratio", "train_excludes", "val_excludes"),
+    [(0.3, 35, 12), (0.7, 6, 2)],
+)
+def test_ratio_sets_the_excludes_drawn_per_side(
+    include_ratio, train_excludes, val_excludes
+):
+    """Each side keeps the excludes that make its includes the ratio share."""
+    result = _balance(TRAIN, VAL, include_ratio=include_ratio)
+    assert _counts(result.train_ids)[True] == 15
+    assert _counts(result.val_ids)[True] == 5
+    assert _counts(result.train_ids)[False] == train_excludes
+    assert _counts(result.val_ids)[False] == val_excludes
+    report = json.loads(result.artefacts["balancing_report.json"])
+    assert report["train"]["target"] == 15
+    assert report["train"]["target_excludes"] == train_excludes
+    assert report["val"]["target_excludes"] == val_excludes
+
+
+def test_ratio_draws_are_spread_over_the_clusters():
+    """At a lower ratio the draw is water-filled: a short cluster gives all it has."""
+    result = _balance(TRAIN, VAL, include_ratio=0.3)
+    report = json.loads(result.artefacts["balancing_report.json"])
+    summary = list(csv.DictReader(result.artefacts["cluster_summary.csv"].splitlines()))
+    available = {row["cluster"]: int(row["train_available"]) for row in summary}
+    drawn = report["train"]["drawn"]
+    assert sum(drawn.values()) == 35
+    capped = [c for c in drawn if drawn[c] == available[c]]
+    uncapped = [drawn[c] for c in drawn if c not in capped]
+    assert max(uncapped) - min(uncapped) <= 1
+
+
+def test_side_short_of_excludes_for_the_ratio_raises():
+    """
+    Too few excludes for the ratio is an error, not a warning.
+
+    Val has one exclude from each cluster, so repair moves nothing into val. Its 5
+    includes need 5 excludes at 0.5, and it has 3.
+    """
+    val = [4, 8, 12, 16, 20, 21, 51, 71]
+    with pytest.raises(SplitsValidationError, match=r"include_ratio 0\.50 needs 5"):
+        _balance(TRAIN, val)
