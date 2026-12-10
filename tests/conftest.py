@@ -5,6 +5,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 import pytest
+from loguru import logger
 from pydantic import SecretStr
 from vcr.request import Request
 
@@ -12,6 +13,8 @@ from deet.data_models.base import Attribute, AttributeType
 from deet.processors.converter_register import SupportedImportFormat
 from deet.processors.parser import ParsedOutput
 from deet.settings import get_settings
+
+logger.enable("deet")
 
 try:
     from aiohttp.streams import AsyncStreamReaderMixin  # type: ignore[attr-defined]
@@ -26,13 +29,17 @@ except ImportError:
 
 @pytest.fixture
 def make_attr():
-    """Return a factory that builds Attributes by id and optional prompt."""
+    """Return a factory that builds Attributes by id, prompt and type."""
 
-    def _make(attribute_id: int, prompt: str | None = None) -> Attribute:
+    def _make(
+        attribute_id: int,
+        prompt: str | None = None,
+        output_data_type: AttributeType = AttributeType.BOOL,
+    ) -> Attribute:
         return Attribute(
             attribute_id=attribute_id,
             attribute_label=f"Attribute {attribute_id}",
-            output_data_type=AttributeType.BOOL,
+            output_data_type=output_data_type,
             prompt=prompt,
         )
 
@@ -61,7 +68,7 @@ def valid_parsed_html():
 def mock_check_language(monkeypatch):
     """Stub the language checker."""
     monkeypatch.setattr(
-        "deet.processors.parser.check_language",
+        "deet.utils.assess_text_quality.check_language",
         lambda txt, lang=None, threshold=0.2: txt.strip() != "not english",  # noqa: ARG005
     )
 

@@ -31,6 +31,13 @@ class LLMProvider(StrEnum):
     HUGGINGFACE = auto()
 
 
+class DecisionApiType(StrEnum):
+    """Azure-hosted decisions endpoint flavours."""
+
+    OPENAI = auto()
+    SYSTEM_ONE = auto()
+
+
 class LogLevel(StrEnum):
     """Supported log levels for logging."""
 

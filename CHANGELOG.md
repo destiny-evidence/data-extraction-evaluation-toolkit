@@ -2,6 +2,165 @@
 
 <!-- version list -->
 
+## v0.5.0-dev.11 (2026-12-04)
+
+### Bug Fixes
+
+- Enforce max_context_tokens on decision calls
+  ([`a2282ed`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/a2282edde9b2d42324dfdc005b3d1b15a5cd05e0))
+
+### Build System
+
+- Require litellm>=1.104.3 for decisions() API
+  ([`856b095`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/856b095124a63c14bb124ba165b6b30623d6a4cf))
+
+### Chores
+
+- Add type check for decisions response
+  ([`df2c23b`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/df2c23bdd9f1ecb2f9655afa88763b266afd4e66))
+
+- Mark integration cassettes as linguist-generated
+  ([`62a6ae1`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/62a6ae15cef73ff597721ce5352e69beb79c556b))
+
+- Wire in cached input and cost calculation to decisions model
+  ([`696db53`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/696db53adf7b6cb8e36de063860129af5066bbf0))
+
+### Features
+
+- Add DocumentExtractionResult.combine and fold hierarchical results with it
+  ([`0bba8d2`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/0bba8d2b31c77012bd80f7c1c72a7525be4be975))
+
+- Route boolean attributes to Azure decision models
+  ([`36f9324`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/36f93242e637cb09f6b9c975abbdd179f9c3417c))
+
+- Wrap decision model calls in translate_llm_error
+  ([`a7f948c`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/a7f948ccfe2bffea28dadc3a8142a767c5447603))
+
+### Refactoring
+
+- Bundle completion call sequence into _call_completion
+  ([`d5ab7a7`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/d5ab7a7a8060eed19abc9358a03308193ef393df))
+
+### Testing
+
+- Add system-one path and cost accounting to integration tests
+  ([`36acd5b`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/36acd5bdb784e030dc955c3c58186725cd95757b))
+
+
+## v0.5.0-dev.10 (2026-12-04)
+
+### Chores
+
+- Prevent querying taxonomy concepts more than once.
+  ([`5aae667`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/5aae6673841227ace120dabdde6d5bf0c9e011e2))
+
+### Features
+
+- Hierarchical top-down extraction over SKOS vocabularies
+  ([`bf1074f`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/bf1074f355d11603b0d4b7876119b31558c15648))
+
+
+## v0.5.0-dev.9 (2026-12-04)
+
+
+## v0.5.0-dev.8 (2026-12-03)
+
+### Chores
+
+- **deps**: Lock file maintenance
+  ([`b7a6e1e`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/b7a6e1eb93fbb13440eda69856eefcd5e106888c))
+
+- **deps**: Update dependency filelock to v4 [security]
+  ([`7479c6c`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/7479c6c356fa24c662d7b5c512bd7efd768f6594))
+
+### Features
+
+- Accept DataExtractionSettings in every extractor
+  ([`239f642`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/239f6420267cd53ab6e6e00a1edf55702c410cf1))
+
+- Allow injecting settings into run_extraction_pipeline
+  ([`04288be`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/04288bee12a5d8c3bcfca1916fbdd0ef7c78fde8))
+
+- Make importing deet free of logging side effects
+  ([`4c18ef5`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/4c18ef52d6a8bc38828de9628c11a2473eba3e18))
+
+### Refactoring
+
+- Defer cache imports in parser
+  ([`e23edbf`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/e23edbf672f454b920cde1ffb24effcf99a599e3))
+
+- Resolve LLMDataExtractor settings at construction
+  ([`5238840`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/52388405313203925b2e7a4f5e665fa6daed79de))
+
+
+## v0.5.0-dev.7 (2026-11-26)
+
+### Bug Fixes
+
+- Write config.yaml and prompts_used before llm extraction
+  ([`4c4c3f4`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/4c4c3f45f2c7d4079e434521e281ee2dcd2d3128))
+
+### Chores
+
+- Unpin gitpython and upgrade python-semantic-release to 10.7.0
+  ([`9a06ffe`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/9a06ffe623542fcb2c4bf2feed94ae8bc29f6329))
+
+- **deps**: Lock file maintenance
+  ([`1d22c43`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/1d22c435c8bede9db06b9ef225451f195d413e9e))
+
+- **deps**: Update actions/create-github-app-token action to v3.4.0
+  ([`2b0ba67`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/2b0ba67b5554b2be284865381ad1718b89976a68))
+
+- **deps**: Update astral-sh/setup-uv action to v10.4.0
+  ([`3c05cd9`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/3c05cd92d8e454407c163b802f2863056c2cb7bc))
+
+
+## v0.5.0-dev.6 (2026-11-19)
+
+### Chores
+
+- More explicit typing for litellm ModelResponse and Usage objects
+  ([`dd76179`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/dd76179b5b66b0c6313f63c6aea32137b2b9c52f))
+
+- Restrict renovate to python patch updates
+  ([#472](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/pull/472),
+  [`21a2421`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/21a24218163feb0a230c6bab0b3b5777633a1d80))
+
+- **deps**: Lock file maintenance
+  ([`05d3a75`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/05d3a759210df20e97cff45289343668a5c06eab))
+
+- **deps**: Lock file maintenance
+  ([`199a4cb`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/199a4cba7d3739558d8b9579cc02ee4d0883f0c6))
+
+- **deps**: Pin dependencies
+  ([`25e3fbc`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/25e3fbc62a7b56fd45e9e69207645a4d732b3625))
+
+- **deps**: Update actions/download-artifact action to v8.0.2
+  ([`a636b4b`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/a636b4b71c6bcfb9f97a604e4813055f44c9b660))
+
+- **deps**: Update astral-sh/setup-uv action to v10.3.2
+  ([`ab4f79f`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/ab4f79fd986ff748f4072d5b8e40b1bea0ada049))
+
+- **deps**: Update astral-sh/setup-uv action to v10.3.3
+  ([`0ed82cb`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/0ed82cbb42ebbef1cee34f8738a12e1d9df6735c))
+
+- **deps**: Update dependency litellm to v1.102.2 [security]
+  ([`375715d`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/375715d6ad442a59cbb00c083cdf76aeb206e791))
+
+- **deps**: Update dependency nltk to v3.10.4 [security]
+  ([`5dadf99`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/5dadf99c749910a5e3818284f307523105e6c432))
+
+### Features
+
+- Record LiteLLM reported cost and cached prompt tokens
+  ([`39a70a3`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/39a70a32436e062137e0341919dfe809bfba0b2e))
+
+### Refactoring
+
+- Read cached prompt tokens from LiteLLM usage details
+  ([`7518ef5`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/7518ef565817fcc7c8068cf948a5c4131f3310fd))
+
+
 ## v0.5.0-dev.5 (2026-11-02)
 
 ### Bug Fixes

@@ -1,11 +1,21 @@
 """Tests for the LLM data extractor module."""
 
 import json
+import threading
+import time
 from io import StringIO
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import litellm
 import pytest
+from litellm.types.decisions import (
+    DecisionsResponse,
+    OpenAIDecisionResponse,
+    OpenAIDecisionUsage,
+    OpenAIPredicateAnswer,
+    OpenAIRefusalAnswer,
+)
 from loguru import logger
 from pydantic import ValidationError
 
@@ -24,12 +34,26 @@ from deet.data_models.eppi import (
     EppiDocument,
 )
 from deet.data_models.extraction import DocumentExtractionResult, ExtractionRunOutput
-from deet.extractors.base_extractor import DataExtractionConfig, PromptConfig
+from deet.exceptions import (
+    ContextTooLongError,
+    LLMModelNotFoundError,
+    LLMQuotaExceededError,
+    NoDocumentsExtractedError,
+    RepeatedDocumentFailuresError,
+    RunAbortingError,
+    UnsupportedModelParamsError,
+)
+from deet.extractors.base_extractor import (
+    DEFAULT_MAX_CONSECUTIVE_FAILURES,
+    DataExtractionConfig,
+    PromptConfig,
+)
 from deet.extractors.llm_data_extractor import (
     LLMDataExtractor,
 )
 from deet.processors.csv_annotation_converter import CSVAnnotationConverter
-from deet.settings import LLMProvider
+from deet.settings import DecisionApiType, LLMProvider
+from deet.utils.tokenisation import count_tokens
 
 # @pytest.fixture(autouse=True)
 # def mock_settings(monkeypatch):
@@ -157,9 +181,14 @@ def mock_litellm_completion():
         mock_usage = MagicMock()
         mock_usage.prompt_tokens = 100
         mock_usage.completion_tokens = 42
+        mock_usage.prompt_tokens_details.cached_tokens = 30
         mock_response.usage = mock_usage
         mock_completion.return_value = mock_response
-        yield mock_completion
+        with patch(
+            "deet.utils.tokenisation.litellm.completion_cost",
+            return_value=0.0012,
+        ):
+            yield mock_completion
 
 
 # config
@@ -230,6 +259,25 @@ def test_llm_extractor_init_custom_prompt(
     assert extractor.config.prompt_config.system_prompt == "This is a custom prompt."
 
 
+def test_settings_resolved_at_construction_only_when_not_injected(
+    default_config, mock_settings
+):
+    """get_settings() is called by __init__ when settings is None, never otherwise."""
+    with (
+        patch(
+            "deet.extractors.llm_data_extractor.get_settings",
+            return_value=mock_settings,
+        ) as mock_get_settings,
+        patch("pathlib.Path.read_text", return_value="Default system prompt"),
+    ):
+        LLMDataExtractor(config=default_config)
+        mock_get_settings.assert_called_once()
+
+        mock_get_settings.reset_mock()
+        LLMDataExtractor(config=default_config, settings=mock_settings)
+        mock_get_settings.assert_not_called()
+
+
 def test_filter_attributes(llm_extractor, sample_eppi_attributes):
     """Test the _filter_attributes method."""
     filter_ids = [1234]
@@ -288,56 +336,20 @@ def test_prepare_context_abstract_only(llm_extractor, sample_eppi_document):
     assert sample_eppi_document.context == sample_eppi_document.abstract
 
 
-def test_call_llm_raises_when_payload_exceeds_max_by_default(
-    llm_extractor, sample_eppi_attributes, mock_litellm_completion
-):
-    """Test _call_llm raises when payload exceeds max and truncation is off."""
-    long_context = " ".join(["word"] * 2000)
-    prompt = json.dumps(
-        {"context": long_context, "attributes": []},
-        ensure_ascii=False,
+def test_enforce_context_limit_raises_when_buffer_leaves_no_room(llm_extractor):
+    """Overhead that fits max_context_tokens but not the buffered budget raises."""
+    context = "word " * 100
+    overhead = "word " * 100
+    llm_extractor.config.max_context_tokens = (
+        count_tokens(llm_extractor.model, overhead) + 10
     )
-    llm_extractor.config.max_context_tokens = 1000
-    llm_extractor.config.truncate_on_overflow = False
-    response_model = build_llm_response_model(sample_eppi_attributes)
-    with pytest.raises(ValueError, match="exceeds max_context_tokens"):
-        llm_extractor._call_llm(prompt=prompt, response_model=response_model)
-
-
-def test_call_llm_truncates_when_truncate_on_overflow_enabled(
-    llm_extractor, sample_eppi_attributes, mock_litellm_completion
-):
-    """Test that _call_llm truncates context when truncate_on_overflow is True."""
-    long_context = " ".join(["word"] * 2000)
-    prompt = json.dumps(
-        {"context": long_context, "attributes": []},
-        ensure_ascii=False,
-    )
-    llm_extractor.config.max_context_tokens = 1000
     llm_extractor.config.truncate_on_overflow = True
-    response_model = build_llm_response_model(sample_eppi_attributes)
-    llm_extractor._call_llm(prompt=prompt, response_model=response_model)
-    call_args = mock_litellm_completion.call_args
-    user_content = json.loads(call_args.kwargs["messages"][1]["content"])
-    assert len(user_content["context"]) < len(long_context)
-
-
-def test_call_llm_truncates_to_empty_when_system_and_attributes_exceed_max(
-    llm_extractor, sample_eppi_attributes, mock_litellm_completion
-):
-    """Test that _call_llm sets context to empty when system+attributes exceed max."""
-    long_context = " ".join(["word"] * 100)
-    prompt = json.dumps(
-        {"context": long_context, "attributes": []},
-        ensure_ascii=False,
+    with pytest.raises(ValueError, match="leaves no room"):
+        llm_extractor._enforce_context_limit(context, overhead, llm_extractor.model)
+    truncated = llm_extractor._enforce_context_limit(
+        context, overhead, llm_extractor.model, buffer=0
     )
-    llm_extractor.config.max_context_tokens = 5
-    llm_extractor.config.truncate_on_overflow = True
-    response_model = build_llm_response_model(sample_eppi_attributes)
-    llm_extractor._call_llm(prompt=prompt, response_model=response_model)
-    call_args = mock_litellm_completion.call_args
-    user_content = json.loads(call_args.kwargs["messages"][1]["content"])
-    assert user_content["context"] == ""
+    assert 0 < len(truncated) < len(context)
 
 
 def test_generate_user_message_json(llm_extractor, sample_eppi_attributes):
@@ -377,9 +389,11 @@ def test_call_llm(
         config = DataExtractionConfig(model="test-model", provider=llm_provider)
 
         llm_extractor = create_llm_extractor(config, mock_settings)
-        response, messages, output_tokens, input_tokens = llm_extractor._call_llm(
-            prompt, response_model=response_model
-        )
+        call = llm_extractor._call_llm(prompt, response_model=response_model)
+        response = call.response_content
+        messages = call.messages
+        output_tokens = call.output_tokens
+        input_tokens = call.input_tokens
 
         mock_litellm_completion.assert_called_once()
         call_args = mock_litellm_completion.call_args
@@ -403,6 +417,8 @@ def test_call_llm(
         assert len(messages) >= 1
         assert output_tokens == 42
         assert input_tokens == 100
+        assert call.cached_input_tokens == 30
+        assert call.total_cost_usd == pytest.approx(0.0012)
     else:
         with pytest.raises(ValidationError, match=r"provider"):
             DataExtractionConfig(model="test-model", provider=llm_provider)
@@ -425,6 +441,58 @@ def test_call_llm_forwards_ollama_num_ctx(
 
     call_args = mock_litellm_completion.call_args
     assert call_args.kwargs["num_ctx"] == 16384
+
+
+def test_call_llm_forwards_max_retries(
+    mock_litellm_completion, mock_settings, sample_eppi_attributes
+):
+    """The configured retry count is passed to litellm as ``max_retries``."""
+    config = DataExtractionConfig(model="test-model", max_retries=5)
+    llm_extractor = create_llm_extractor(config, mock_settings)
+    response_model = build_llm_response_model(sample_eppi_attributes)
+
+    llm_extractor._call_llm('{"key": "value"}', response_model=response_model)
+
+    kwargs = mock_litellm_completion.call_args.kwargs
+    assert kwargs["max_retries"] == 5
+    # ``num_retries`` would switch litellm to its own retry wrapper, which needs
+    # ``tenacity`` (not installed) and replaces every error with a generic one,
+    # so the registry in ``llm_errors`` could no longer recognise them.
+    assert "num_retries" not in kwargs
+
+
+def _unsupported_temperature_error() -> litellm.UnsupportedParamsError:
+    """Build the error litellm raises for temperature != 1 on O-series models."""
+    return litellm.UnsupportedParamsError(
+        message=(
+            "O-series models don't support temperature=0.1. "
+            "Only temperature=1 is supported. To drop unsupported openai "
+            "params from the call, set `litellm.drop_params = True`"
+        ),
+        llm_provider="openai",
+        model="o4-mini",
+    )
+
+
+def test_call_llm_raises_unsupported_model_params_error(
+    mock_litellm_completion, mock_settings, sample_eppi_attributes
+):
+    """A param rejected by the model is re-raised with an actionable message."""
+    config = DataExtractionConfig(model="o4-mini", temperature=0.1)
+    llm_extractor = create_llm_extractor(config, mock_settings)
+    response_model = build_llm_response_model(sample_eppi_attributes)
+    mock_litellm_completion.side_effect = _unsupported_temperature_error()
+
+    with pytest.raises(UnsupportedModelParamsError) as exc_info:
+        llm_extractor._call_llm('{"key": "value"}', response_model=response_model)
+
+    message = str(exc_info.value)
+    # litellm's message is shown in full ...
+    assert str(exc_info.value.__cause__) in message
+    # ... followed by deet's guidance on how to fix it.
+    assert "o4-mini" in message
+    assert "extraction config" in message
+    assert isinstance(exc_info.value.__cause__, litellm.UnsupportedParamsError)
 
 
 def test_parse_llm_response(
@@ -558,6 +626,8 @@ def test_extract_from_document(
     assert len(result.messages) >= 1
     assert result.output_tokens == 42
     assert result.input_tokens == 100
+    assert result.cached_input_tokens == 30
+    assert result.total_cost_usd == pytest.approx(0.0012)
     assert result.model is not None
     assert result.timestamp is not None
     assert {a.attribute.attribute_id for a in result.annotations} == {1234, 2345}
@@ -606,10 +676,13 @@ def test_extract_from_documents(
     meta = saved["metadata"]
     assert meta["total_input_tokens"] == 100
     assert meta["total_output_tokens"] == 42
+    assert meta["total_cached_input_tokens"] == 30
+    assert meta["total_cost_usd"] == pytest.approx(0.0012)
     doc_id_str = str(sample_eppi_document.safe_identity.document_id)
     assert meta["per_document"][doc_id_str]["input_tokens"] == 100
     assert meta["per_document"][doc_id_str]["output_tokens"] == 42
-    assert "total_cost_usd" in meta
+    assert meta["per_document"][doc_id_str]["cached_input_tokens"] == 30
+    assert "cached_input_tokens" in meta["notes"]["per_document"]
 
 
 def test_extract_from_documents_skips_document_missing_abstract(
@@ -667,21 +740,1037 @@ def test_extract_from_documents_skips_document_missing_abstract(
 
 def test_extract_from_documents_continues_on_error(
     llm_extractor,
-    sample_eppi_document,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """When one document fails, processing continues with the next one."""
+    mock_litellm_completion.side_effect = [
+        ValueError("LLM call failed"),
+        mock_litellm_completion.return_value,
+    ]
+    run_output = llm_extractor.extract_from_documents(
+        attributes=sample_eppi_attributes,
+        documents=_abstract_documents(2),
+        context_type=ContextType.ABSTRACT_ONLY,
+    )
+    assert isinstance(run_output, ExtractionRunOutput)
+    assert [d.document.name for d in run_output.annotated_documents] == ["Doc 2"]
+    assert mock_litellm_completion.call_count == 2
+
+
+def test_call_llm_leaves_unknown_errors_unchanged(
+    llm_extractor, mock_litellm_completion, sample_eppi_attributes
+):
+    """An error that is not in the registry is re-raised as it is."""
+    response_model = build_llm_response_model(sample_eppi_attributes)
+    error = ValueError("LLM call failed")
+    mock_litellm_completion.side_effect = error
+
+    with pytest.raises(ValueError, match="LLM call failed") as exc_info:
+        llm_extractor._call_llm('{"key": "value"}', response_model=response_model)
+
+    assert exc_info.value is error
+
+
+def test_extract_from_documents_warns_and_continues_on_skipped_document(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """A known per-document error skips that document with a warning."""
+    documents = [
+        EppiDocument.model_validate(
+            {
+                "document_id": document_id,
+                "name": f"Doc {document_id}",
+                "Abstract": "The document's abstract.",
+            }
+        )
+        for document_id in (1, 2)
+    ]
+    content_filter_error = litellm.ContentPolicyViolationError(
+        message="The response was filtered.",
+        model="gpt-4o",
+        llm_provider="azure",
+    )
+    mock_litellm_completion.side_effect = [
+        content_filter_error,
+        mock_litellm_completion.return_value,
+    ]
+
+    messages = []
+    logger_id = logger.add(messages.append, level="WARNING")
+    run_output = llm_extractor.extract_from_documents(
+        attributes=sample_eppi_attributes,
+        documents=documents,
+        context_type=ContextType.ABSTRACT_ONLY,
+    )
+    logger.remove(logger_id)
+
+    assert [d.document.name for d in run_output.annotated_documents] == ["Doc 2"]
+    skipped = [m for m in messages if "Skipping Doc 1" in str(m)]
+    assert len(skipped) == 1
+    assert skipped[0].record["level"].name == "WARNING"
+    assert "content filter" in str(skipped[0])
+
+
+def test_extract_from_documents_warns_and_skips_document_over_context_limit(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """A document over max_context_tokens is skipped with a warning, not an error."""
+    long_document = EppiDocument.model_validate(
+        {
+            "document_id": 1,
+            "name": "Long Doc",
+            "Abstract": " ".join(["word"] * 2000),
+        }
+    )
+    short_document = EppiDocument.model_validate(
+        {"document_id": 2, "name": "Short Doc", "Abstract": "A short abstract."}
+    )
+    llm_extractor.config.max_context_tokens = 1000
+    llm_extractor.config.truncate_on_overflow = False
+
+    messages = []
+    logger_id = logger.add(messages.append, level="WARNING")
+    run_output = llm_extractor.extract_from_documents(
+        attributes=sample_eppi_attributes,
+        documents=[long_document, short_document],
+        context_type=ContextType.ABSTRACT_ONLY,
+    )
+    logger.remove(logger_id)
+
+    assert [d.document.name for d in run_output.annotated_documents] == ["Short Doc"]
+    assert mock_litellm_completion.call_count == 1
+    skipped = [m for m in messages if "Skipping Long Doc" in str(m)]
+    assert len(skipped) == 1
+    assert skipped[0].record["level"].name == "WARNING"
+    assert "exceeds max_context_tokens" in str(skipped[0])
+
+
+@pytest.mark.parametrize("max_workers", [1, 4])
+def test_extract_from_documents_aborts_on_unsupported_model_params(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+    max_workers,
+):
+    """
+    Unsupported model params abort the whole run instead of being swallowed
+    per document, both sequentially and on the thread pool.
+    """
+    documents = [
+        EppiDocument.model_validate(
+            {
+                "document_id": document_id,
+                "name": f"Doc {document_id}",
+                "Abstract": "The document's abstract.",
+            }
+        )
+        for document_id in (1, 2, 3)
+    ]
+    llm_extractor.config.max_workers = max_workers
+    mock_litellm_completion.side_effect = _unsupported_temperature_error()
+
+    with pytest.raises(UnsupportedModelParamsError):
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=documents,
+            context_type=ContextType.ABSTRACT_ONLY,
+        )
+
+    if max_workers == 1:
+        # Sequential runs must stop at the first failing document.
+        assert mock_litellm_completion.call_count == 1
+
+
+def test_extract_from_documents_cancels_queued_documents_on_unsupported_params(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """
+    On the thread pool, documents still queued when the error surfaces are
+    cancelled rather than processed before the run stops.
+    """
+    documents = [
+        EppiDocument.model_validate(
+            {
+                "document_id": document_id,
+                "name": f"Doc {document_id}",
+                "Abstract": "The document's abstract.",
+            }
+        )
+        for document_id in range(1, 21)
+    ]
+    llm_extractor.config.max_workers = 2
+
+    def slow_unsupported_params_error(**_kwargs):
+        # Keep each call busy briefly so most documents are still queued
+        # when the first error reaches the main thread.
+        time.sleep(0.05)
+        raise _unsupported_temperature_error()
+
+    mock_litellm_completion.side_effect = slow_unsupported_params_error
+
+    with pytest.raises(UnsupportedModelParamsError):
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=documents,
+            context_type=ContextType.ABSTRACT_ONLY,
+        )
+
+    assert mock_litellm_completion.call_count < len(documents) // 2
+
+
+@pytest.mark.parametrize("max_workers", [1, 2])
+def test_extract_from_documents_saves_finished_documents_when_run_stops(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+    tmp_path,
+    max_workers,
+):
+    """A mid-run stop still writes the documents that finished before it."""
+    documents = [
+        EppiDocument.model_validate(
+            {
+                "document_id": document_id,
+                "name": f"Doc {document_id}",
+                "Abstract": "The document's abstract.",
+            }
+        )
+        for document_id in (1, 2, 3)
+    ]
+    llm_extractor.config.max_workers = max_workers
+    quota_error = litellm.RateLimitError(
+        message="You exceeded your current quota, please check your plan.",
+        model="gpt-4o",
+        llm_provider="openai",
+        body={"code": "insufficient_quota"},
+    )
+    finished = mock_litellm_completion.return_value
+    calls = iter(range(len(documents)))
+    lock = threading.Lock()
+
+    def first_call_succeeds(**_kwargs):
+        with lock:
+            call = next(calls)
+        if call == 0:
+            return finished
+        time.sleep(0.05)  # let the first document finish on the thread pool
+        raise quota_error
+
+    mock_litellm_completion.side_effect = first_call_succeeds
+    output_file = tmp_path / "results.json"
+    prompt_outfile = tmp_path / "prompts.json"
+
+    with pytest.raises(LLMQuotaExceededError):
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=documents,
+            context_type=ContextType.ABSTRACT_ONLY,
+            output_file=output_file,
+            prompt_outfile=prompt_outfile,
+        )
+
+    saved = json.loads(output_file.read_text())
+    assert len(saved["annotated_documents"]) == 1
+    assert len(json.loads(prompt_outfile.read_text())) == 1
+
+
+def _abstract_documents(count: int) -> list[EppiDocument]:
+    return [
+        EppiDocument.model_validate(
+            {
+                "document_id": document_id,
+                "name": f"Doc {document_id}",
+                "Abstract": "The document's abstract.",
+            }
+        )
+        for document_id in range(1, count + 1)
+    ]
+
+
+def _connection_error() -> litellm.APIConnectionError:
+    return litellm.APIConnectionError(
+        message="Cannot connect to host localhost:11434",
+        model="llama3",
+        llm_provider="ollama",
+    )
+
+
+@pytest.mark.parametrize("max_workers", [1, 2])
+def test_extract_from_documents_stops_after_consecutive_unexpected_failures(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+    max_workers,
+):
+    """The same unknown error failing every document stops the run."""
+    documents = _abstract_documents(3 * DEFAULT_MAX_CONSECUTIVE_FAILURES)
+    llm_extractor.config.max_workers = max_workers
+    mock_litellm_completion.side_effect = _connection_error()
+
+    with pytest.raises(RepeatedDocumentFailuresError) as exc_info:
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=documents,
+            context_type=ContextType.ABSTRACT_ONLY,
+        )
+
+    assert isinstance(exc_info.value.__cause__, litellm.APIConnectionError)
+    assert "APIConnectionError" in str(exc_info.value)
+    if max_workers == 1:
+        assert mock_litellm_completion.call_count == DEFAULT_MAX_CONSECUTIVE_FAILURES
+    else:
+        assert mock_litellm_completion.call_count < len(documents)
+
+
+def test_extract_from_documents_success_resets_consecutive_failures(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """Failures separated by a success do not stop the run."""
+    error = _connection_error()
+    below_limit = [error] * (DEFAULT_MAX_CONSECUTIVE_FAILURES - 1)
+    mock_litellm_completion.side_effect = [
+        *below_limit,
+        mock_litellm_completion.return_value,
+        *below_limit,
+    ]
+    documents = _abstract_documents(2 * len(below_limit) + 1)
+
+    run_output = llm_extractor.extract_from_documents(
+        attributes=sample_eppi_attributes,
+        documents=documents,
+        context_type=ContextType.ABSTRACT_ONLY,
+    )
+
+    assert len(run_output.annotated_documents) == 1
+
+
+def test_extract_from_documents_known_skips_do_not_reset_consecutive_failures(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """A known skip between unexpected failures does not hide a setup problem."""
+    error = _connection_error()
+    content_filter_error = litellm.ContentPolicyViolationError(
+        message="The response was filtered.", model="gpt-4o", llm_provider="azure"
+    )
+    mock_litellm_completion.side_effect = [
+        error,
+        error,
+        content_filter_error,
+        *[error] * (DEFAULT_MAX_CONSECUTIVE_FAILURES - 2),
+    ]
+
+    with pytest.raises(RepeatedDocumentFailuresError):
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=_abstract_documents(DEFAULT_MAX_CONSECUTIVE_FAILURES + 2),
+            context_type=ContextType.ABSTRACT_ONLY,
+        )
+
+    assert mock_litellm_completion.call_count == DEFAULT_MAX_CONSECUTIVE_FAILURES + 1
+
+
+def test_extract_from_documents_mixed_errors_try_every_document_then_fail(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """
+    Alternating error types don't trigger the consecutive-failure stop.
+
+    Checks two things: every document is still tried, and the final check then
+    fails the run because none succeeded.
+    """
+    documents = _abstract_documents(2 * DEFAULT_MAX_CONSECUTIVE_FAILURES)
+    mock_litellm_completion.side_effect = [
+        _connection_error() if i % 2 else KeyError("annotations")
+        for i in range(len(documents))
+    ]
+
+    with pytest.raises(NoDocumentsExtractedError) as exc_info:
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=documents,
+            context_type=ContextType.ABSTRACT_ONLY,
+        )
+
+    assert mock_litellm_completion.call_count == len(documents)
+    assert "10 x KeyError" in str(exc_info.value)
+    assert "10 x APIConnectionError" in str(exc_info.value)
+
+
+def test_extract_from_documents_fails_when_every_document_is_skipped(
+    llm_extractor,
     sample_eppi_attributes,
     mock_litellm_completion,
     tmp_path,
 ):
-    """Test that when one document fails, processing continues with empty results."""
-    sample_eppi_documents = [sample_eppi_document]
-    llm_extractor.config.default_context_type = ContextType.ABSTRACT_ONLY
-    mock_litellm_completion.side_effect = ValueError("LLM call failed")
+    """Known skips on every document fail the run, with the reasons saved."""
+    long_documents = [
+        EppiDocument.model_validate(
+            {
+                "document_id": document_id,
+                "name": f"Long Doc {document_id}",
+                "Abstract": " ".join(["word"] * 2000),
+            }
+        )
+        for document_id in (1, 2)
+    ]
+    llm_extractor.config.max_context_tokens = 1000
+    llm_extractor.config.truncate_on_overflow = False
+    output_file = tmp_path / "llm_annotations.json"
+
+    with pytest.raises(NoDocumentsExtractedError) as exc_info:
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=long_documents,
+            context_type=ContextType.ABSTRACT_ONLY,
+            output_file=output_file,
+        )
+
+    assert isinstance(exc_info.value, RunAbortingError)
+    assert "2 x ContextTooLongError" in str(exc_info.value)
+    assert mock_litellm_completion.call_count == 0
+    metadata = ExtractionRunOutput.model_validate_json(output_file.read_text()).metadata
+    assert set(metadata.failed_documents) == {"1", "2"}
+    assert metadata.stopped_by is not None
+    assert metadata.stopped_by.error_type == "NoDocumentsExtractedError"
+
+
+def test_extract_from_documents_empty_input_is_not_an_error(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """No documents in gives an empty output, not a NoDocumentsExtractedError."""
     run_output = llm_extractor.extract_from_documents(
         attributes=sample_eppi_attributes,
-        documents=sample_eppi_documents,
+        documents=[],
+        context_type=ContextType.ABSTRACT_ONLY,
     )
-    assert isinstance(run_output, ExtractionRunOutput)
+
     assert run_output.annotated_documents == []
-    assert run_output.metadata.total_input_tokens == 0
-    assert run_output.metadata.total_output_tokens == 0
-    assert mock_litellm_completion.call_count == 1
+    assert run_output.metadata.failed_documents == {}
+    assert run_output.metadata.stopped_by is None
+    assert mock_litellm_completion.call_count == 0
+
+
+def test_extract_from_documents_logs_unexpected_error_type(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """The error type is logged, so errors with terse messages stay readable."""
+    mock_litellm_completion.side_effect = [
+        KeyError("annotations"),
+        mock_litellm_completion.return_value,
+    ]
+
+    messages = []
+    logger_id = logger.add(messages.append, level="ERROR")
+    llm_extractor.extract_from_documents(
+        attributes=sample_eppi_attributes,
+        documents=_abstract_documents(2),
+        context_type=ContextType.ABSTRACT_ONLY,
+    )
+    logger.remove(logger_id)
+
+    assert any(
+        "Failed to process Doc 1: KeyError: 'annotations'" in str(m) for m in messages
+    )
+
+
+def test_extract_from_documents_consecutive_failure_limit_is_configurable(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """``max_consecutive_failures`` sets how many failures in a row stop the run."""
+    llm_extractor.config.max_consecutive_failures = 2
+    mock_litellm_completion.side_effect = _connection_error()
+
+    with pytest.raises(RepeatedDocumentFailuresError):
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=_abstract_documents(5),
+            context_type=ContextType.ABSTRACT_ONLY,
+        )
+
+    assert mock_litellm_completion.call_count == 2
+
+
+@pytest.mark.parametrize("max_workers", [1, 2])
+def test_extract_from_documents_stops_when_every_document_fails(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+    max_workers,
+):
+    """With fewer documents than the limit, all failing the same way still stops."""
+    llm_extractor.config.max_workers = max_workers
+    mock_litellm_completion.side_effect = _connection_error()
+    documents = _abstract_documents(DEFAULT_MAX_CONSECUTIVE_FAILURES - 7)
+
+    with pytest.raises(RepeatedDocumentFailuresError):
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=documents,
+            context_type=ContextType.ABSTRACT_ONLY,
+        )
+
+
+def test_extract_from_documents_records_failed_documents_in_metadata(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+):
+    """Skipped and failed documents are listed in the run metadata."""
+    content_filter_error = litellm.ContentPolicyViolationError(
+        message="The response was filtered.", model="gpt-4o", llm_provider="azure"
+    )
+    mock_litellm_completion.side_effect = [
+        content_filter_error,
+        KeyError("annotations"),
+        mock_litellm_completion.return_value,
+    ]
+
+    run_output = llm_extractor.extract_from_documents(
+        attributes=sample_eppi_attributes,
+        documents=_abstract_documents(3),
+        context_type=ContextType.ABSTRACT_ONLY,
+    )
+
+    failed = run_output.metadata.failed_documents
+    assert set(failed) == {"1", "2"}
+    assert failed["1"].error_type == "LLMContentFilterError"
+    assert failed["2"].error_type == "KeyError"
+    assert "annotations" in failed["2"].message
+    assert set(run_output.metadata.per_document) == {"3"}
+    assert run_output.metadata.stopped_by is None
+
+
+def test_extract_from_documents_saves_stopping_error_in_metadata(
+    llm_extractor,
+    sample_eppi_attributes,
+    mock_litellm_completion,
+    tmp_path,
+):
+    """The error that stopped the run is saved with the finished documents."""
+    llm_extractor.config.max_consecutive_failures = 2
+    mock_litellm_completion.side_effect = [
+        mock_litellm_completion.return_value,
+        _connection_error(),
+        _connection_error(),
+    ]
+    output_file = tmp_path / "llm_annotations.json"
+
+    with pytest.raises(RepeatedDocumentFailuresError):
+        llm_extractor.extract_from_documents(
+            attributes=sample_eppi_attributes,
+            documents=_abstract_documents(4),
+            context_type=ContextType.ABSTRACT_ONLY,
+            output_file=output_file,
+        )
+
+    metadata = ExtractionRunOutput.model_validate_json(output_file.read_text()).metadata
+    assert metadata.stopped_by is not None
+    assert metadata.stopped_by.error_type == "RepeatedDocumentFailuresError"
+    assert set(metadata.failed_documents) == {"2"}
+
+
+def make_decision_response(
+    answers: list, input_tokens: int = 90, output_tokens: int = 0
+) -> OpenAIDecisionResponse:
+    """Build a litellm decisions response to serve from mocks."""
+    return OpenAIDecisionResponse(
+        model="s1-dep",
+        answers=tuple(answers),
+        usage=OpenAIDecisionUsage(
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            total_tokens=input_tokens + output_tokens,
+        ),
+    )
+
+
+def make_completion_response(content: dict) -> MagicMock:
+    """Build a litellm completion response to serve from mocks."""
+    response = MagicMock()
+    response.choices[0].message.content = json.dumps(content)
+    response.usage.prompt_tokens = 80
+    response.usage.completion_tokens = 20
+    return response
+
+
+def create_decision_extractor(
+    mock_settings: MagicMock,
+    decision_api_type: DecisionApiType = DecisionApiType.OPENAI,
+    decision_threshold: float = 0.5,
+    decision_template: str | None = None,
+) -> LLMDataExtractor:
+    """Build an Azure-provider extractor with decision routing configured."""
+    with patch("pathlib.Path.read_text", return_value="Default system prompt"):
+        config = DataExtractionConfig(
+            model="test-model",
+            provider=LLMProvider.AZURE,
+            decision_model="s1-dep",
+            decision_api_type=decision_api_type,
+            decision_threshold=decision_threshold,
+        )
+        extractor = LLMDataExtractor(config=config, settings=mock_settings)
+    if decision_template is not None:
+        extractor.config.prompt_config.decision_question_template = decision_template
+    return extractor
+
+
+@pytest.fixture
+def mock_litellm_decisions():
+    """Fixture to mock the litellm.decisions call for both sample bool attrs."""
+    with patch("litellm.decisions") as mock_decisions:
+        mock_decisions.return_value = make_decision_response(
+            [
+                OpenAIPredicateAnswer(name="attribute_1234", probability=0.93),
+                OpenAIPredicateAnswer(name="attribute_2345", probability=0.12),
+            ]
+        )
+        yield mock_decisions
+
+
+@pytest.fixture
+def sample_bool_attrs(make_attr) -> list[Attribute]:
+    """Two bool attributes matching the names the canned mocks answer."""
+    return [make_attr(1234), make_attr(2345, "What is the question?")]
+
+
+class TestDecisionRouteConstruction:
+    """__init__ turns decision config into the model prefix and api_base."""
+
+    def test_openai_route_builds_prefix_and_base(self, mock_settings):
+        """openai mode prefixes the deployment and mounts the /openai route."""
+        extractor = create_decision_extractor(mock_settings)
+        assert extractor.decision_model == "openai/s1-dep"
+        assert extractor.decision_api_base == "test-base/openai"
+
+    def test_system_one_route_builds_prefix_and_base(self, mock_settings):
+        """system_one mode uses azure_ai at the bare api_base."""
+        extractor = create_decision_extractor(
+            mock_settings, decision_api_type=DecisionApiType.SYSTEM_ONE
+        )
+        assert extractor.decision_model == "azure_ai/s1-dep"
+        assert extractor.decision_api_base == "test-base"
+
+    def test_decision_model_requires_azure_provider(self, mock_settings):
+        """Configuring a decision model on a non-Azure provider is refused."""
+        with pytest.raises(
+            ValueError, match="decision_model requires the Azure provider"
+        ):
+            create_llm_extractor(
+                DataExtractionConfig(
+                    model="test-model",
+                    provider=LLMProvider.OLLAMA,
+                    decision_model="s1-dep",
+                ),
+                mock_settings,
+            )
+
+
+class TestAnnotateRouting:
+    """_annotate splits attributes by type across the two endpoints."""
+
+    def test_without_decision_model_uses_completion_only(
+        self,
+        llm_extractor,
+        mock_litellm_decisions,
+        mock_litellm_completion,
+        sample_bool_attrs,
+    ):
+        """With decision_model unset, every attribute goes to completions."""
+        calls = llm_extractor._annotate(
+            context="doc text", attributes=sample_bool_attrs
+        )
+        assert len(calls) == 1
+        mock_litellm_decisions.assert_not_called()
+        mock_litellm_completion.assert_called_once()
+
+    def test_all_bool_calls_decision_only(
+        self, mock_settings, mock_litellm_decisions, sample_bool_attrs
+    ):
+        """All-boolean attribute sets never hit the completion endpoint."""
+        with patch("litellm.completion") as mock_completion:
+            extractor = create_decision_extractor(mock_settings)
+            calls = extractor._annotate(
+                context="doc text", attributes=sample_bool_attrs
+            )
+        mock_completion.assert_not_called()
+        mock_litellm_decisions.assert_called_once()
+        kwargs = mock_litellm_decisions.call_args.kwargs
+        assert kwargs["model"] == "openai/s1-dep"
+        assert kwargs["api_key"] == "test-key"
+        assert kwargs["api_base"] == "test-base/openai"
+        assert kwargs["input"] == "doc text"
+        assert [q["name"] for q in kwargs["questions"]] == [
+            "attribute_1234",
+            "attribute_2345",
+        ]
+        result = DocumentExtractionResult.combine(calls)
+        assert {a.attribute.attribute_id for a in result.annotations} == {1234, 2345}
+
+    def test_none_bool_calls_completion_only(
+        self, mock_settings, mock_litellm_decisions, make_attr
+    ):
+        """Non-boolean attribute sets never hit the decision endpoint."""
+        string_attr = make_attr(
+            3456, "Summarise the method.", output_data_type=AttributeType.STRING
+        )
+        completion_payload = {
+            "attribute_3456": {
+                "output_data": "A stated method.",
+                "reasoning": "r",
+                "additional_text": "",
+            }
+        }
+        with patch(
+            "litellm.completion",
+            return_value=make_completion_response(completion_payload),
+        ) as mock_completion:
+            extractor = create_decision_extractor(mock_settings)
+            calls = extractor._annotate(context="doc text", attributes=[string_attr])
+        mock_litellm_decisions.assert_not_called()
+        mock_completion.assert_called_once()
+        assert len(calls) == 1
+        assert calls[0].model == "azure/test-model"
+
+    def test_mixed_calls_both_endpoints_and_merges(
+        self,
+        mock_settings,
+        mock_litellm_decisions,
+        sample_bool_attrs,
+        make_attr,
+    ):
+        """Mixed sets split across endpoints and merge into one combined result."""
+        string_attr = make_attr(
+            3456, "Summarise the method.", output_data_type=AttributeType.STRING
+        )
+        completion_payload = {
+            "attribute_3456": {
+                "output_data": "A stated method.",
+                "reasoning": "cited",
+                "additional_text": "",
+            }
+        }
+        with patch(
+            "litellm.completion",
+            return_value=make_completion_response(completion_payload),
+        ) as mock_completion:
+            extractor = create_decision_extractor(mock_settings)
+            calls = extractor._annotate(
+                context="doc text",
+                attributes=[*sample_bool_attrs, string_attr],
+            )
+        mock_litellm_decisions.assert_called_once()
+        mock_completion.assert_called_once()
+        names = [
+            q["name"] for q in mock_litellm_decisions.call_args.kwargs["questions"]
+        ]
+        assert names == ["attribute_1234", "attribute_2345"]
+        result = DocumentExtractionResult.combine(calls)
+        assert {a.attribute.attribute_id for a in result.annotations} == {
+            1234,
+            2345,
+            3456,
+        }
+        assert result.model == "openai/s1-dep + azure/test-model"
+
+
+class TestCallDecision:
+    """_call_decision sends the questions and assembles the extraction result."""
+
+    def test_raises_on_non_bool_attribute(self, mock_settings, make_attr):
+        """_call_decision is strict about BOOL-only attributes."""
+        string_attr = make_attr(
+            3456, "Summarise the method.", output_data_type=AttributeType.STRING
+        )
+        extractor = create_decision_extractor(mock_settings)
+        with pytest.raises(ValueError, match="only supports BOOL"):
+            extractor._call_decision(context="doc text", attributes=[string_attr])
+
+    def test_assembles_result(
+        self, mock_settings, mock_litellm_decisions, sample_bool_attrs
+    ):
+        """The result carries annotations, messages, tokens and model."""
+        extractor = create_decision_extractor(mock_settings)
+        result = extractor._call_decision(
+            context="doc text", attributes=sample_bool_attrs
+        )
+        assert [a.raw_data for a in result.annotations] == [True, False]
+        assert result.input_tokens == 90
+        assert result.output_tokens == 0
+        assert result.model == "openai/s1-dep"
+        assert result.messages[0]["role"] == "system"
+        assert "decisions_questions" in result.messages[0]["content"]
+        assert result.messages[1] == {"role": "user", "content": "doc text"}
+
+    def test_raises_on_unexpected_response_type(
+        self, mock_settings, mock_litellm_decisions, sample_bool_attrs
+    ):
+        """A response in the System One DecisionsResponse shape is refused."""
+        mock_litellm_decisions.return_value = DecisionsResponse(answers={})
+        extractor = create_decision_extractor(mock_settings)
+        with pytest.raises(TypeError, match="unexpected response type"):
+            extractor._call_decision(context="doc text", attributes=sample_bool_attrs)
+
+    def test_error_guidance_names_decision_model(
+        self, mock_settings, mock_litellm_decisions, sample_bool_attrs
+    ):
+        """Guidance names the decision deployment the call was sent to."""
+        mock_litellm_decisions.side_effect = litellm.NotFoundError(
+            message="provider said no", model="openai/s1-dep", llm_provider="openai"
+        )
+        extractor = create_decision_extractor(mock_settings)
+
+        with pytest.raises(LLMModelNotFoundError, match="'openai/s1-dep'"):
+            extractor._call_decision(context="doc text", attributes=sample_bool_attrs)
+
+
+def completion_context_sent(completion, _decisions) -> str:
+    """Document text inside the prompt JSON sent to litellm.completion."""
+    prompt = completion.call_args.kwargs["messages"][1]["content"]
+    return json.loads(prompt)["context"]
+
+
+def decision_context_sent(_completion, decisions) -> str:
+    """Document text sent to litellm.decisions as input."""
+    return decisions.call_args.kwargs["input"]
+
+
+def create_completion_extractor(mock_settings: MagicMock) -> LLMDataExtractor:
+    """Build an Azure-provider extractor without decision routing."""
+    return create_llm_extractor(
+        DataExtractionConfig(model="test-model", provider=LLMProvider.AZURE),
+        mock_settings,
+    )
+
+
+ROUTES = [
+    pytest.param(
+        create_completion_extractor,
+        LLMDataExtractor._call_completion,
+        completion_context_sent,
+        id="completion",
+    ),
+    pytest.param(
+        create_decision_extractor,
+        LLMDataExtractor._call_decision,
+        decision_context_sent,
+        id="decision",
+    ),
+]
+
+
+@pytest.mark.parametrize(("create_extractor", "call", "context_sent"), ROUTES)
+class TestContextLimit:
+    """Both routes enforce max_context_tokens before calling litellm."""
+
+    def test_raises_when_context_exceeds_max(
+        self,
+        mock_settings,
+        mock_litellm_completion,
+        mock_litellm_decisions,
+        sample_bool_attrs,
+        create_extractor,
+        call,
+        context_sent,
+    ):
+        """Over-budget input with truncation off raises before the API call."""
+        extractor = create_extractor(mock_settings)
+        extractor.config.max_context_tokens = 1000
+        extractor.config.truncate_on_overflow = False
+        with pytest.raises(ContextTooLongError, match="exceeds max_context_tokens"):
+            call(extractor, context="word " * 2000, attributes=sample_bool_attrs)
+        mock_litellm_completion.assert_not_called()
+        mock_litellm_decisions.assert_not_called()
+
+    def test_truncates_when_truncate_on_overflow_enabled(
+        self,
+        mock_settings,
+        mock_litellm_completion,
+        mock_litellm_decisions,
+        sample_bool_attrs,
+        create_extractor,
+        call,
+        context_sent,
+    ):
+        """With truncate_on_overflow, a shortened context is sent."""
+        extractor = create_extractor(mock_settings)
+        extractor.config.max_context_tokens = 1000
+        extractor.config.truncate_on_overflow = True
+        long_context = "word " * 2000
+        call(extractor, context=long_context, attributes=sample_bool_attrs)
+        sent = context_sent(mock_litellm_completion, mock_litellm_decisions)
+        assert 0 < len(sent) < len(long_context)
+
+    def test_raises_when_overhead_leaves_no_room(
+        self,
+        mock_settings,
+        mock_litellm_completion,
+        mock_litellm_decisions,
+        sample_bool_attrs,
+        create_extractor,
+        call,
+        context_sent,
+    ):
+        """Overhead that leaves no room for the document raises before the call."""
+        extractor = create_extractor(mock_settings)
+        extractor.config.max_context_tokens = 5
+        extractor.config.truncate_on_overflow = True
+        with pytest.raises(ValueError, match="leaves no room"):
+            call(extractor, context="doc text", attributes=sample_bool_attrs)
+        mock_litellm_completion.assert_not_called()
+        mock_litellm_decisions.assert_not_called()
+
+
+class TestParseDecisionResponse:
+    """_parse_decision_response turns answers into thresholded annotations."""
+
+    @staticmethod
+    def parse(
+        extractor: LLMDataExtractor, answers: list, attributes: list[Attribute]
+    ) -> tuple[list[GoldStandardAnnotation], list[str]]:
+        """Parse a response built from answers, capturing warnings."""
+        messages: list[str] = []
+        logger_id = logger.add(messages.append, level="WARNING")
+        try:
+            annotations = extractor._parse_decision_response(
+                response=make_decision_response(answers), attributes=attributes
+            )
+        finally:
+            logger.remove(logger_id)
+        return annotations, messages
+
+    def test_thresholds_probability_into_raw_data(
+        self, mock_settings, sample_bool_attrs
+    ):
+        """raw_data holds the thresholded bool, reasoning the raw probability."""
+        extractor = create_decision_extractor(mock_settings)
+        annotations, messages = self.parse(
+            extractor,
+            [
+                OpenAIPredicateAnswer(name="attribute_1234", probability=0.93),
+                OpenAIPredicateAnswer(name="attribute_2345", probability=0.12),
+            ],
+            sample_bool_attrs,
+        )
+        assert [a.raw_data for a in annotations] == [True, False]
+        assert [a.reasoning for a in annotations] == ["0.9300", "0.1200"]
+        assert [a.annotation_type for a in annotations] == [
+            AnnotationType.LLM,
+            AnnotationType.LLM,
+        ]
+        assert messages == []
+
+    def test_threshold_is_inclusive_and_configurable(
+        self, mock_settings, sample_bool_attrs
+    ):
+        """probability >= decision_threshold yields True, at or above the set value."""
+        extractor = create_decision_extractor(mock_settings, decision_threshold=0.3)
+        annotations, _ = self.parse(
+            extractor,
+            [
+                OpenAIPredicateAnswer(name="attribute_1234", probability=0.3),
+                OpenAIPredicateAnswer(name="attribute_2345", probability=0.3),
+            ],
+            sample_bool_attrs,
+        )
+        assert [a.raw_data for a in annotations] == [True, True]
+
+    def test_refusal_skips_attribute(self, mock_settings, sample_bool_attrs):
+        """A non-predicate (refusal) answer produces no annotation for that attr."""
+        extractor = create_decision_extractor(mock_settings)
+        annotations, messages = self.parse(
+            extractor,
+            [
+                OpenAIPredicateAnswer(name="attribute_1234", probability=0.8),
+                OpenAIRefusalAnswer(name="attribute_2345"),
+            ],
+            sample_bool_attrs,
+        )
+        assert [a.attribute.attribute_id for a in annotations] == [1234]
+        assert len(messages) == 1
+        assert "no predicate answer for 1 of 2" in str(messages[0])
+
+    def test_unexpected_answer_names_warn(self, mock_settings, sample_bool_attrs):
+        """Answers under names that match no attribute are reported."""
+        extractor = create_decision_extractor(mock_settings)
+        annotations, messages = self.parse(
+            extractor,
+            [
+                OpenAIPredicateAnswer(name="attribute_1234", probability=0.8),
+                OpenAIPredicateAnswer(name="renamed_2345", probability=0.8),
+            ],
+            sample_bool_attrs,
+        )
+        assert [a.attribute.attribute_id for a in annotations] == [1234]
+        assert any("['attribute_2345']" in str(m) for m in messages)
+        assert any("['renamed_2345']" in str(m) for m in messages)
+
+
+class TestDecisionInstructions:
+    """_decision_instructions frames attribute prompts as predicate questions."""
+
+    def test_pass_through_question_prompts(self, mock_settings, make_attr):
+        """Prompts already ending in '?' are sent unchanged."""
+        extractor = create_decision_extractor(mock_settings)
+        attribute = make_attr(2345, "What is the question?")
+        assert extractor._decision_instructions(attribute) == "What is the question?"
+
+    def test_apply_default_template(self, mock_settings, make_attr):
+        """Non-question prompts are framed by the default template."""
+        attribute = make_attr(4567, "Heat waves as an adaptation measure")
+        extractor = create_decision_extractor(mock_settings)
+        assert extractor._decision_instructions(attribute) == (
+            "Does this document concern Attribute 4567?"
+            " Heat waves as an adaptation measure"
+        )
+
+    def test_raw_template_passes_prompt_through(self, mock_settings, make_attr):
+        """A '$prompt' template sends the attribute prompt as-is."""
+        attribute = make_attr(4567, "Heat waves as an adaptation measure")
+        extractor = create_decision_extractor(
+            mock_settings, decision_template="$prompt"
+        )
+        assert (
+            extractor._decision_instructions(attribute)
+            == "Heat waves as an adaptation measure"
+        )
+
+
+class TestDecisionQuestionTemplateValidation:
+    """PromptConfig rejects templates that would fail at substitution time."""
+
+    @pytest.mark.parametrize(
+        "template",
+        ["$prompt", "Is $label relevant? $prompt", "Costs $$5? $prompt"],
+    )
+    def test_accepts_valid_templates(self, template):
+        """Templates using only $label, $prompt and escaped '$$' are accepted."""
+        config = PromptConfig(system_prompt="sys", decision_question_template=template)
+        assert config.decision_question_template == template
+
+    @pytest.mark.parametrize(
+        "template",
+        ["Does it concern $topic?", "Costs $5? $prompt", "Trailing $"],
+    )
+    def test_rejects_invalid_templates(self, template):
+        """Unknown placeholders and stray '$' fail at config load."""
+        with pytest.raises(ValidationError, match="decision_question_template"):
+            PromptConfig(system_prompt="sys", decision_question_template=template)
