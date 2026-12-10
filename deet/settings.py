@@ -26,6 +26,7 @@ class LLMProvider(StrEnum):
     """Supported LLM providers; each value is the provider's litellm model prefix."""
 
     AZURE = auto()
+    AZURE_AI = auto()
     OLLAMA = auto()
     OPENAI = auto()
     HUGGINGFACE = auto()
@@ -107,6 +108,15 @@ class DataExtractionSettings(BaseSettings):
     azure_api_base: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(default=None, description="Base URL for azure openAI.")
+    azure_ai_api_key: Annotated[
+        SecretStr | None, UI(help="Press enter to leave this unchanged")
+    ] = Field(
+        default=None,
+        description="Azure AI Foundry API key if using the azure_ai provider.",
+    )
+    azure_ai_api_base: Annotated[
+        SecretStr | None, UI(help="Press enter to leave this unchanged")
+    ] = Field(default=None, description="Base URL of the Azure AI Foundry resource.")
     openai_api_key: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(
@@ -152,6 +162,11 @@ class DataExtractionSettings(BaseSettings):
                 return (
                     _required(self.azure_api_key, "AZURE_API_KEY"),
                     _required(self.azure_api_base, "AZURE_API_BASE"),
+                )
+            case LLMProvider.AZURE_AI:
+                return (
+                    _required(self.azure_ai_api_key, "AZURE_AI_API_KEY"),
+                    _required(self.azure_ai_api_base, "AZURE_AI_API_BASE"),
                 )
             case LLMProvider.OPENAI:
                 return (

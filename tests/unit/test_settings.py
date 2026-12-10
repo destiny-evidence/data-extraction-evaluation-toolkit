@@ -7,6 +7,8 @@ from deet.settings import DataExtractionSettings, LLMProvider
 ALL_REQUIRED = {
     "azure_api_key": "key",
     "azure_api_base": "https://azure.invalid",
+    "azure_ai_api_key": "key",
+    "azure_ai_api_base": "https://foundry.invalid",
     "openai_api_key": "key",
     "huggingface_api_key": "key",
 }
@@ -31,6 +33,11 @@ def _settings(**values: str | None) -> DataExtractionSettings:
             ("key", "https://azure.invalid"),
         ),
         (
+            LLMProvider.AZURE_AI,
+            {"azure_ai_api_key": "key", "azure_ai_api_base": "https://foundry.invalid"},
+            ("key", "https://foundry.invalid"),
+        ),
+        (
             LLMProvider.OPENAI,
             {"openai_api_key": "key", "openai_api_base": "http://localhost:8000/v1"},
             ("key", "http://localhost:8000/v1"),
@@ -49,6 +56,8 @@ def test_credentials_for_returns_provider_values(provider, values, expected):
     [
         (LLMProvider.AZURE, "azure_api_key"),
         (LLMProvider.AZURE, "azure_api_base"),
+        (LLMProvider.AZURE_AI, "azure_ai_api_key"),
+        (LLMProvider.AZURE_AI, "azure_ai_api_base"),
         (LLMProvider.OPENAI, "openai_api_key"),
         (LLMProvider.HUGGINGFACE, "huggingface_api_key"),
     ],
