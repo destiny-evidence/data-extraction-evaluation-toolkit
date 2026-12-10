@@ -136,7 +136,13 @@ class DataExtractionConfig(BaseModel):
 
     # LLM
     provider: Annotated[
-        LLMProvider, UI(help="Choose from a list of supported LLM providers.")
+        LLMProvider,
+        UI(
+            help=(
+                "Choose from a list of supported LLM providers: azure_ai for Azure"
+                " AI Foundry, azure for classic Azure OpenAI resources."
+            )
+        ),
     ] = Field(default=LLMProvider.AZURE, description="LLM Provider")
     max_workers: int = Field(
         default=1,

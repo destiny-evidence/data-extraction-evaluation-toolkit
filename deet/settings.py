@@ -99,15 +99,13 @@ class DataExtractionSettings(BaseSettings):
     )
 
     # Provider credentials / settings (secrets redacted)
-    azure_api_key: Annotated[
-        SecretStr | None, UI(help="Press enter to leave this unchanged")
-    ] = Field(
+    azure_api_key: SecretStr | None = Field(
         default=None,
         description="Azure OpenAI API key if using Azure provider.",
     )
-    azure_api_base: Annotated[
-        SecretStr | None, UI(help="Press enter to leave this unchanged")
-    ] = Field(default=None, description="Base URL for azure openAI.")
+    azure_api_base: SecretStr | None = Field(
+        default=None, description="Base URL for azure openAI."
+    )
     azure_ai_api_key: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(
@@ -117,18 +115,14 @@ class DataExtractionSettings(BaseSettings):
     azure_ai_api_base: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(default=None, description="Base URL of the Azure AI Foundry resource.")
-    openai_api_key: Annotated[
-        SecretStr | None, UI(help="Press enter to leave this unchanged")
-    ] = Field(
+    openai_api_key: SecretStr | None = Field(
         default=None,
         description="OpenAI API key if using OpenAI provider.",
     )
     openai_api_base: SecretStr | None = Field(
         default=None, description="Base URL of an OpenAI-compatible server."
     )
-    huggingface_api_key: Annotated[
-        SecretStr | None, UI(help="Press enter to leave this unchanged")
-    ] = Field(
+    huggingface_api_key: SecretStr | None = Field(
         default=None,
         description="Hugging Face API token if using Hugging Face provider.",
     )
