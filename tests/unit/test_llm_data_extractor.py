@@ -397,16 +397,7 @@ def test_call_llm(
 
         mock_litellm_completion.assert_called_once()
         call_args = mock_litellm_completion.call_args
-        if config.provider == LLMProvider.AZURE:
-            assert call_args.kwargs["model"] == f"azure/{config.model}"
-        elif config.provider == LLMProvider.OLLAMA:
-            assert call_args.kwargs["model"] == f"ollama/{config.model}"
-        elif config.provider == LLMProvider.OPENAI:
-            assert call_args.kwargs["model"] == config.model
-        elif config.provider == LLMProvider.HUGGINGFACE:
-            assert call_args.kwargs["model"] == f"huggingface/{config.model}"
-        else:
-            assert config.provider in LLMProvider
+        assert call_args.kwargs["model"] == f"{llm_provider}/test-model"
         assert call_args.kwargs["response_format"]["type"] == "json_schema"
         assert (
             "llm_annotation_response"

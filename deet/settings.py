@@ -23,7 +23,7 @@ class Runtime(StrEnum):
 
 
 class LLMProvider(StrEnum):
-    """Supported LLM Providers."""
+    """Supported LLM providers; each value is the provider's litellm model prefix."""
 
     AZURE = auto()
     OLLAMA = auto()

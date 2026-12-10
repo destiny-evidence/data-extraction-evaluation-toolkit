@@ -96,20 +96,17 @@ class LLMDataExtractor(BaseDataExtractor):
             settings = get_settings()
         super().__init__(config, settings)
         self.custom_system_prompt_file = custom_system_prompt_file
+        self.model = self.config.litellm_model
         if self.config.provider == LLMProvider.AZURE:
-            self.model = f"azure/{self.config.model}"
             self.llm_api_key = settings.azure_api_key.get_secret_value()  # type: ignore[union-attr]
             self.api_base = settings.azure_api_base.get_secret_value()  # type: ignore[union-attr]
         elif self.config.provider == LLMProvider.OLLAMA:
-            self.model = f"ollama/{self.config.model}"
             self.llm_api_key = None
             self.api_base = None
         elif self.config.provider == LLMProvider.OPENAI:
-            self.model = self.config.model
             self.llm_api_key = settings.openai_api_key.get_secret_value()  # type: ignore[union-attr]
             self.api_base = None
         elif self.config.provider == LLMProvider.HUGGINGFACE:
-            self.model = f"huggingface/{self.config.model}"
             self.llm_api_key = settings.huggingface_api_key.get_secret_value()  # type: ignore[union-attr]
             self.api_base = None
         else:

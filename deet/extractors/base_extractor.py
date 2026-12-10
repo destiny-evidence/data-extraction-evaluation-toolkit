@@ -65,26 +65,6 @@ def default_system_prompt() -> str:
     return (files("deet.prompts") / "system_prompt.txt").read_text()
 
 
-def _model_string_for_tokenisation(provider: LLMProvider, model: str) -> str:
-    """
-    Build the model string used for tokenisation.
-
-    Must match how ``LLMDataExtractor`` sets ``self.model`` from config.
-    """
-    match provider:
-        case LLMProvider.AZURE:
-            return f"azure/{model}"
-        case LLMProvider.OLLAMA:
-            return f"ollama/{model}"
-        case LLMProvider.OPENAI:
-            return model
-        case LLMProvider.HUGGINGFACE:
-            return f"huggingface/{model}"
-        case _:
-            msg = f"Unsupported LLM provider: {provider}"
-            raise ValueError(msg)
-
-
 class PromptConfig(BaseModel):
     """Configuration for prompts used in data extraction."""
 
@@ -333,14 +313,18 @@ class DataExtractionConfig(BaseModel):
         description="Path to json file mapping vocabulary concepts to column IDs",
     )
 
+    @property
+    def litellm_model(self) -> str:
+        """Model string passed to litellm: the provider prefix and the model name."""
+        return f"{self.provider}/{self.model}"
+
     @model_validator(mode="after")
     def populate_max_context_tokens_from_model(self) -> "DataExtractionConfig":
         """Populate max_context_tokens from model when not set."""
         if self.max_context_tokens is not None:
             return self
-        model_str = _model_string_for_tokenisation(self.provider, self.model)
         try:
-            inferred = get_model_max_tokens(model_str)
+            inferred = get_model_max_tokens(self.litellm_model)
         except LitellmModelNotMappedError:
             inferred = None
         if inferred is not None:
