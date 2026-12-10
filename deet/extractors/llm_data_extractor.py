@@ -102,9 +102,12 @@ class LLMDataExtractor(BaseDataExtractor):
         self.decision_model: str | None = None
         self.decision_api_base = self.api_base
         if self.config.decision_model is not None:
-            if self.config.provider is not LLMProvider.AZURE or self.api_base is None:
+            if (
+                self.config.provider not in {LLMProvider.AZURE, LLMProvider.AZURE_AI}
+                or self.api_base is None
+            ):
                 error_message = (
-                    "decision_model requires the Azure provider, got"
+                    "decision_model requires the azure or azure_ai provider, got"
                     f" {self.config.provider}"
                 )
                 raise ValueError(error_message)

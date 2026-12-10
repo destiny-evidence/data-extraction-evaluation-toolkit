@@ -1355,7 +1355,7 @@ class TestDecisionRouteConstruction:
     def test_decision_model_requires_azure_provider(self, mock_settings):
         """Configuring a decision model on a non-Azure provider is refused."""
         with pytest.raises(
-            ValueError, match="decision_model requires the Azure provider"
+            ValueError, match="decision_model requires the azure or azure_ai provider"
         ):
             create_llm_extractor(
                 DataExtractionConfig(

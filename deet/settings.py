@@ -110,11 +110,20 @@ class DataExtractionSettings(BaseSettings):
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(
         default=None,
-        description="Azure AI Foundry API key if using the azure_ai provider.",
+        description=(
+            "Azure AI Foundry API key if using the azure_ai provider;"
+            " AZURE_API_KEY is used when unset."
+        ),
     )
     azure_ai_api_base: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
-    ] = Field(default=None, description="Base URL of the Azure AI Foundry resource.")
+    ] = Field(
+        default=None,
+        description=(
+            "Base URL of the Azure AI Foundry resource; AZURE_API_BASE is used"
+            " when unset."
+        ),
+    )
     openai_api_key: SecretStr | None = Field(
         default=None,
         description="OpenAI API key if using OpenAI provider.",
@@ -159,8 +168,13 @@ class DataExtractionSettings(BaseSettings):
                 )
             case LLMProvider.AZURE_AI:
                 return (
-                    _required(self.azure_ai_api_key, "AZURE_AI_API_KEY"),
-                    _required(self.azure_ai_api_base, "AZURE_AI_API_BASE"),
+                    _required(
+                        self.azure_ai_api_key or self.azure_api_key, "AZURE_AI_API_KEY"
+                    ),
+                    _required(
+                        self.azure_ai_api_base or self.azure_api_base,
+                        "AZURE_AI_API_BASE",
+                    ),
                 )
             case LLMProvider.OPENAI:
                 return (

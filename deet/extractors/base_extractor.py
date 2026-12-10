@@ -143,7 +143,7 @@ class DataExtractionConfig(BaseModel):
                 " AI Foundry, azure for classic Azure OpenAI resources."
             )
         ),
-    ] = Field(default=LLMProvider.AZURE, description="LLM Provider")
+    ] = Field(default=LLMProvider.AZURE_AI, description="LLM Provider")
     max_workers: int = Field(
         default=1,
         ge=1,

@@ -7,8 +7,6 @@ from deet.settings import DataExtractionSettings, LLMProvider
 ALL_REQUIRED = {
     "azure_api_key": "key",
     "azure_api_base": "https://azure.invalid",
-    "azure_ai_api_key": "key",
-    "azure_ai_api_base": "https://foundry.invalid",
     "openai_api_key": "key",
     "huggingface_api_key": "key",
 }
@@ -51,19 +49,28 @@ def test_credentials_for_returns_provider_values(provider, values, expected):
     assert _settings(**values).credentials_for(provider) == expected
 
 
+def test_azure_ai_falls_back_to_azure_credentials():
+    """azure_ai uses the azure key and base when its own are unset."""
+    settings = _settings(azure_api_key="key", azure_api_base="https://azure.invalid")
+    assert settings.credentials_for(LLMProvider.AZURE_AI) == (
+        "key",
+        "https://azure.invalid",
+    )
+
+
 @pytest.mark.parametrize(
-    ("provider", "missing"),
+    ("provider", "missing", "variable"),
     [
-        (LLMProvider.AZURE, "azure_api_key"),
-        (LLMProvider.AZURE, "azure_api_base"),
-        (LLMProvider.AZURE_AI, "azure_ai_api_key"),
-        (LLMProvider.AZURE_AI, "azure_ai_api_base"),
-        (LLMProvider.OPENAI, "openai_api_key"),
-        (LLMProvider.HUGGINGFACE, "huggingface_api_key"),
+        (LLMProvider.AZURE, "azure_api_key", "AZURE_API_KEY"),
+        (LLMProvider.AZURE, "azure_api_base", "AZURE_API_BASE"),
+        (LLMProvider.AZURE_AI, "azure_api_key", "AZURE_AI_API_KEY"),
+        (LLMProvider.AZURE_AI, "azure_api_base", "AZURE_AI_API_BASE"),
+        (LLMProvider.OPENAI, "openai_api_key", "OPENAI_API_KEY"),
+        (LLMProvider.HUGGINGFACE, "huggingface_api_key", "HUGGINGFACE_API_KEY"),
     ],
 )
-def test_credentials_for_raises_when_required_value_unset(provider, missing):
+def test_credentials_for_raises_when_required_value_unset(provider, missing, variable):
     """An unset required value raises an error naming its environment variable."""
     settings = _settings(**{**ALL_REQUIRED, missing: None})
-    with pytest.raises(ValueError, match=missing.upper()):
+    with pytest.raises(ValueError, match=variable):
         settings.credentials_for(provider)
