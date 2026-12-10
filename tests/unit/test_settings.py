@@ -9,6 +9,7 @@ ALL_REQUIRED = {
     "azure_api_base": "https://azure.invalid",
     "openai_api_key": "key",
     "huggingface_api_key": "key",
+    "anthropic_api_key": "key",
 }
 
 
@@ -41,6 +42,11 @@ def _settings(**values: str | None) -> DataExtractionSettings:
             ("key", "http://localhost:8000/v1"),
         ),
         (LLMProvider.HUGGINGFACE, {"huggingface_api_key": "key"}, ("key", None)),
+        (
+            LLMProvider.ANTHROPIC,
+            {"anthropic_api_key": "key"},
+            ("key", "https://api.anthropic.com"),
+        ),
         (LLMProvider.OLLAMA, {}, (None, None)),
     ],
 )
@@ -67,6 +73,7 @@ def test_azure_ai_falls_back_to_azure_credentials():
         (LLMProvider.AZURE_AI, "azure_api_base", "AZURE_AI_API_BASE"),
         (LLMProvider.OPENAI, "openai_api_key", "OPENAI_API_KEY"),
         (LLMProvider.HUGGINGFACE, "huggingface_api_key", "HUGGINGFACE_API_KEY"),
+        (LLMProvider.ANTHROPIC, "anthropic_api_key", "ANTHROPIC_API_KEY"),
     ],
 )
 def test_credentials_for_raises_when_required_value_unset(provider, missing, variable):

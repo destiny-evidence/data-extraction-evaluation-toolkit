@@ -30,6 +30,7 @@ class LLMProvider(StrEnum):
     OLLAMA = auto()
     OPENAI = auto()
     HUGGINGFACE = auto()
+    ANTHROPIC = auto()
 
 
 class DecisionApiType(StrEnum):
@@ -56,6 +57,8 @@ class LogLevel(StrEnum):
 # ``get_model_max_tokens`` returns None. Single source of truth (do not duplicate
 # in tokenisation or extractors).
 DEFAULT_LLM_MAX_CONTEXT_TOKENS_FALLBACK: int = 128_000
+
+ANTHROPIC_DEFAULT_API_BASE = "https://api.anthropic.com"
 
 
 def _required(value: SecretStr | None, name: str) -> str:
@@ -138,6 +141,15 @@ class DataExtractionSettings(BaseSettings):
     huggingface_api_base: SecretStr | None = Field(
         default=None, description="Base URL of a Hugging Face Inference Endpoint."
     )
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, description="Anthropic API key if using the anthropic provider."
+    )
+    anthropic_api_base: SecretStr | None = Field(
+        default=None,
+        description=(
+            f"Base URL of the Anthropic API; {ANTHROPIC_DEFAULT_API_BASE} if unset."
+        ),
+    )
     ollama_api_key: SecretStr | None = Field(
         default=None, description="API key for an Ollama server that requires one."
     )
@@ -185,6 +197,11 @@ class DataExtractionSettings(BaseSettings):
                 return (
                     _required(self.huggingface_api_key, "HUGGINGFACE_API_KEY"),
                     _optional(self.huggingface_api_base),
+                )
+            case LLMProvider.ANTHROPIC:
+                return (
+                    _required(self.anthropic_api_key, "ANTHROPIC_API_KEY"),
+                    _optional(self.anthropic_api_base) or ANTHROPIC_DEFAULT_API_BASE,
                 )
             case LLMProvider.OLLAMA:
                 return (
