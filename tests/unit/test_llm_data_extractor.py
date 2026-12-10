@@ -52,7 +52,7 @@ from deet.extractors.llm_data_extractor import (
     LLMDataExtractor,
 )
 from deet.processors.csv_annotation_converter import CSVAnnotationConverter
-from deet.settings import DecisionApiType, LLMProvider
+from deet.settings import DataExtractionSettings, DecisionApiType, LLMProvider
 from deet.utils.tokenisation import count_tokens
 
 # @pytest.fixture(autouse=True)
@@ -87,18 +87,10 @@ def mock_settings() -> MagicMock:
     loaded at module import time, so this is passed directly to the
     constructor in tests instead of being patched onto the module.
 
-    Note: no `spec=` is used here because the LLMDataExtractor constructor
-    accesses several nested attributes (e.g. `azure_api_key.get_secret_value`)
-    and a strict spec would reject any attribute not explicitly defined on
-    the real settings model, causing spurious AttributeErrors.
+    Every provider receives the same test key and base.
     """
-    mock_settings_obj = MagicMock()
-    mock_settings_obj.azure_deployment = "test-deployment"
-    mock_settings_obj.azure_api_key.get_secret_value.return_value = "test-key"
-    mock_settings_obj.azure_api_base.get_secret_value.return_value = "test-base"
-    mock_settings_obj.ollama_api_base = "http://localhost:11434"
-    mock_settings_obj.openai_api_key.get_secret_value.return_value = "test-openai-key"
-    mock_settings_obj.huggingface_api_key.get_secret_value.return_value = "test-hf-key"
+    mock_settings_obj = MagicMock(spec=DataExtractionSettings)
+    mock_settings_obj.credentials_for.return_value = ("test-key", "test-base")
     return mock_settings_obj
 
 

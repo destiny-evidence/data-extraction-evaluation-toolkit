@@ -3,7 +3,7 @@
 from enum import StrEnum, auto
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, assert_never
 
 from dotenv import set_key
 from pydantic import Field, SecretStr
@@ -57,6 +57,19 @@ class LogLevel(StrEnum):
 DEFAULT_LLM_MAX_CONTEXT_TOKENS_FALLBACK: int = 128_000
 
 
+def _required(value: SecretStr | None, name: str) -> str:
+    """Return the secret's value, raising if it is unset or empty."""
+    if not value:
+        msg = f"{name} is not set; add it to .env"
+        raise ValueError(msg)
+    return value.get_secret_value()
+
+
+def _optional(value: SecretStr | None) -> str | None:
+    """Return the secret's value, or None if it is unset or empty."""
+    return value.get_secret_value() if value else None
+
+
 class DataExtractionSettings(BaseSettings):
     """
     Settings model for data extraction behavior and provider credentials.
@@ -94,20 +107,32 @@ class DataExtractionSettings(BaseSettings):
     azure_api_base: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(default=None, description="Base URL for azure openAI.")
-    # OpenAI credentials
     openai_api_key: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(
         default=None,
         description="OpenAI API key if using OpenAI provider.",
     )
-    # Hugging Face credentials
+    openai_api_base: SecretStr | None = Field(
+        default=None, description="Base URL of an OpenAI-compatible server."
+    )
     huggingface_api_key: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
     ] = Field(
         default=None,
         description="Hugging Face API token if using Hugging Face provider.",
     )
+    huggingface_api_base: SecretStr | None = Field(
+        default=None, description="Base URL of a Hugging Face Inference Endpoint."
+    )
+    ollama_api_key: SecretStr | None = Field(
+        default=None, description="API key for an Ollama server that requires one."
+    )
+    ollama_api_base: SecretStr | None = Field(
+        default=None,
+        description="Ollama server URL; litellm uses http://localhost:11434 if unset.",
+    )
+
     # disk cache folder
     base_disk_cache_dir: Path = Field(
         default=(Path.home() / ".deet_cache"),
@@ -119,6 +144,32 @@ class DataExtractionSettings(BaseSettings):
     # (requires import and install of nltk, which may not
     # be required.)
     enforce_language_quality_check: bool = False
+
+    def credentials_for(self, provider: LLMProvider) -> tuple[str | None, str | None]:
+        """Return the provider's API key and base; raise if a required one is unset."""
+        match provider:
+            case LLMProvider.AZURE:
+                return (
+                    _required(self.azure_api_key, "AZURE_API_KEY"),
+                    _required(self.azure_api_base, "AZURE_API_BASE"),
+                )
+            case LLMProvider.OPENAI:
+                return (
+                    _required(self.openai_api_key, "OPENAI_API_KEY"),
+                    _optional(self.openai_api_base),
+                )
+            case LLMProvider.HUGGINGFACE:
+                return (
+                    _required(self.huggingface_api_key, "HUGGINGFACE_API_KEY"),
+                    _optional(self.huggingface_api_base),
+                )
+            case LLMProvider.OLLAMA:
+                return (
+                    _optional(self.ollama_api_key),
+                    _optional(self.ollama_api_base),
+                )
+            case _:
+                assert_never(provider)
 
     def dump_to_env(self, target_path: Path = Path(".env")) -> None:
         """Serialise settings object to a .env file."""
