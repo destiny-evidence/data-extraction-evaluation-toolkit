@@ -25,7 +25,7 @@ jobs:
       - name: Set up uv
         uses: ./.github/actions/setup-uv
         with:
-          # parsers pulls in torch, and its packages ship no type information for mypy to use
+          # parsers adds onnxruntime and OpenCV, and its packages provide no type information for mypy to use
           sync: --all-extras --no-extra parsers
 
       - name: Run pre-commit
@@ -44,7 +44,7 @@ jobs:
       - name: Set up uv
         uses: ./.github/actions/setup-uv
         with:
-          # parsers pulls in torch, and its packages ship no type information for mypy to use
+          # parsers adds onnxruntime and OpenCV, and its packages provide no type information for mypy to use
           sync: --all-extras --no-extra parsers
           resolution: lowest-direct
 

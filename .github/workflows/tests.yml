@@ -39,9 +39,6 @@ jobs:
         with:
           sync: --all-extras
           resolution: ${{ matrix.resolution }}
-          # This environment is mostly a few large pre-built wheels (torch), so a cache saves
-          # little over downloading them and each save evicts smaller caches.
-          enable-cache: false
 
       - name: Run tests with pytest
         env:
