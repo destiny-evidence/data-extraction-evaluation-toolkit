@@ -6,7 +6,7 @@ from pathlib import Path
 from deet.data_models.base import Attribute
 from deet.data_models.documents import ContextType, Document
 from deet.data_models.extraction import DocumentParsingStats, ExtractionRunOutput
-from deet.data_models.taxonomy import ConceptScheme
+from deet.data_models.taxonomy import ConceptScheme, load_schemes_from_ttl
 from deet.extractors.llm_data_extractor import LLMDataExtractor
 
 
@@ -15,13 +15,11 @@ class VocabularyLLMExtractor(LLMDataExtractor):
 
     def load_schemes(self) -> list[ConceptScheme]:
         """Read the vocabulary attached to the project."""
-        from deet.data_models.taxonomy import load_schemes_from_ttl
-
         if self.config.vocabulary_path:
             return load_schemes_from_ttl(self.config.vocabulary_path)
         return []
 
-    def extract_from_documents(  # noqa: PLR0913
+    def extract_from_documents(  # noqa: PLR0913, PLR0917
         self,
         attributes: list[Attribute],
         documents: Sequence[Document],
