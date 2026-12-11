@@ -372,14 +372,18 @@ pre-commit install
 
 ## Settings and environment variables
 
-`deet` reads general settings from a `.env` file within the directory you are running it from.
-Settings will be set to default values if this file does not exist, but if you want to use deet with azure models (default behaviour), you will need to provide a set of credentials.
+`deet` reads settings from a `.env` file in the directory you run it from.
+The CLI wizard asks for the Azure AI Foundry key and base and writes them to this file.
+For any other provider, add its variables to `.env` and set `provider` in the experiment configuration.
+For `azure_ai` and `azure`, `model` is the name of the deployment.
 
-If you are using the CLI, you will be prompted to enter this information
+| Provider | Variables | Notes |
+|---|---|---|
+| `azure_ai` (default) | `AZURE_AI_API_KEY`, `AZURE_AI_API_BASE` | The base is the resource URL, such as `https://your-resource.services.ai.azure.com`. `AZURE_API_KEY` and `AZURE_API_BASE` are used when these are unset. |
+| `azure` | `AZURE_API_KEY`, `AZURE_API_BASE` | For classic Azure OpenAI resources, such as `https://your-resource.openai.azure.com`. |
+| `openai` | `OPENAI_API_KEY`, optional `OPENAI_API_BASE` | With a base, requests go to an OpenAI-compatible server such as vLLM. The key must be set, to any value if the server does not check keys. |
+| `anthropic` | `ANTHROPIC_API_KEY`, optional `ANTHROPIC_API_BASE` | The base defaults to `https://api.anthropic.com`, so an exported `ANTHROPIC_BASE_URL` is ignored. |
+| `huggingface` | `HUGGINGFACE_API_KEY`, optional `HUGGINGFACE_API_BASE` | With a base, requests go to a Hugging Face Inference Endpoint. |
+| `ollama` | optional `OLLAMA_API_BASE`, `OLLAMA_API_KEY` | The base defaults to `http://localhost:11434`. |
 
-Otherwise, open a file called `.env` in the directory you are running `deet`, and add the following lines, replacing the placeholders with your own credentials:
-
-```sh
-AZURE_API_KEY="your-azure-api-key-here"
-AZURE_API_BASE=https://your-resource.openai.azure.com/
-```
+Variables exported in your shell take precedence over `.env`.

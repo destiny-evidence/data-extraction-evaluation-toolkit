@@ -12,6 +12,23 @@ Within DESTINY, DEET will be used to evaluate an AI-powered data extraction work
 
 More detailed documentation can be found here [Docs](https://destiny-evidence.github.io/data-extraction-evaluation-toolkit/)
 
+## Bring your own model
+
+`deet` does not include a large language model.
+You connect it to a model you have access to, and `deet` sends that model the prompts and documents and evaluates the answers.
+Calls go through [LiteLLM](https://docs.litellm.ai/), and `deet` supports these providers:
+
+- `azure_ai`, the default: models deployed on Azure AI Foundry, including GPT and Claude models
+- `azure`: deployments on a classic Azure OpenAI resource
+- `openai`: the OpenAI API, or any server with an OpenAI-compatible API, such as vLLM
+- `anthropic`: the Anthropic API
+- `huggingface`: Hugging Face Inference Providers and Inference Endpoints
+- `ollama`: models served by Ollama, locally or on a server
+
+The provider and model are set per experiment.
+The same extraction task can therefore be run with different models, and each run is evaluated against the same gold-standard data.
+Credentials are read from a `.env` file, described in [Settings and environment variables](https://destiny-evidence.github.io/data-extraction-evaluation-toolkit/stable/setup/installation/#settings-and-environment-variables).
+
 ## Quickstart
 
 `deet` is published on PyPI as [`destiny-deet`](https://pypi.org/project/destiny-deet/).
