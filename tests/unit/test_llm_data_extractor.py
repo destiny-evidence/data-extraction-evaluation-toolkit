@@ -52,7 +52,7 @@ from deet.extractors.llm_data_extractor import (
     LLMDataExtractor,
 )
 from deet.processors.csv_annotation_converter import CSVAnnotationConverter
-from deet.settings import DecisionApiType, LLMProvider
+from deet.settings import DataExtractionSettings, DecisionApiType, LLMProvider
 from deet.utils.tokenisation import count_tokens
 
 # @pytest.fixture(autouse=True)
@@ -87,16 +87,10 @@ def mock_settings() -> MagicMock:
     loaded at module import time, so this is passed directly to the
     constructor in tests instead of being patched onto the module.
 
-    Note: no `spec=` is used here because the LLMDataExtractor constructor
-    accesses several nested attributes (e.g. `azure_api_key.get_secret_value`)
-    and a strict spec would reject any attribute not explicitly defined on
-    the real settings model, causing spurious AttributeErrors.
+    Every provider receives the same test key and base.
     """
-    mock_settings_obj = MagicMock()
-    mock_settings_obj.azure_deployment = "test-deployment"
-    mock_settings_obj.azure_api_key.get_secret_value.return_value = "test-key"
-    mock_settings_obj.azure_api_base.get_secret_value.return_value = "test-base"
-    mock_settings_obj.ollama_api_base = "http://localhost:11434"
+    mock_settings_obj = MagicMock(spec=DataExtractionSettings)
+    mock_settings_obj.credentials_for.return_value = ("test-key", "test-base")
     return mock_settings_obj
 
 
@@ -395,12 +389,7 @@ def test_call_llm(
 
         mock_litellm_completion.assert_called_once()
         call_args = mock_litellm_completion.call_args
-        if config.provider == LLMProvider.AZURE:
-            assert call_args.kwargs["model"] == f"azure/{config.model}"
-        elif config.provider == LLMProvider.OLLAMA:
-            assert call_args.kwargs["model"] == f"ollama/{config.model}"
-        else:
-            assert config.provider in LLMProvider
+        assert call_args.kwargs["model"] == f"{llm_provider}/test-model"
         assert call_args.kwargs["response_format"]["type"] == "json_schema"
         assert (
             "llm_annotation_response"
@@ -1366,7 +1355,7 @@ class TestDecisionRouteConstruction:
     def test_decision_model_requires_azure_provider(self, mock_settings):
         """Configuring a decision model on a non-Azure provider is refused."""
         with pytest.raises(
-            ValueError, match="decision_model requires the Azure provider"
+            ValueError, match="decision_model requires the azure or azure_ai provider"
         ):
             create_llm_extractor(
                 DataExtractionConfig(

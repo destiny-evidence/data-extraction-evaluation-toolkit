@@ -222,7 +222,7 @@ enables decision models for every extraction call.
 A mixed attribute set therefore makes two calls, one per endpoint, and the results are merged into one extraction result.
 
 Currently, the decision model must be an Azure deployment.
-`decision_model` is the deployment name as served by the same resource that hosts the completion model, and `provider` must be `azure`.
+`decision_model` is the deployment name as served by the same resource that hosts the completion model, and `provider` must be `azure_ai` or `azure`.
 The `decision_api_type` field selects which Azure decisions endpoint the deployment is served from:
 
 - `openai` (default): Azure's OpenAI-compatible route at `api_base` + `/openai`.
@@ -235,7 +235,7 @@ and all other attributes to the completions endpoint using gpt-6-sol.
 Note that not all models support the decisions endpoint.
 
 ```yaml
-provider: azure
+provider: azure_ai
 model: gpt-6-sol
 decision_model: gpt-6-luna
 decision_api_type: openai  # or system_one

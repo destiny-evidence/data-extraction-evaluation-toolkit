@@ -96,24 +96,18 @@ class LLMDataExtractor(BaseDataExtractor):
             settings = get_settings()
         super().__init__(config, settings)
         self.custom_system_prompt_file = custom_system_prompt_file
-        if self.config.provider == LLMProvider.AZURE:
-            self.model = f"azure/{self.config.model}"
-            self.llm_api_key = settings.azure_api_key.get_secret_value()  # type: ignore[union-attr]
-            self.api_base = settings.azure_api_base.get_secret_value()  # type: ignore[union-attr]
-        elif self.config.provider == LLMProvider.OLLAMA:
-            self.model = f"ollama/{self.config.model}"
-            self.llm_api_key = None
-            self.api_base = None
-        else:
-            error_message = f"Unsupported LLM provider: {self.config.provider}"
-            raise ValueError(error_message)
+        self.model = self.config.litellm_model
+        self.llm_api_key, self.api_base = settings.credentials_for(self.config.provider)
 
         self.decision_model: str | None = None
         self.decision_api_base = self.api_base
         if self.config.decision_model is not None:
-            if self.config.provider is not LLMProvider.AZURE:
+            if (
+                self.config.provider not in {LLMProvider.AZURE, LLMProvider.AZURE_AI}
+                or self.api_base is None
+            ):
                 error_message = (
-                    "decision_model requires the Azure provider, got"
+                    "decision_model requires the azure or azure_ai provider, got"
                     f" {self.config.provider}"
                 )
                 raise ValueError(error_message)

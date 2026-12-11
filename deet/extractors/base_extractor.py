@@ -65,22 +65,6 @@ def default_system_prompt() -> str:
     return (files("deet.prompts") / "system_prompt.txt").read_text()
 
 
-def _model_string_for_tokenisation(provider: LLMProvider, model: str) -> str:
-    """
-    Build the model string used for tokenisation.
-
-    Must match how ``LLMDataExtractor`` sets ``self.model`` from config.
-    """
-    match provider:
-        case LLMProvider.AZURE:
-            return f"azure/{model}"
-        case LLMProvider.OLLAMA:
-            return f"ollama/{model}"
-        case _:
-            msg = f"Unsupported LLM provider: {provider}"
-            raise ValueError(msg)
-
-
 class PromptConfig(BaseModel):
     """Configuration for prompts used in data extraction."""
 
@@ -152,8 +136,14 @@ class DataExtractionConfig(BaseModel):
 
     # LLM
     provider: Annotated[
-        LLMProvider, UI(help="Choose from a list of supported LLM providers.")
-    ] = Field(default=LLMProvider.AZURE, description="LLM Provider")
+        LLMProvider,
+        UI(
+            help=(
+                "Choose from a list of supported LLM providers: azure_ai for Azure"
+                " AI Foundry, azure for classic Azure OpenAI resources."
+            )
+        ),
+    ] = Field(default=LLMProvider.AZURE_AI, description="LLM Provider")
     max_workers: int = Field(
         default=1,
         ge=1,
@@ -329,14 +319,18 @@ class DataExtractionConfig(BaseModel):
         description="Path to json file mapping vocabulary concepts to column IDs",
     )
 
+    @property
+    def litellm_model(self) -> str:
+        """Model string passed to litellm: the provider prefix and the model name."""
+        return f"{self.provider}/{self.model}"
+
     @model_validator(mode="after")
     def populate_max_context_tokens_from_model(self) -> "DataExtractionConfig":
         """Populate max_context_tokens from model when not set."""
         if self.max_context_tokens is not None:
             return self
-        model_str = _model_string_for_tokenisation(self.provider, self.model)
         try:
-            inferred = get_model_max_tokens(model_str)
+            inferred = get_model_max_tokens(self.litellm_model)
         except LitellmModelNotMappedError:
             inferred = None
         if inferred is not None:

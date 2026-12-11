@@ -16,6 +16,23 @@ DEET is intended for researchers, evidence synthesis teams, developers and organ
 
 Within DESTINY, DEET will be used to evaluate an AI-powered data extraction workflow for intervention studies. Researchers will compare data extracted automatically by a large language model with manually extracted reference data, identify where the AI performs well or makes errors, and use these results to improve extraction methods before they are incorporated into evidence synthesis workflows.
 
+## Bring your own model
+
+`deet` does not include a large language model.
+You connect it to a model you have access to, and `deet` sends that model the prompts and documents and evaluates the answers.
+Calls go through [LiteLLM](https://docs.litellm.ai/), and `deet` supports these providers:
+
+- `azure_ai`, the default: models deployed on Azure AI Foundry, including GPT and Claude models
+- `azure`: deployments on a classic Azure OpenAI resource
+- `openai`: the OpenAI API, or any server with an OpenAI-compatible API, such as vLLM
+- `anthropic`: the Anthropic API
+- `huggingface`: Hugging Face Inference Providers and Inference Endpoints
+- `ollama`: models served by Ollama, locally or on a server
+
+The provider and model are set per experiment.
+The same extraction task can therefore be run with different models, and each run is evaluated against the same gold-standard data.
+Credentials are read from a `.env` file, described in [Settings and environment variables](setup/installation.md#settings-and-environment-variables).
+
 ## Using deet
 
 Standard data extraction pipelines can be executed by using `deet` as a CLI tool.

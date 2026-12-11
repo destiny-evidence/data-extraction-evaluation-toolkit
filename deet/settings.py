@@ -3,7 +3,7 @@
 from enum import StrEnum, auto
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, assert_never
 
 from dotenv import set_key
 from pydantic import Field, SecretStr
@@ -23,10 +23,14 @@ class Runtime(StrEnum):
 
 
 class LLMProvider(StrEnum):
-    """Supported LLM Providers."""
+    """Supported LLM providers; each value is the provider's litellm model prefix."""
 
     AZURE = auto()
+    AZURE_AI = auto()
     OLLAMA = auto()
+    OPENAI = auto()
+    HUGGINGFACE = auto()
+    ANTHROPIC = auto()
 
 
 class DecisionApiType(StrEnum):
@@ -53,6 +57,21 @@ class LogLevel(StrEnum):
 # ``get_model_max_tokens`` returns None. Single source of truth (do not duplicate
 # in tokenisation or extractors).
 DEFAULT_LLM_MAX_CONTEXT_TOKENS_FALLBACK: int = 128_000
+
+ANTHROPIC_DEFAULT_API_BASE = "https://api.anthropic.com"
+
+
+def _required(value: SecretStr | None, name: str) -> str:
+    """Return the secret's value, raising if it is unset or empty."""
+    if not value:
+        msg = f"{name} is not set; add it to .env"
+        raise ValueError(msg)
+    return value.get_secret_value()
+
+
+def _optional(value: SecretStr | None) -> str | None:
+    """Return the secret's value, or None if it is unset or empty."""
+    return value.get_secret_value() if value else None
 
 
 class DataExtractionSettings(BaseSettings):
@@ -83,15 +102,61 @@ class DataExtractionSettings(BaseSettings):
     )
 
     # Provider credentials / settings (secrets redacted)
-    azure_api_key: Annotated[
-        SecretStr | None, UI(help="Press enter to leave this unchanged")
-    ] = Field(
+    azure_api_key: SecretStr | None = Field(
         default=None,
         description="Azure OpenAI API key if using Azure provider.",
     )
-    azure_api_base: Annotated[
+    azure_api_base: SecretStr | None = Field(
+        default=None, description="Base URL for azure openAI."
+    )
+    azure_ai_api_key: Annotated[
         SecretStr | None, UI(help="Press enter to leave this unchanged")
-    ] = Field(default=None, description="Base URL for azure openAI.")
+    ] = Field(
+        default=None,
+        description=(
+            "Azure AI Foundry API key if using the azure_ai provider;"
+            " AZURE_API_KEY is used when unset."
+        ),
+    )
+    azure_ai_api_base: Annotated[
+        SecretStr | None, UI(help="Press enter to leave this unchanged")
+    ] = Field(
+        default=None,
+        description=(
+            "Base URL of the Azure AI Foundry resource; AZURE_API_BASE is used"
+            " when unset."
+        ),
+    )
+    openai_api_key: SecretStr | None = Field(
+        default=None,
+        description="OpenAI API key if using OpenAI provider.",
+    )
+    openai_api_base: SecretStr | None = Field(
+        default=None, description="Base URL of an OpenAI-compatible server."
+    )
+    huggingface_api_key: SecretStr | None = Field(
+        default=None,
+        description="Hugging Face API token if using Hugging Face provider.",
+    )
+    huggingface_api_base: SecretStr | None = Field(
+        default=None, description="Base URL of a Hugging Face Inference Endpoint."
+    )
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, description="Anthropic API key if using the anthropic provider."
+    )
+    anthropic_api_base: SecretStr | None = Field(
+        default=None,
+        description=(
+            f"Base URL of the Anthropic API; {ANTHROPIC_DEFAULT_API_BASE} if unset."
+        ),
+    )
+    ollama_api_key: SecretStr | None = Field(
+        default=None, description="API key for an Ollama server that requires one."
+    )
+    ollama_api_base: SecretStr | None = Field(
+        default=None,
+        description="Ollama server URL; litellm uses http://localhost:11434 if unset.",
+    )
 
     # disk cache folder
     base_disk_cache_dir: Path = Field(
@@ -104,6 +169,47 @@ class DataExtractionSettings(BaseSettings):
     # (requires import and install of nltk, which may not
     # be required.)
     enforce_language_quality_check: bool = False
+
+    def credentials_for(self, provider: LLMProvider) -> tuple[str | None, str | None]:
+        """Return the provider's API key and base; raise if a required one is unset."""
+        match provider:
+            case LLMProvider.AZURE:
+                return (
+                    _required(self.azure_api_key, "AZURE_API_KEY"),
+                    _required(self.azure_api_base, "AZURE_API_BASE"),
+                )
+            case LLMProvider.AZURE_AI:
+                return (
+                    _required(
+                        self.azure_ai_api_key or self.azure_api_key, "AZURE_AI_API_KEY"
+                    ),
+                    _required(
+                        self.azure_ai_api_base or self.azure_api_base,
+                        "AZURE_AI_API_BASE",
+                    ),
+                )
+            case LLMProvider.OPENAI:
+                return (
+                    _required(self.openai_api_key, "OPENAI_API_KEY"),
+                    _optional(self.openai_api_base),
+                )
+            case LLMProvider.HUGGINGFACE:
+                return (
+                    _required(self.huggingface_api_key, "HUGGINGFACE_API_KEY"),
+                    _optional(self.huggingface_api_base),
+                )
+            case LLMProvider.ANTHROPIC:
+                return (
+                    _required(self.anthropic_api_key, "ANTHROPIC_API_KEY"),
+                    _optional(self.anthropic_api_base) or ANTHROPIC_DEFAULT_API_BASE,
+                )
+            case LLMProvider.OLLAMA:
+                return (
+                    _optional(self.ollama_api_key),
+                    _optional(self.ollama_api_base),
+                )
+            case _:
+                assert_never(provider)
 
     def dump_to_env(self, target_path: Path = Path(".env")) -> None:
         """Serialise settings object to a .env file."""

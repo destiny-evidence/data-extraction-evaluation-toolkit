@@ -37,7 +37,7 @@ This is where we will store configuration options and the results of your data e
         If you wish to create a project without the interactive wizard, you can enter
         project data as command line arguments. Run `deet project init --help` for
         more details. If you do this, you will need to create a `.env` file yourself
-        to store API credentials (see [settings](../reference/api.md#deet.settings))
+        to store API credentials (see [settings](installation.md#settings-and-environment-variables))
 
 - **Python**
 
@@ -60,7 +60,7 @@ This is where we will store configuration options and the results of your data e
     project.setup()
     ```
 
-    You should create a `.env` file yourself to store necessary API keys (see [settings](../reference/api.md#deet.settings))
+    You should create a `.env` file yourself to store necessary API keys (see [settings](installation.md#settings-and-environment-variables))
 
     ??? note "Importing CLI commands"
         All CLI commands are defined as python functions. This means that any CLI
