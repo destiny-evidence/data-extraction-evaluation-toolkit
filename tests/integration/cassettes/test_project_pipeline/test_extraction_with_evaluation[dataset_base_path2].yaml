@@ -11,16 +11,16 @@ interactions:
       for igniting dialogue, co-creating solutions or new directions and unravelling
       complex issues. The information within the pages of this guide is, therefore,
       meant to ensure that policymakers do not stand in a position where they see
-      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-958715\",\"instructions\":\"Does
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-470818\",\"instructions\":\"Does
       this document concern (Unspecified) fossil fuels? Fossil fuel use or combustion
       where the specific fuel type is not identified, used when studies refer to fossil
-      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-339223\",\"instructions\":\"Does
+      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-886074\",\"instructions\":\"Does
       this document concern Coal? A solid fossil fuel formed from ancient plant matter,
       the most carbon-intensive energy source and a major contributor to greenhouse
-      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-320715\",\"instructions\":\"Does
+      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-986752\",\"instructions\":\"Does
       this document concern Natural gas? A fossil fuel composed primarily of methane,
       used for heating, electricity generation, and industrial processes, with lower
-      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-22628\",\"instructions\":\"Does
+      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-253804\",\"instructions\":\"Does
       this document concern Oil? A liquid fossil fuel refined into petroleum products
       including petrol, diesel, and jet fuel, a major source of greenhouse gas emissions
       from transport and industry.\"}]}"
@@ -32,35 +32,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '2053'
+      - '2054'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-958715","probability":0.0},{"type":"predicate","name":"attribute_-339223","probability":0.0},{"type":"predicate","name":"attribute_-320715","probability":0.0},{"type":"predicate","name":"attribute_-22628","probability":0.03}],"usage":{"input_tokens":905,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":905}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-470818","probability":0.0},{"type":"predicate","name":"attribute_-886074","probability":0.0},{"type":"predicate","name":"attribute_-986752","probability":0.0},{"type":"predicate","name":"attribute_-253804","probability":0.02}],"usage":{"input_tokens":905,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":905}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 94306a03-984a-4345-9acc-d700b66356a5
+      - 3f5b4f41-9b91-4c67-8787-c8c915aa18b9
       content-length:
-      - '546'
+      - '478'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:09 GMT
+      - Fri, 11 Dec 2026 07:10:50 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '817.773'
+      - '1011.205'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -68,7 +68,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '629'
+      - '19'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -76,7 +76,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 94306a03-984a-4345-9acc-d700b66356a5
+      - 3f5b4f41-9b91-4c67-8787-c8c915aa18b9
     status:
       code: 200
       message: OK
@@ -92,32 +92,32 @@ interactions:
       for igniting dialogue, co-creating solutions or new directions and unravelling
       complex issues. The information within the pages of this guide is, therefore,
       meant to ensure that policymakers do not stand in a position where they see
-      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-669537\",\"instructions\":\"Does
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-248984\",\"instructions\":\"Does
       this document concern (Unspecified) greenhouse gases? Atmospheric gases that
       trap heat and contribute to the greenhouse effect, referred to collectively
-      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-425875\",\"instructions\":\"Does
+      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-300660\",\"instructions\":\"Does
       this document concern Carbon dioxide (CO\u2082)? The primary long-lived greenhouse
       gas produced by fossil fuel combustion, deforestation, and industrial processes,
-      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-504627\",\"instructions\":\"Does
+      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-469902\",\"instructions\":\"Does
       this document concern Particulate matter (PM10) / fine particulate matter (PM2.5)
       / black/organic carbon / sulfate/nitrate aerosols? Airborne particles of 10
       or 2.5 micrometres or less in diameter. Fine particulate matter can include
       components such as black carbon and sulfate aerosols, that affect both climate
-      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-559743\",\"instructions\":\"Does
+      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-133149\",\"instructions\":\"Does
       this document concern Fluorinated gases / hydrofluorocarbons / perfluorocarbons
       / sulfur hexafluoride / nitrogen trifluoride? A group of potent synthetic greenhouse
       gases used in industrial applications, refrigeration, and electronics manufacturing,
-      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-243614\",\"instructions\":\"Does
+      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-830724\",\"instructions\":\"Does
       this document concern Methane (CH\u2084)? A potent short-lived greenhouse gas
       emitted from livestock, rice cultivation, landfills, and fossil fuel extraction,
-      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-378893\",\"instructions\":\"Does
+      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-377074\",\"instructions\":\"Does
       this document concern Nitrous oxide (N\u2082O)? A greenhouse gas and ozone-depleting
       substance emitted primarily from agricultural soils, livestock, and nitrogen
-      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-619184\",\"instructions\":\"Does
+      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-780070\",\"instructions\":\"Does
       this document concern Ozone-depleting substances / chlorofluorocarbons / hydrochlorofluorocarbons
       / halons / carbon tetrachloride / methyl chloroform? Chemical compounds that
       destroy stratospheric ozone and act as potent greenhouse gases, regulated under
-      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-933164\",\"instructions\":\"Does
+      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-965578\",\"instructions\":\"Does
       this document concern Tropospheric ozone (O\u2083)? A short-lived climate pollutant
       and air quality hazard formed by photochemical reactions between nitrogen oxides
       and volatile organic compounds, harmful to respiratory health.\"}]}"
@@ -135,29 +135,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-669537","probability":0.11},{"type":"predicate","name":"attribute_-425875","probability":0.08},{"type":"predicate","name":"attribute_-504627","probability":0.0},{"type":"predicate","name":"attribute_-559743","probability":0.0},{"type":"predicate","name":"attribute_-243614","probability":0.05},{"type":"predicate","name":"attribute_-378893","probability":0.02},{"type":"predicate","name":"attribute_-619184","probability":0.0},{"type":"predicate","name":"attribute_-933164","probability":0.0}],"usage":{"input_tokens":1748,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1748}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-248984","probability":0.14},{"type":"predicate","name":"attribute_-300660","probability":0.08},{"type":"predicate","name":"attribute_-469902","probability":0.0},{"type":"predicate","name":"attribute_-133149","probability":0.0},{"type":"predicate","name":"attribute_-830724","probability":0.05},{"type":"predicate","name":"attribute_-377074","probability":0.02},{"type":"predicate","name":"attribute_-780070","probability":0.0},{"type":"predicate","name":"attribute_-965578","probability":0.0}],"usage":{"input_tokens":1748,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1748}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 93345fcf-2773-43de-b553-2dd3b2d84d4e
+      - 495ad693-4091-4e9e-8029-0327b57d7a20
       content-length:
-      - '816'
+      - '747'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:10 GMT
+      - Fri, 11 Dec 2026 07:10:51 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '654.924'
+      - '987.931'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -165,7 +165,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '739'
+      - '21'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -173,7 +173,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 93345fcf-2773-43de-b553-2dd3b2d84d4e
+      - 495ad693-4091-4e9e-8029-0327b57d7a20
     status:
       code: 200
       message: OK
@@ -189,40 +189,40 @@ interactions:
       dialogue, co-creating solutions or new directions and unravelling complex issues.
       The information within the pages of this guide is, therefore, meant to ensure
       that policymakers do not stand in a position where they see the daunting scale
-      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-117730","instructions":"Does
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-983797","instructions":"Does
       this document concern Z_(Unspecified) extreme weather events? Extreme weather
       events where the specific type is not identified, used when studies refer to
-      climate extremes without distinguishing between event types."},{"type":"predicate","name":"attribute_-183846","instructions":"Does
+      climate extremes without distinguishing between event types."},{"type":"predicate","name":"attribute_-719720","instructions":"Does
       this document concern Droughts? Prolonged periods of water deficit, often driven
       by abnormally low rainfall and/or increased evapotranspiration, resulting in
       reduced soil moisture and water availability, with consequences including crop
       and livestock losses, increased wildfire risk, and impacts on human health,
-      nutrition, and livelihoods."},{"type":"predicate","name":"attribute_-572760","instructions":"Does
+      nutrition, and livelihoods."},{"type":"predicate","name":"attribute_-744533","instructions":"Does
       this document concern Extreme cold? Episodes of abnormally low temperatures,
       including cold snaps and blizzards, associated with increased risk of hypothermia,
-      cardiovascular events, and respiratory illness."},{"type":"predicate","name":"attribute_-141220","instructions":"Does
+      cardiovascular events, and respiratory illness."},{"type":"predicate","name":"attribute_-936977","instructions":"Does
       this document concern Extreme heat? Periods of abnormally high temperatures,
       including heatwaves, that pose direct health risks such as heat exhaustion,
-      heat stroke, and excess mortality."},{"type":"predicate","name":"attribute_-839473","instructions":"Does
+      heat stroke, and excess mortality."},{"type":"predicate","name":"attribute_-336918","instructions":"Does
       this document concern Floods? Temporary inundation of normally dry land caused
       by excessive rainfall, river overflow, storm surges, coastal flooding, rapid
       snowmelt, or other hydrological processes, including riverine, pluvial, coastal,
       and flash floods, with direct and indirect consequences for human health, displacement,
-      infrastructure, livelihoods, and ecosystems."},{"type":"predicate","name":"attribute_-298951","instructions":"Does
+      infrastructure, livelihoods, and ecosystems."},{"type":"predicate","name":"attribute_-110166","instructions":"Does
       this document concern Storms and severe wind? Intense meteorological events
       including tropical cyclones, hurricanes, typhoons, and severe thunderstorms
-      or hailstorms, causing damage, flooding, and displacement."},{"type":"predicate","name":"attribute_-605094","instructions":"Does
+      or hailstorms, causing damage, flooding, and displacement."},{"type":"predicate","name":"attribute_-748786","instructions":"Does
       this document concern Wildfires? Uncontrolled fires in natural vegetation, increasingly
       associated with drought and heat, producing smoke and air pollution with severe
-      respiratory and cardiovascular health impacts."},{"type":"predicate","name":"attribute_-312884","instructions":"Does
+      respiratory and cardiovascular health impacts."},{"type":"predicate","name":"attribute_-109761","instructions":"Does
       this document concern Extreme precipitation? Unusually intense or prolonged
       episodes of rainfall, snowfall, or other precipitation that exceed typical conditions
       and can cause flooding, water-related hazards, disruption of essential services,
-      and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-78746","instructions":"Does
+      and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-397231","instructions":"Does
       this document concern Extreme snow/ice events? Severe or unusual snow and ice
       conditions, including heavy snowfall, blizzards, freezing rain, and ice storms,
       that disrupt normal activities and can result in infrastructure damage, transport
-      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-619256","instructions":"Does
+      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-635899","instructions":"Does
       this document concern Sand and dust storms? Wind-driven events that mobilize
       and transport airborne sand and dust particles, reducing air quality and visibility
       and posing risks to human health, ecosystems, infrastructure, and livelihoods."}]}'
@@ -234,35 +234,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '4261'
+      - '4262'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-117730","probability":0.0},{"type":"predicate","name":"attribute_-183846","probability":0.03},{"type":"predicate","name":"attribute_-572760","probability":0.0},{"type":"predicate","name":"attribute_-141220","probability":0.0},{"type":"predicate","name":"attribute_-839473","probability":0.0},{"type":"predicate","name":"attribute_-298951","probability":0.0},{"type":"predicate","name":"attribute_-605094","probability":0.0},{"type":"predicate","name":"attribute_-312884","probability":0.0},{"type":"predicate","name":"attribute_-78746","probability":0.0},{"type":"predicate","name":"attribute_-619256","probability":0.0}],"usage":{"input_tokens":2090,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2090}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-983797","probability":0.0},{"type":"predicate","name":"attribute_-719720","probability":0.03},{"type":"predicate","name":"attribute_-744533","probability":0.0},{"type":"predicate","name":"attribute_-936977","probability":0.0},{"type":"predicate","name":"attribute_-336918","probability":0.0},{"type":"predicate","name":"attribute_-110166","probability":0.0},{"type":"predicate","name":"attribute_-748786","probability":0.0},{"type":"predicate","name":"attribute_-109761","probability":0.0},{"type":"predicate","name":"attribute_-397231","probability":0.0},{"type":"predicate","name":"attribute_-635899","probability":0.0}],"usage":{"input_tokens":2090,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2090}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - e61f8618-df63-432e-9cb7-306efdb6bb12
+      - 840c7f04-daaa-44c0-8685-17722a40a362
       content-length:
-      - '944'
+      - '876'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:14 GMT
+      - Fri, 11 Dec 2026 07:10:52 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '4358.433'
+      - '1021.229'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -270,7 +270,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '153'
+      - '1025'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -278,7 +278,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - e61f8618-df63-432e-9cb7-306efdb6bb12
+      - 840c7f04-daaa-44c0-8685-17722a40a362
     status:
       code: 200
       message: OK
@@ -294,13 +294,13 @@ interactions:
       dialogue, co-creating solutions or new directions and unravelling complex issues.
       The information within the pages of this guide is, therefore, meant to ensure
       that policymakers do not stand in a position where they see the daunting scale
-      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-192392","instructions":"Does
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-629327","instructions":"Does
       this document concern Mitigation? Actions and strategies aimed at reducing or
       preventing greenhouse gas emissions in order to limit the magnitude of future
-      climate change and its associated health and environmental impacts."},{"type":"predicate","name":"attribute_-723861","instructions":"Does
+      climate change and its associated health and environmental impacts."},{"type":"predicate","name":"attribute_-449650","instructions":"Does
       this document concern Adaptation? Adjustments in natural or human systems in
       response to actual or anticipated climate change, intended to moderate harm
-      or exploit beneficial opportunities arising from climate variability."},{"type":"predicate","name":"attribute_-688998","instructions":"Does
+      or exploit beneficial opportunities arising from climate variability."},{"type":"predicate","name":"attribute_-482575","instructions":"Does
       this document concern Impact? The effects of climate change on natural and human
       systems, including consequences for health, ecosystems, economies, and societies
       resulting from climate variability and change."}]}'
@@ -318,29 +318,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-192392","probability":0.49},{"type":"predicate","name":"attribute_-723861","probability":0.16},{"type":"predicate","name":"attribute_-688998","probability":0.2}],"usage":{"input_tokens":715,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":715}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-629327","probability":0.55},{"type":"predicate","name":"attribute_-449650","probability":0.16},{"type":"predicate","name":"attribute_-482575","probability":0.2}],"usage":{"input_tokens":715,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":715}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 7809aa01-12a1-4eeb-8296-47881fb8bac0
+      - 2227a915-62a7-4f67-80f3-86cdddb07989
       content-length:
-      - '482'
+      - '413'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:15 GMT
+      - Fri, 11 Dec 2026 07:10:53 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '607.444'
+      - '831.542'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -348,7 +348,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '893'
+      - '995'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -356,7 +356,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 7809aa01-12a1-4eeb-8296-47881fb8bac0
+      - 2227a915-62a7-4f67-80f3-86cdddb07989
     status:
       code: 200
       message: OK
@@ -372,38 +372,113 @@ interactions:
       dialogue, co-creating solutions or new directions and unravelling complex issues.
       The information within the pages of this guide is, therefore, meant to ensure
       that policymakers do not stand in a position where they see the daunting scale
-      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-721764","instructions":"Does
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-443158","instructions":"Does
+      this document concern Co-Benefits? Positive health, social, or environmental
+      benefits arising from mitigation actions that are additional to the primary
+      goal of reducing greenhouse gas emissions, such as improved air quality or increased
+      physical activity."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1263'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-443158","probability":0.29}],"usage":{"input_tokens":364,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":364}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 0d3bac70-7b13-4aaf-803b-ccf65b814702
+      content-length:
+      - '280'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:54 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '734.342'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      traceparent:
+      - 00-0d3bac707b134aaf803bccf65b814702-8b876057b89b494b-01
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '25'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 0d3bac70-7b13-4aaf-803b-ccf65b814702
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Where are the bold policies to follow, support
+      or even lead the transition to a healthier and more sustainable food system?
+      This guide is the conclusion to a conversation started by the Nordic prime ministers
+      with Nordic Solutions to Global Challenges in 2017. Since then, the flagship
+      project, Nordic Food Policy Lab, has staged dialogues, set the table for new
+      encounters, co-produced knowledge and insights, and advocated for the potential
+      of innovative policy to change the world. Throughout the pages of this guide,
+      you''ll find a diverse array of 11 methods from around the world, for igniting
+      dialogue, co-creating solutions or new directions and unravelling complex issues.
+      The information within the pages of this guide is, therefore, meant to ensure
+      that policymakers do not stand in a position where they see the daunting scale
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-531903","instructions":"Does
       this document concern (Unspecified) climate change? Climate change where the
       specific driver or mechanism is not identified or distinguished, used when studies
-      refer to climate change in general terms."},{"type":"predicate","name":"attribute_-116060","instructions":"Does
+      refer to climate change in general terms."},{"type":"predicate","name":"attribute_-108987","instructions":"Does
       this document concern (Unspecified) changes in weather? General changes in weather
       patterns not attributed to a specific meteorological variable, used when studies
-      refer to weather variability in broad terms."},{"type":"predicate","name":"attribute_-594713","instructions":"Does
+      refer to weather variability in broad terms."},{"type":"predicate","name":"attribute_-676180","instructions":"Does
       this document concern Changes in glacier / snow melt? Accelerated melting of
       glaciers and snowpack due to rising temperatures, affecting freshwater supply,
-      sea levels, and downstream ecosystems."},{"type":"predicate","name":"attribute_-315651","instructions":"Does
+      sea levels, and downstream ecosystems."},{"type":"predicate","name":"attribute_-467148","instructions":"Does
       this document concern Changes in humidity? Shifts in atmospheric moisture levels
       that affect thermal comfort, respiratory health, and the prevalence of moisture-related
-      diseases."},{"type":"predicate","name":"attribute_-335720","instructions":"Does
+      diseases."},{"type":"predicate","name":"attribute_-745890","instructions":"Does
       this document concern Changes in precipitation? Alterations in the amount, timing,
       or intensity of rainfall and snowfall, affecting water availability, flood risk,
-      and drought conditions."},{"type":"predicate","name":"attribute_-28310","instructions":"Does
+      and drought conditions."},{"type":"predicate","name":"attribute_-340920","instructions":"Does
       this document concern Changes in sea level? The increase in mean sea level resulting
       from thermal expansion of seawater and melting ice, threatening coastal communities,
-      infrastructure, and freshwater resources."},{"type":"predicate","name":"attribute_-993588","instructions":"Does
+      infrastructure, and freshwater resources."},{"type":"predicate","name":"attribute_-898071","instructions":"Does
       this document concern Changes in season length? Shifts in the duration of seasons,
       including earlier spring onset and extended summers, with consequences for agriculture,
-      vector biology, and human health."},{"type":"predicate","name":"attribute_-660108","instructions":"Does
+      vector biology, and human health."},{"type":"predicate","name":"attribute_-859952","instructions":"Does
       this document concern Changes in temperature? Long-term shifts in average or
       extreme temperature conditions, including warming trends, that affect human
-      health, ecosystems, and society."},{"type":"predicate","name":"attribute_-558618","instructions":"Does
+      health, ecosystems, and society."},{"type":"predicate","name":"attribute_-905460","instructions":"Does
       this document concern Changes in wind speed? Alterations in wind patterns and
       velocity that can affect air quality, energy systems, and the spread of airborne
-      pathogens and pollutants."},{"type":"predicate","name":"attribute_-170354","instructions":"Does
+      pathogens and pollutants."},{"type":"predicate","name":"attribute_-574948","instructions":"Does
       this document concern Climate variability? Climate variability refers to fluctuations
       in climate conditions (temperature, precipitation, wind patterns, etc.) over
       months, years, or decades around a longer-term average. Climate variability
-      is influenced by multiple climate drivers."},{"type":"predicate","name":"attribute_-578636","instructions":"Does
+      is influenced by multiple climate drivers."},{"type":"predicate","name":"attribute_-368779","instructions":"Does
       this document concern Changes in inland water bodies? Climate-driven changes
       in freshwater systems, including altered lake and river levels, reduced or increased
       water availability, and changes in hydrological patterns that affect ecosystems,
@@ -416,35 +491,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '4022'
+      - '4023'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-721764","probability":0.25},{"type":"predicate","name":"attribute_-116060","probability":0.03},{"type":"predicate","name":"attribute_-594713","probability":0.0},{"type":"predicate","name":"attribute_-315651","probability":0.0},{"type":"predicate","name":"attribute_-335720","probability":0.02},{"type":"predicate","name":"attribute_-28310","probability":0.0},{"type":"predicate","name":"attribute_-993588","probability":0.0},{"type":"predicate","name":"attribute_-660108","probability":0.05},{"type":"predicate","name":"attribute_-558618","probability":0.0},{"type":"predicate","name":"attribute_-170354","probability":0.06},{"type":"predicate","name":"attribute_-578636","probability":0.0}],"usage":{"input_tokens":2164,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2164}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-531903","probability":0.31},{"type":"predicate","name":"attribute_-108987","probability":0.03},{"type":"predicate","name":"attribute_-676180","probability":0.0},{"type":"predicate","name":"attribute_-467148","probability":0.0},{"type":"predicate","name":"attribute_-745890","probability":0.03},{"type":"predicate","name":"attribute_-340920","probability":0.0},{"type":"predicate","name":"attribute_-898071","probability":0.0},{"type":"predicate","name":"attribute_-859952","probability":0.05},{"type":"predicate","name":"attribute_-905460","probability":0.0},{"type":"predicate","name":"attribute_-574948","probability":0.06},{"type":"predicate","name":"attribute_-368779","probability":0.0}],"usage":{"input_tokens":2164,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2164}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 6a37f250-4030-42b0-9872-62dc3ccfcfe6
+      - 727eec5c-9fd1-456a-98cf-525e5e21fef3
       content-length:
-      - '1014'
+      - '946'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:15 GMT
+      - Fri, 11 Dec 2026 07:10:55 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '660.019'
+      - '813.832'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -452,7 +527,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '895'
+      - '997'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -460,7 +535,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 6a37f250-4030-42b0-9872-62dc3ccfcfe6
+      - 727eec5c-9fd1-456a-98cf-525e5e21fef3
     status:
       code: 200
       message: OK
@@ -476,40 +551,40 @@ interactions:
       for igniting dialogue, co-creating solutions or new directions and unravelling
       complex issues. The information within the pages of this guide is, therefore,
       meant to ensure that policymakers do not stand in a position where they see
-      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-523062\",\"instructions\":\"Does
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-485524\",\"instructions\":\"Does
       this document concern Agriculture, fishing, and forestry (Sector)? The sector
       encompassing crop cultivation, livestock rearing, aquaculture, fishing, and
-      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-971670\",\"instructions\":\"Does
+      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-654420\",\"instructions\":\"Does
       this document concern Buildings / housing (Sector)? The sector covering residential
-      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-388489\",\"instructions\":\"Does
+      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-775483\",\"instructions\":\"Does
       this document concern Education (Sector)? The sector encompassing formal and
       informal education systems, including schools, universities, and vocational
-      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-376015\",\"instructions\":\"Does
+      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-111689\",\"instructions\":\"Does
       this document concern Energy and extractives (Sector)? The sector covering electricity
       generation, fuel production, and resource extraction, including both fossil
-      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-849338\",\"instructions\":\"Does
+      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-487618\",\"instructions\":\"Does
       this document concern Finance (Sector)? The sector encompassing banking, insurance,
-      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-147770\",\"instructions\":\"Does
+      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-508697\",\"instructions\":\"Does
       this document concern Healthcare (Sector)? The sector providing medical care,
       public health services, and health infrastructure, including hospitals, primary
-      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-887811\",\"instructions\":\"Does
+      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-333878\",\"instructions\":\"Does
       this document concern Social protection (Sector)? The sector providing social
       safety nets, welfare services, and support systems that protect vulnerable populations
-      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-138505\",\"instructions\":\"Does
+      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-473254\",\"instructions\":\"Does
       this document concern Industry, trade, and services (Sector)? The sector encompassing
-      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-993823\",\"instructions\":\"Does
+      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-852229\",\"instructions\":\"Does
       this document concern Information and communications technologies (Sector)?
       The sector covering telecommunications, digital infrastructure, and information
-      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-733016\",\"instructions\":\"Does
+      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-63442\",\"instructions\":\"Does
       this document concern Public administration (Sector)? The sector encompassing
       government agencies, civil services, and public institutions responsible for
       policy-making, regulation, and the delivery of public services in the context
-      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-146371\",\"instructions\":\"Does
+      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-970163\",\"instructions\":\"Does
       this document concern Transportation (Sector)? The sector covering road, rail,
       air, and maritime transport systems, including infrastructure, vehicles, and
-      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-890371\",\"instructions\":\"Does
+      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-834441\",\"instructions\":\"Does
       this document concern Water, sanitation, and waste management (Sector)? The
-      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-262522\",\"instructions\":\"Does
+      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-127057\",\"instructions\":\"Does
       this document concern Military (Sector)? The military sector is the part of
       a country\u2019s economy and government responsible for producing, organizing,
       and maintaining armed forces and defense capabilities, including personnel,
@@ -522,35 +597,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '4328'
+      - '4327'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-523062","probability":0.88},{"type":"predicate","name":"attribute_-971670","probability":0.0},{"type":"predicate","name":"attribute_-388489","probability":0.06},{"type":"predicate","name":"attribute_-376015","probability":0.0},{"type":"predicate","name":"attribute_-849338","probability":0.01},{"type":"predicate","name":"attribute_-147770","probability":0.05},{"type":"predicate","name":"attribute_-887811","probability":0.04},{"type":"predicate","name":"attribute_-138505","probability":0.12},{"type":"predicate","name":"attribute_-993823","probability":0.0},{"type":"predicate","name":"attribute_-733016","probability":0.91},{"type":"predicate","name":"attribute_-146371","probability":0.0},{"type":"predicate","name":"attribute_-890371","probability":0.0},{"type":"predicate","name":"attribute_-262522","probability":0.0}],"usage":{"input_tokens":2464,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2464}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-485524","probability":0.85},{"type":"predicate","name":"attribute_-654420","probability":0.0},{"type":"predicate","name":"attribute_-775483","probability":0.06},{"type":"predicate","name":"attribute_-111689","probability":0.0},{"type":"predicate","name":"attribute_-487618","probability":0.01},{"type":"predicate","name":"attribute_-508697","probability":0.05},{"type":"predicate","name":"attribute_-333878","probability":0.04},{"type":"predicate","name":"attribute_-473254","probability":0.13},{"type":"predicate","name":"attribute_-852229","probability":0.02},{"type":"predicate","name":"attribute_-63442","probability":0.91},{"type":"predicate","name":"attribute_-970163","probability":0.0},{"type":"predicate","name":"attribute_-834441","probability":0.0},{"type":"predicate","name":"attribute_-127057","probability":0.0}],"usage":{"input_tokens":2464,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2464}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - c759209e-550d-40ed-9172-0a88f56f8bad
+      - 070dab59-ac86-491a-8e06-ee8d494e5d2c
       content-length:
-      - '1149'
+      - '1080'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:17 GMT
+      - Fri, 11 Dec 2026 07:10:56 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '1468.482'
+      - '1108.579'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -558,7 +633,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '67'
+      - '75'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -566,7 +641,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - c759209e-550d-40ed-9172-0a88f56f8bad
+      - 070dab59-ac86-491a-8e06-ee8d494e5d2c
     status:
       code: 200
       message: OK
@@ -582,10 +657,10 @@ interactions:
       for igniting dialogue, co-creating solutions or new directions and unravelling
       complex issues. The information within the pages of this guide is, therefore,
       meant to ensure that policymakers do not stand in a position where they see
-      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-516369\",\"instructions\":\"Does
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-748064\",\"instructions\":\"Does
       this document concern 1. Primary research? Original research studies that collect
       and analyse data directly, as distinct from evidence syntheses that aggregate
-      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-605905\",\"instructions\":\"Does
+      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-555357\",\"instructions\":\"Does
       this document concern 2. Evidence synthesis? Research whose own design is a
       review or synthesis of existing studies or literature rather than the collection
       of new primary data \u2014 spanning systematic reviews and their variants (scoping,
@@ -606,29 +681,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-516369","probability":0.05},{"type":"predicate","name":"attribute_-605905","probability":0.06}],"usage":{"input_tokens":578,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":578}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-748064","probability":0.06},{"type":"predicate","name":"attribute_-555357","probability":0.1}],"usage":{"input_tokens":578,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":578}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 99ffd21f-da15-4b31-a4f6-c0f314d59606
+      - 6f59a99b-3d8f-450c-9f0d-29ae4a674f95
       content-length:
-      - '416'
+      - '346'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:17 GMT
+      - Fri, 11 Dec 2026 07:10:57 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '512.356'
+      - '860.961'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -636,7 +711,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '369'
+      - '29'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -644,7 +719,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 99ffd21f-da15-4b31-a4f6-c0f314d59606
+      - 6f59a99b-3d8f-450c-9f0d-29ae4a674f95
     status:
       code: 200
       message: OK
@@ -660,16 +735,16 @@ interactions:
       dialogue, co-creating solutions or new directions and unravelling complex issues.
       The information within the pages of this guide is, therefore, meant to ensure
       that policymakers do not stand in a position where they see the daunting scale
-      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-469892","instructions":"Does
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-878038","instructions":"Does
       this document concern 1. Mortality (Outcome)? The occurrence of death as a health
       outcome, classified by cause, age group, and population to characterise the
-      fatal burden of disease."},{"type":"predicate","name":"attribute_-648329","instructions":"Does
+      fatal burden of disease."},{"type":"predicate","name":"attribute_-656988","instructions":"Does
       this document concern 2. Communicable, maternal, neonatal, and nutritional diseases?
       The broad category of diseases caused by infectious agents or related to maternal,
-      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy."},{"type":"predicate","name":"attribute_-557250","instructions":"Does
+      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy."},{"type":"predicate","name":"attribute_-691208","instructions":"Does
       this document concern 3. Non-communicable diseases? Chronic, non-infectious
       diseases of long duration including cardiovascular, respiratory, metabolic,
-      neurological, and neoplastic conditions."},{"type":"predicate","name":"attribute_-462513","instructions":"Does
+      neurological, and neoplastic conditions."},{"type":"predicate","name":"attribute_-754079","instructions":"Does
       this document concern 4. Injuries? Physical harm to the body resulting from
       external causes, including unintentional injuries, self-harm, interpersonal
       violence, and conflict."}]}'
@@ -687,29 +762,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-469892","probability":0.04},{"type":"predicate","name":"attribute_-648329","probability":0.11},{"type":"predicate","name":"attribute_-557250","probability":0.36},{"type":"predicate","name":"attribute_-462513","probability":0.0}],"usage":{"input_tokens":913,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":913}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-878038","probability":0.01},{"type":"predicate","name":"attribute_-656988","probability":0.11},{"type":"predicate","name":"attribute_-691208","probability":0.36},{"type":"predicate","name":"attribute_-754079","probability":0.0}],"usage":{"input_tokens":913,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":913}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 74596239-025b-4b82-a223-8f69adb22d50
+      - 6a16bb90-cda8-4394-a477-9d22945492cd
       content-length:
-      - '549'
+      - '480'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:18 GMT
+      - Fri, 11 Dec 2026 07:10:58 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '674.647'
+      - '1042.369'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -717,7 +792,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '155'
+      - '31'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -725,7 +800,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 74596239-025b-4b82-a223-8f69adb22d50
+      - 6a16bb90-cda8-4394-a477-9d22945492cd
     status:
       code: 200
       message: OK
@@ -741,16 +816,16 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-958715\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-470818\",\"instructions\":\"Does
       this document concern (Unspecified) fossil fuels? Fossil fuel use or combustion
       where the specific fuel type is not identified, used when studies refer to fossil
-      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-339223\",\"instructions\":\"Does
+      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-886074\",\"instructions\":\"Does
       this document concern Coal? A solid fossil fuel formed from ancient plant matter,
       the most carbon-intensive energy source and a major contributor to greenhouse
-      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-320715\",\"instructions\":\"Does
+      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-986752\",\"instructions\":\"Does
       this document concern Natural gas? A fossil fuel composed primarily of methane,
       used for heating, electricity generation, and industrial processes, with lower
-      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-22628\",\"instructions\":\"Does
+      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-253804\",\"instructions\":\"Does
       this document concern Oil? A liquid fossil fuel refined into petroleum products
       including petrol, diesel, and jet fuel, a major source of greenhouse gas emissions
       from transport and industry.\"}]}"
@@ -762,35 +837,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '2053'
+      - '2054'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-958715","probability":0.0},{"type":"predicate","name":"attribute_-339223","probability":0.0},{"type":"predicate","name":"attribute_-320715","probability":0.0},{"type":"predicate","name":"attribute_-22628","probability":0.0}],"usage":{"input_tokens":942,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":942}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-470818","probability":0.0},{"type":"predicate","name":"attribute_-886074","probability":0.0},{"type":"predicate","name":"attribute_-986752","probability":0.0},{"type":"predicate","name":"attribute_-253804","probability":0.0}],"usage":{"input_tokens":942,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":942}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 53d77623-da0b-425c-a7f3-06ea044cb0bf
+      - 523c21df-c540-43e9-b2d6-8c0d4ad4b5f6
       content-length:
-      - '545'
+      - '477'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:19 GMT
+      - Fri, 11 Dec 2026 07:10:59 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '552.184'
+      - '1024.697'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -798,7 +873,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '897'
+      - '81'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -806,7 +881,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 53d77623-da0b-425c-a7f3-06ea044cb0bf
+      - 523c21df-c540-43e9-b2d6-8c0d4ad4b5f6
     status:
       code: 200
       message: OK
@@ -822,32 +897,32 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-669537\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-248984\",\"instructions\":\"Does
       this document concern (Unspecified) greenhouse gases? Atmospheric gases that
       trap heat and contribute to the greenhouse effect, referred to collectively
-      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-425875\",\"instructions\":\"Does
+      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-300660\",\"instructions\":\"Does
       this document concern Carbon dioxide (CO\u2082)? The primary long-lived greenhouse
       gas produced by fossil fuel combustion, deforestation, and industrial processes,
-      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-504627\",\"instructions\":\"Does
+      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-469902\",\"instructions\":\"Does
       this document concern Particulate matter (PM10) / fine particulate matter (PM2.5)
       / black/organic carbon / sulfate/nitrate aerosols? Airborne particles of 10
       or 2.5 micrometres or less in diameter. Fine particulate matter can include
       components such as black carbon and sulfate aerosols, that affect both climate
-      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-559743\",\"instructions\":\"Does
+      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-133149\",\"instructions\":\"Does
       this document concern Fluorinated gases / hydrofluorocarbons / perfluorocarbons
       / sulfur hexafluoride / nitrogen trifluoride? A group of potent synthetic greenhouse
       gases used in industrial applications, refrigeration, and electronics manufacturing,
-      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-243614\",\"instructions\":\"Does
+      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-830724\",\"instructions\":\"Does
       this document concern Methane (CH\u2084)? A potent short-lived greenhouse gas
       emitted from livestock, rice cultivation, landfills, and fossil fuel extraction,
-      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-378893\",\"instructions\":\"Does
+      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-377074\",\"instructions\":\"Does
       this document concern Nitrous oxide (N\u2082O)? A greenhouse gas and ozone-depleting
       substance emitted primarily from agricultural soils, livestock, and nitrogen
-      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-619184\",\"instructions\":\"Does
+      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-780070\",\"instructions\":\"Does
       this document concern Ozone-depleting substances / chlorofluorocarbons / hydrochlorofluorocarbons
       / halons / carbon tetrachloride / methyl chloroform? Chemical compounds that
       destroy stratospheric ozone and act as potent greenhouse gases, regulated under
-      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-933164\",\"instructions\":\"Does
+      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-965578\",\"instructions\":\"Does
       this document concern Tropospheric ozone (O\u2083)? A short-lived climate pollutant
       and air quality hazard formed by photochemical reactions between nitrogen oxides
       and volatile organic compounds, harmful to respiratory health.\"}]}"
@@ -865,29 +940,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-669537","probability":0.13},{"type":"predicate","name":"attribute_-425875","probability":0.03},{"type":"predicate","name":"attribute_-504627","probability":0.0},{"type":"predicate","name":"attribute_-559743","probability":0.0},{"type":"predicate","name":"attribute_-243614","probability":0.0},{"type":"predicate","name":"attribute_-378893","probability":0.0},{"type":"predicate","name":"attribute_-619184","probability":0.0},{"type":"predicate","name":"attribute_-933164","probability":0.0}],"usage":{"input_tokens":1785,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1785}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-248984","probability":0.12},{"type":"predicate","name":"attribute_-300660","probability":0.03},{"type":"predicate","name":"attribute_-469902","probability":0.0},{"type":"predicate","name":"attribute_-133149","probability":0.0},{"type":"predicate","name":"attribute_-830724","probability":0.0},{"type":"predicate","name":"attribute_-377074","probability":0.0},{"type":"predicate","name":"attribute_-780070","probability":0.0},{"type":"predicate","name":"attribute_-965578","probability":0.0}],"usage":{"input_tokens":1785,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1785}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - f1165875-2493-4a39-8cba-b85a35b534af
+      - 20351dff-6b96-4de2-9c72-0f7cb3336006
       content-length:
-      - '814'
+      - '745'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:20 GMT
+      - Fri, 11 Dec 2026 07:11:00 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '677.273'
+      - '1071.412'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -895,7 +970,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '631'
+      - '1003'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -903,7 +978,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - f1165875-2493-4a39-8cba-b85a35b534af
+      - 20351dff-6b96-4de2-9c72-0f7cb3336006
     status:
       code: 200
       message: OK
@@ -919,40 +994,40 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-117730\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-983797\",\"instructions\":\"Does
       this document concern Z_(Unspecified) extreme weather events? Extreme weather
       events where the specific type is not identified, used when studies refer to
-      climate extremes without distinguishing between event types.\"},{\"type\":\"predicate\",\"name\":\"attribute_-183846\",\"instructions\":\"Does
+      climate extremes without distinguishing between event types.\"},{\"type\":\"predicate\",\"name\":\"attribute_-719720\",\"instructions\":\"Does
       this document concern Droughts? Prolonged periods of water deficit, often driven
       by abnormally low rainfall and/or increased evapotranspiration, resulting in
       reduced soil moisture and water availability, with consequences including crop
       and livestock losses, increased wildfire risk, and impacts on human health,
-      nutrition, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-572760\",\"instructions\":\"Does
+      nutrition, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-744533\",\"instructions\":\"Does
       this document concern Extreme cold? Episodes of abnormally low temperatures,
       including cold snaps and blizzards, associated with increased risk of hypothermia,
-      cardiovascular events, and respiratory illness.\"},{\"type\":\"predicate\",\"name\":\"attribute_-141220\",\"instructions\":\"Does
+      cardiovascular events, and respiratory illness.\"},{\"type\":\"predicate\",\"name\":\"attribute_-936977\",\"instructions\":\"Does
       this document concern Extreme heat? Periods of abnormally high temperatures,
       including heatwaves, that pose direct health risks such as heat exhaustion,
-      heat stroke, and excess mortality.\"},{\"type\":\"predicate\",\"name\":\"attribute_-839473\",\"instructions\":\"Does
+      heat stroke, and excess mortality.\"},{\"type\":\"predicate\",\"name\":\"attribute_-336918\",\"instructions\":\"Does
       this document concern Floods? Temporary inundation of normally dry land caused
       by excessive rainfall, river overflow, storm surges, coastal flooding, rapid
       snowmelt, or other hydrological processes, including riverine, pluvial, coastal,
       and flash floods, with direct and indirect consequences for human health, displacement,
-      infrastructure, livelihoods, and ecosystems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-298951\",\"instructions\":\"Does
+      infrastructure, livelihoods, and ecosystems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-110166\",\"instructions\":\"Does
       this document concern Storms and severe wind? Intense meteorological events
       including tropical cyclones, hurricanes, typhoons, and severe thunderstorms
-      or hailstorms, causing damage, flooding, and displacement.\"},{\"type\":\"predicate\",\"name\":\"attribute_-605094\",\"instructions\":\"Does
+      or hailstorms, causing damage, flooding, and displacement.\"},{\"type\":\"predicate\",\"name\":\"attribute_-748786\",\"instructions\":\"Does
       this document concern Wildfires? Uncontrolled fires in natural vegetation, increasingly
       associated with drought and heat, producing smoke and air pollution with severe
-      respiratory and cardiovascular health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-312884\",\"instructions\":\"Does
+      respiratory and cardiovascular health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-109761\",\"instructions\":\"Does
       this document concern Extreme precipitation? Unusually intense or prolonged
       episodes of rainfall, snowfall, or other precipitation that exceed typical conditions
       and can cause flooding, water-related hazards, disruption of essential services,
-      and adverse impacts on human health, ecosystems, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-78746\",\"instructions\":\"Does
+      and adverse impacts on human health, ecosystems, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-397231\",\"instructions\":\"Does
       this document concern Extreme snow/ice events? Severe or unusual snow and ice
       conditions, including heavy snowfall, blizzards, freezing rain, and ice storms,
       that disrupt normal activities and can result in infrastructure damage, transport
-      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-619256\",\"instructions\":\"Does
+      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-635899\",\"instructions\":\"Does
       this document concern Sand and dust storms? Wind-driven events that mobilize
       and transport airborne sand and dust particles, reducing air quality and visibility
       and posing risks to human health, ecosystems, infrastructure, and livelihoods.\"}]}"
@@ -964,35 +1039,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '4261'
+      - '4262'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-117730","probability":0.0},{"type":"predicate","name":"attribute_-183846","probability":0.0},{"type":"predicate","name":"attribute_-572760","probability":0.0},{"type":"predicate","name":"attribute_-141220","probability":0.0},{"type":"predicate","name":"attribute_-839473","probability":1.0},{"type":"predicate","name":"attribute_-298951","probability":0.99},{"type":"predicate","name":"attribute_-605094","probability":0.0},{"type":"predicate","name":"attribute_-312884","probability":0.11},{"type":"predicate","name":"attribute_-78746","probability":0.0},{"type":"predicate","name":"attribute_-619256","probability":0.0}],"usage":{"input_tokens":2127,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2127}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-983797","probability":0.0},{"type":"predicate","name":"attribute_-719720","probability":0.0},{"type":"predicate","name":"attribute_-744533","probability":0.0},{"type":"predicate","name":"attribute_-936977","probability":0.0},{"type":"predicate","name":"attribute_-336918","probability":1.0},{"type":"predicate","name":"attribute_-110166","probability":0.99},{"type":"predicate","name":"attribute_-748786","probability":0.0},{"type":"predicate","name":"attribute_-109761","probability":0.13},{"type":"predicate","name":"attribute_-397231","probability":0.0},{"type":"predicate","name":"attribute_-635899","probability":0.0}],"usage":{"input_tokens":2127,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2127}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 46b1d5ec-0cba-4346-945b-de6a3f649cdd
+      - e4011841-1dca-4f3a-98ec-915e35f2259a
       content-length:
-      - '945'
+      - '877'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:25 GMT
+      - Fri, 11 Dec 2026 07:11:01 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '5846.631'
+      - '888.539'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1000,7 +1075,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '743'
+      - '1007'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1008,7 +1083,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 46b1d5ec-0cba-4346-945b-de6a3f649cdd
+      - e4011841-1dca-4f3a-98ec-915e35f2259a
     status:
       code: 200
       message: OK
@@ -1024,13 +1099,13 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-192392\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-629327\",\"instructions\":\"Does
       this document concern Mitigation? Actions and strategies aimed at reducing or
       preventing greenhouse gas emissions in order to limit the magnitude of future
-      climate change and its associated health and environmental impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-723861\",\"instructions\":\"Does
+      climate change and its associated health and environmental impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-449650\",\"instructions\":\"Does
       this document concern Adaptation? Adjustments in natural or human systems in
       response to actual or anticipated climate change, intended to moderate harm
-      or exploit beneficial opportunities arising from climate variability.\"},{\"type\":\"predicate\",\"name\":\"attribute_-688998\",\"instructions\":\"Does
+      or exploit beneficial opportunities arising from climate variability.\"},{\"type\":\"predicate\",\"name\":\"attribute_-482575\",\"instructions\":\"Does
       this document concern Impact? The effects of climate change on natural and human
       systems, including consequences for health, ecosystems, economies, and societies
       resulting from climate variability and change.\"}]}"
@@ -1048,29 +1123,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-192392","probability":0.02},{"type":"predicate","name":"attribute_-723861","probability":0.94},{"type":"predicate","name":"attribute_-688998","probability":0.95}],"usage":{"input_tokens":752,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":752}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-629327","probability":0.04},{"type":"predicate","name":"attribute_-449650","probability":0.94},{"type":"predicate","name":"attribute_-482575","probability":0.95}],"usage":{"input_tokens":752,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":752}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - e4877454-2c19-46b9-ad58-fa4b9adee24b
+      - 6380b92b-1172-4782-9fe3-d8c51053d9e4
       content-length:
-      - '483'
+      - '414'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:26 GMT
+      - Fri, 11 Dec 2026 07:11:02 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '632.667'
+      - '957.150'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1078,7 +1153,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '633'
+      - '7'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1086,7 +1161,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - e4877454-2c19-46b9-ad58-fa4b9adee24b
+      - 6380b92b-1172-4782-9fe3-d8c51053d9e4
     status:
       code: 200
       message: OK
@@ -1102,24 +1177,24 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-925737\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-127982\",\"instructions\":\"Does
       this document concern Maladaptation? Adaptation actions that inadvertently increase
       vulnerability or exposure to harm, reduce adaptive capacity, or create new risks
       for human or natural systems, often as an unintended consequence of well-intentioned
-      interventions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-667971\",\"instructions\":\"Does
+      interventions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-88606\",\"instructions\":\"Does
       this document concern Resilience? The capacity of individuals, communities,
       ecosystems, or systems to anticipate, withstand, recover from, and adapt to
       climate-related shocks and stresses. It is generally considered an adaptation
-      outcome or objective.\"},{\"type\":\"predicate\",\"name\":\"attribute_-58101\",\"instructions\":\"Does
+      outcome or objective.\"},{\"type\":\"predicate\",\"name\":\"attribute_-971903\",\"instructions\":\"Does
       this document concern Preparedness? Planning, developing capacities, and implementing
       measures in advance to enable effective responses to climate-related events
-      and reduce their impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-672981\",\"instructions\":\"Does
+      and reduce their impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-173424\",\"instructions\":\"Does
       this document concern Attribution? The process of establishing the causal contribution
       of climate change to observed changes in physical, ecological, or human systems,
-      including specific extreme weather events or health outcomes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-676229\",\"instructions\":\"Does
+      including specific extreme weather events or health outcomes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-846041\",\"instructions\":\"Does
       this document concern Loss and damage? Negative consequences of climate change
       that cannot be avoided through mitigation or adaptation, including irreversible
-      harm to lives, livelihoods, cultural heritage, ecosystems, and infrastructure.\"},{\"type\":\"predicate\",\"name\":\"attribute_-999234\",\"instructions\":\"Does
+      harm to lives, livelihoods, cultural heritage, ecosystems, and infrastructure.\"},{\"type\":\"predicate\",\"name\":\"attribute_-325715\",\"instructions\":\"Does
       this document concern Future impact? Projected effects on human health, ecosystems,
       and societies arising from anticipated changes in climate over coming decades,
       typically derived from climate modelling and scenario analysis.\"}]}"
@@ -1137,29 +1212,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-925737","probability":0.11},{"type":"predicate","name":"attribute_-667971","probability":1.0},{"type":"predicate","name":"attribute_-58101","probability":0.95},{"type":"predicate","name":"attribute_-672981","probability":0.03},{"type":"predicate","name":"attribute_-676229","probability":0.57},{"type":"predicate","name":"attribute_-999234","probability":0.97}],"usage":{"input_tokens":1310,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1310}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-127982","probability":0.09},{"type":"predicate","name":"attribute_-88606","probability":1.0},{"type":"predicate","name":"attribute_-971903","probability":0.95},{"type":"predicate","name":"attribute_-173424","probability":0.03},{"type":"predicate","name":"attribute_-846041","probability":0.6},{"type":"predicate","name":"attribute_-325715","probability":0.98}],"usage":{"input_tokens":1310,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1310}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 779eaa41-97ad-4d12-913b-727383a8d243
+      - 8b6ee109-b95d-46f3-902a-3ba49af44a9c
       content-length:
-      - '684'
+      - '614'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:27 GMT
+      - Fri, 11 Dec 2026 07:11:04 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '593.320'
+      - '1151.398'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1167,7 +1242,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '373'
+      - '1009'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1175,7 +1250,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 779eaa41-97ad-4d12-913b-727383a8d243
+      - 8b6ee109-b95d-46f3-902a-3ba49af44a9c
     status:
       code: 200
       message: OK
@@ -1191,38 +1266,38 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-721764\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-531903\",\"instructions\":\"Does
       this document concern (Unspecified) climate change? Climate change where the
       specific driver or mechanism is not identified or distinguished, used when studies
-      refer to climate change in general terms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-116060\",\"instructions\":\"Does
+      refer to climate change in general terms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-108987\",\"instructions\":\"Does
       this document concern (Unspecified) changes in weather? General changes in weather
       patterns not attributed to a specific meteorological variable, used when studies
-      refer to weather variability in broad terms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-594713\",\"instructions\":\"Does
+      refer to weather variability in broad terms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-676180\",\"instructions\":\"Does
       this document concern Changes in glacier / snow melt? Accelerated melting of
       glaciers and snowpack due to rising temperatures, affecting freshwater supply,
-      sea levels, and downstream ecosystems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-315651\",\"instructions\":\"Does
+      sea levels, and downstream ecosystems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-467148\",\"instructions\":\"Does
       this document concern Changes in humidity? Shifts in atmospheric moisture levels
       that affect thermal comfort, respiratory health, and the prevalence of moisture-related
-      diseases.\"},{\"type\":\"predicate\",\"name\":\"attribute_-335720\",\"instructions\":\"Does
+      diseases.\"},{\"type\":\"predicate\",\"name\":\"attribute_-745890\",\"instructions\":\"Does
       this document concern Changes in precipitation? Alterations in the amount, timing,
       or intensity of rainfall and snowfall, affecting water availability, flood risk,
-      and drought conditions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-28310\",\"instructions\":\"Does
+      and drought conditions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-340920\",\"instructions\":\"Does
       this document concern Changes in sea level? The increase in mean sea level resulting
       from thermal expansion of seawater and melting ice, threatening coastal communities,
-      infrastructure, and freshwater resources.\"},{\"type\":\"predicate\",\"name\":\"attribute_-993588\",\"instructions\":\"Does
+      infrastructure, and freshwater resources.\"},{\"type\":\"predicate\",\"name\":\"attribute_-898071\",\"instructions\":\"Does
       this document concern Changes in season length? Shifts in the duration of seasons,
       including earlier spring onset and extended summers, with consequences for agriculture,
-      vector biology, and human health.\"},{\"type\":\"predicate\",\"name\":\"attribute_-660108\",\"instructions\":\"Does
+      vector biology, and human health.\"},{\"type\":\"predicate\",\"name\":\"attribute_-859952\",\"instructions\":\"Does
       this document concern Changes in temperature? Long-term shifts in average or
       extreme temperature conditions, including warming trends, that affect human
-      health, ecosystems, and society.\"},{\"type\":\"predicate\",\"name\":\"attribute_-558618\",\"instructions\":\"Does
+      health, ecosystems, and society.\"},{\"type\":\"predicate\",\"name\":\"attribute_-905460\",\"instructions\":\"Does
       this document concern Changes in wind speed? Alterations in wind patterns and
       velocity that can affect air quality, energy systems, and the spread of airborne
-      pathogens and pollutants.\"},{\"type\":\"predicate\",\"name\":\"attribute_-170354\",\"instructions\":\"Does
+      pathogens and pollutants.\"},{\"type\":\"predicate\",\"name\":\"attribute_-574948\",\"instructions\":\"Does
       this document concern Climate variability? Climate variability refers to fluctuations
       in climate conditions (temperature, precipitation, wind patterns, etc.) over
       months, years, or decades around a longer-term average. Climate variability
-      is influenced by multiple climate drivers.\"},{\"type\":\"predicate\",\"name\":\"attribute_-578636\",\"instructions\":\"Does
+      is influenced by multiple climate drivers.\"},{\"type\":\"predicate\",\"name\":\"attribute_-368779\",\"instructions\":\"Does
       this document concern Changes in inland water bodies? Climate-driven changes
       in freshwater systems, including altered lake and river levels, reduced or increased
       water availability, and changes in hydrological patterns that affect ecosystems,
@@ -1235,35 +1310,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '4022'
+      - '4023'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-721764","probability":1.0},{"type":"predicate","name":"attribute_-116060","probability":0.11},{"type":"predicate","name":"attribute_-594713","probability":0.0},{"type":"predicate","name":"attribute_-315651","probability":0.0},{"type":"predicate","name":"attribute_-335720","probability":0.05},{"type":"predicate","name":"attribute_-28310","probability":1.0},{"type":"predicate","name":"attribute_-993588","probability":0.0},{"type":"predicate","name":"attribute_-660108","probability":0.1},{"type":"predicate","name":"attribute_-558618","probability":0.0},{"type":"predicate","name":"attribute_-170354","probability":0.65},{"type":"predicate","name":"attribute_-578636","probability":0.09}],"usage":{"input_tokens":2201,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2201}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-531903","probability":1.0},{"type":"predicate","name":"attribute_-108987","probability":0.11},{"type":"predicate","name":"attribute_-676180","probability":0.0},{"type":"predicate","name":"attribute_-467148","probability":0.0},{"type":"predicate","name":"attribute_-745890","probability":0.05},{"type":"predicate","name":"attribute_-340920","probability":1.0},{"type":"predicate","name":"attribute_-898071","probability":0.0},{"type":"predicate","name":"attribute_-859952","probability":0.1},{"type":"predicate","name":"attribute_-905460","probability":0.0},{"type":"predicate","name":"attribute_-574948","probability":0.77},{"type":"predicate","name":"attribute_-368779","probability":0.12}],"usage":{"input_tokens":2201,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2201}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - f1534701-9eb1-4487-9ecc-4689e824b19e
+      - d88cd07c-4f41-461e-98ea-2fcb7eb0bf93
       content-length:
-      - '1013'
+      - '945'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:53 GMT
+      - Fri, 11 Dec 2026 07:11:08 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '25875.821'
+      - '4325.232'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1271,7 +1346,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '745'
+      - '89'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1279,7 +1354,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - f1534701-9eb1-4487-9ecc-4689e824b19e
+      - d88cd07c-4f41-461e-98ea-2fcb7eb0bf93
     status:
       code: 200
       message: OK
@@ -1295,40 +1370,40 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-523062\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-485524\",\"instructions\":\"Does
       this document concern Agriculture, fishing, and forestry (Sector)? The sector
       encompassing crop cultivation, livestock rearing, aquaculture, fishing, and
-      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-971670\",\"instructions\":\"Does
+      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-654420\",\"instructions\":\"Does
       this document concern Buildings / housing (Sector)? The sector covering residential
-      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-388489\",\"instructions\":\"Does
+      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-775483\",\"instructions\":\"Does
       this document concern Education (Sector)? The sector encompassing formal and
       informal education systems, including schools, universities, and vocational
-      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-376015\",\"instructions\":\"Does
+      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-111689\",\"instructions\":\"Does
       this document concern Energy and extractives (Sector)? The sector covering electricity
       generation, fuel production, and resource extraction, including both fossil
-      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-849338\",\"instructions\":\"Does
+      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-487618\",\"instructions\":\"Does
       this document concern Finance (Sector)? The sector encompassing banking, insurance,
-      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-147770\",\"instructions\":\"Does
+      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-508697\",\"instructions\":\"Does
       this document concern Healthcare (Sector)? The sector providing medical care,
       public health services, and health infrastructure, including hospitals, primary
-      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-887811\",\"instructions\":\"Does
+      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-333878\",\"instructions\":\"Does
       this document concern Social protection (Sector)? The sector providing social
       safety nets, welfare services, and support systems that protect vulnerable populations
-      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-138505\",\"instructions\":\"Does
+      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-473254\",\"instructions\":\"Does
       this document concern Industry, trade, and services (Sector)? The sector encompassing
-      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-993823\",\"instructions\":\"Does
+      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-852229\",\"instructions\":\"Does
       this document concern Information and communications technologies (Sector)?
       The sector covering telecommunications, digital infrastructure, and information
-      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-733016\",\"instructions\":\"Does
+      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-63442\",\"instructions\":\"Does
       this document concern Public administration (Sector)? The sector encompassing
       government agencies, civil services, and public institutions responsible for
       policy-making, regulation, and the delivery of public services in the context
-      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-146371\",\"instructions\":\"Does
+      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-970163\",\"instructions\":\"Does
       this document concern Transportation (Sector)? The sector covering road, rail,
       air, and maritime transport systems, including infrastructure, vehicles, and
-      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-890371\",\"instructions\":\"Does
+      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-834441\",\"instructions\":\"Does
       this document concern Water, sanitation, and waste management (Sector)? The
-      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-262522\",\"instructions\":\"Does
+      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-127057\",\"instructions\":\"Does
       this document concern Military (Sector)? The military sector is the part of
       a country\u2019s economy and government responsible for producing, organizing,
       and maintaining armed forces and defense capabilities, including personnel,
@@ -1341,35 +1416,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '4328'
+      - '4327'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-523062","probability":0.0},{"type":"predicate","name":"attribute_-971670","probability":0.17},{"type":"predicate","name":"attribute_-388489","probability":0.0},{"type":"predicate","name":"attribute_-376015","probability":0.01},{"type":"predicate","name":"attribute_-849338","probability":0.0},{"type":"predicate","name":"attribute_-147770","probability":0.0},{"type":"predicate","name":"attribute_-887811","probability":0.0},{"type":"predicate","name":"attribute_-138505","probability":0.0},{"type":"predicate","name":"attribute_-993823","probability":0.0},{"type":"predicate","name":"attribute_-733016","probability":0.26},{"type":"predicate","name":"attribute_-146371","probability":0.03},{"type":"predicate","name":"attribute_-890371","probability":0.11},{"type":"predicate","name":"attribute_-262522","probability":0.0}],"usage":{"input_tokens":2501,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2501}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-485524","probability":0.0},{"type":"predicate","name":"attribute_-654420","probability":0.17},{"type":"predicate","name":"attribute_-775483","probability":0.0},{"type":"predicate","name":"attribute_-111689","probability":0.01},{"type":"predicate","name":"attribute_-487618","probability":0.0},{"type":"predicate","name":"attribute_-508697","probability":0.0},{"type":"predicate","name":"attribute_-333878","probability":0.0},{"type":"predicate","name":"attribute_-473254","probability":0.0},{"type":"predicate","name":"attribute_-852229","probability":0.0},{"type":"predicate","name":"attribute_-63442","probability":0.26},{"type":"predicate","name":"attribute_-970163","probability":0.03},{"type":"predicate","name":"attribute_-834441","probability":0.11},{"type":"predicate","name":"attribute_-127057","probability":0.0}],"usage":{"input_tokens":2501,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2501}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 02ecae20-ef66-403f-951e-7b9230d9b763
+      - 0706d949-5a44-4097-83d9-256144009c97
       content-length:
-      - '1147'
+      - '1077'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:58 GMT
+      - Fri, 11 Dec 2026 07:11:09 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '5290.077'
+      - '1055.508'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1377,7 +1452,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '501'
+      - '1013'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1385,7 +1460,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 02ecae20-ef66-403f-951e-7b9230d9b763
+      - 0706d949-5a44-4097-83d9-256144009c97
     status:
       code: 200
       message: OK
@@ -1401,10 +1476,10 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-516369\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-748064\",\"instructions\":\"Does
       this document concern 1. Primary research? Original research studies that collect
       and analyse data directly, as distinct from evidence syntheses that aggregate
-      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-605905\",\"instructions\":\"Does
+      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-555357\",\"instructions\":\"Does
       this document concern 2. Evidence synthesis? Research whose own design is a
       review or synthesis of existing studies or literature rather than the collection
       of new primary data \u2014 spanning systematic reviews and their variants (scoping,
@@ -1425,29 +1500,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-516369","probability":1.0},{"type":"predicate","name":"attribute_-605905","probability":0.0}],"usage":{"input_tokens":615,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":615}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-748064","probability":1.0},{"type":"predicate","name":"attribute_-555357","probability":0.0}],"usage":{"input_tokens":615,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":615}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 5f920ea3-7817-47d0-83c0-c88dbb96cb22
+      - fae1e4bf-b5fe-48ba-9222-9c638003dc98
       content-length:
-      - '414'
+      - '345'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:49:59 GMT
+      - Fri, 11 Dec 2026 07:11:10 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '835.045'
+      - '529.352'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1455,7 +1530,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '581'
+      - '1017'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1463,7 +1538,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 5f920ea3-7817-47d0-83c0-c88dbb96cb22
+      - fae1e4bf-b5fe-48ba-9222-9c638003dc98
     status:
       code: 200
       message: OK
@@ -1479,30 +1554,30 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-991948\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-100116\",\"instructions\":\"Does
       this document concern Descriptive / single-group designs? Study designs that
       describe characteristics, frequency, or distribution of outcomes in a single
-      group without a comparison group or temporal manipulation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-122503\",\"instructions\":\"Does
+      group without a comparison group or temporal manipulation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-569876\",\"instructions\":\"Does
       this document concern Observational / single-group designs? Observational study
       designs that track outcomes over time in a single group without a concurrent
-      comparison group, relying on temporal patterns to infer associations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-173905\",\"instructions\":\"Does
+      comparison group, relying on temporal patterns to infer associations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-121778\",\"instructions\":\"Does
       this document concern Observational / group comparison designs? Observational
       study designs that compare health outcomes between two or more groups defined
-      by exposure status, without random allocation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-615294\",\"instructions\":\"Does
+      by exposure status, without random allocation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-172716\",\"instructions\":\"Does
       this document concern (Quasi-)Experimental / single-group designs? Experimental
       study designs in which an intervention is applied to a single group without
-      a concurrent control group, limiting but not eliminating causal inference.\"},{\"type\":\"predicate\",\"name\":\"attribute_-433927\",\"instructions\":\"Does
+      a concurrent control group, limiting but not eliminating causal inference.\"},{\"type\":\"predicate\",\"name\":\"attribute_-126183\",\"instructions\":\"Does
       this document concern (Quasi-)Experimental / group comparison designs? Experimental
       study designs that compare outcomes between an intervention group and one or
-      more control or comparison groups, with or without randomisation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-782577\",\"instructions\":\"Does
+      more control or comparison groups, with or without randomisation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-591308\",\"instructions\":\"Does
       this document concern Qualitative designs? Study designs using qualitative data
-      collection and analysis to explore meanings, experiences, and contextual factors.\"},{\"type\":\"predicate\",\"name\":\"attribute_-460033\",\"instructions\":\"Does
+      collection and analysis to explore meanings, experiences, and contextual factors.\"},{\"type\":\"predicate\",\"name\":\"attribute_-232536\",\"instructions\":\"Does
       this document concern Mixed-methods? A research design that integrates quantitative
       and qualitative data collection and analysis within a single study, combining
-      the strengths of both approaches to address research questions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-377604\",\"instructions\":\"Does
+      the strengths of both approaches to address research questions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-819148\",\"instructions\":\"Does
       this document concern Modelling / simulation? Study designs using mathematical,
       statistical, or computational models to simulate real-world systems, project
-      future outcomes, or estimate impacts under defined scenarios.\"},{\"type\":\"predicate\",\"name\":\"attribute_-315470\",\"instructions\":\"Does
+      future outcomes, or estimate impacts under defined scenarios.\"},{\"type\":\"predicate\",\"name\":\"attribute_-567373\",\"instructions\":\"Does
       this document concern Z_Other study design? Primary research study designs not
       captured by the specific categories of descriptive, observational, experimental,
       qualitative, or modelling designs.\"}]}"
@@ -1520,29 +1595,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-991948","probability":0.05},{"type":"predicate","name":"attribute_-122503","probability":0.05},{"type":"predicate","name":"attribute_-173905","probability":0.0},{"type":"predicate","name":"attribute_-615294","probability":0.0},{"type":"predicate","name":"attribute_-433927","probability":0.0},{"type":"predicate","name":"attribute_-782577","probability":0.0},{"type":"predicate","name":"attribute_-460033","probability":0.03},{"type":"predicate","name":"attribute_-377604","probability":1.0},{"type":"predicate","name":"attribute_-315470","probability":0.0}],"usage":{"input_tokens":1825,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1825}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-100116","probability":0.06},{"type":"predicate","name":"attribute_-569876","probability":0.05},{"type":"predicate","name":"attribute_-121778","probability":0.0},{"type":"predicate","name":"attribute_-172716","probability":0.0},{"type":"predicate","name":"attribute_-126183","probability":0.0},{"type":"predicate","name":"attribute_-591308","probability":0.0},{"type":"predicate","name":"attribute_-232536","probability":0.03},{"type":"predicate","name":"attribute_-819148","probability":1.0},{"type":"predicate","name":"attribute_-567373","probability":0.0}],"usage":{"input_tokens":1825,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1825}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 66ef1ea9-a400-4d99-a0c7-dbc9884d1f79
+      - 974eb3b3-8f79-4000-84da-88958b24e465
       content-length:
-      - '881'
+      - '812'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:27 GMT
+      - Fri, 11 Dec 2026 07:11:11 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '28176.083'
+      - '1165.912'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1550,7 +1625,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '423'
+      - '11'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1558,7 +1633,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 66ef1ea9-a400-4d99-a0c7-dbc9884d1f79
+      - 974eb3b3-8f79-4000-84da-88958b24e465
     status:
       code: 200
       message: OK
@@ -1574,16 +1649,16 @@ interactions:
       to subside below sea level. Subsidence increases the area of inundation over
       SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
       storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
-      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-469892\",\"instructions\":\"Does
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-878038\",\"instructions\":\"Does
       this document concern 1. Mortality (Outcome)? The occurrence of death as a health
       outcome, classified by cause, age group, and population to characterise the
-      fatal burden of disease.\"},{\"type\":\"predicate\",\"name\":\"attribute_-648329\",\"instructions\":\"Does
+      fatal burden of disease.\"},{\"type\":\"predicate\",\"name\":\"attribute_-656988\",\"instructions\":\"Does
       this document concern 2. Communicable, maternal, neonatal, and nutritional diseases?
       The broad category of diseases caused by infectious agents or related to maternal,
-      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy.\"},{\"type\":\"predicate\",\"name\":\"attribute_-557250\",\"instructions\":\"Does
+      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy.\"},{\"type\":\"predicate\",\"name\":\"attribute_-691208\",\"instructions\":\"Does
       this document concern 3. Non-communicable diseases? Chronic, non-infectious
       diseases of long duration including cardiovascular, respiratory, metabolic,
-      neurological, and neoplastic conditions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-462513\",\"instructions\":\"Does
+      neurological, and neoplastic conditions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-754079\",\"instructions\":\"Does
       this document concern 4. Injuries? Physical harm to the body resulting from
       external causes, including unintentional injuries, self-harm, interpersonal
       violence, and conflict.\"}]}"
@@ -1601,29 +1676,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-469892","probability":0.0},{"type":"predicate","name":"attribute_-648329","probability":0.0},{"type":"predicate","name":"attribute_-557250","probability":0.0},{"type":"predicate","name":"attribute_-462513","probability":0.0}],"usage":{"input_tokens":950,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":950}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-878038","probability":0.0},{"type":"predicate","name":"attribute_-656988","probability":0.0},{"type":"predicate","name":"attribute_-691208","probability":0.0},{"type":"predicate","name":"attribute_-754079","probability":0.0}],"usage":{"input_tokens":950,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":950}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - c3f606af-5b63-4ea1-a6b7-b516411a3d8d
+      - be307dfb-99e4-4fad-8cf6-bd44d77332dd
       content-length:
-      - '546'
+      - '477'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:28 GMT
+      - Fri, 11 Dec 2026 07:11:12 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '595.253'
+      - '1002.836'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1631,7 +1706,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '5'
+      - '15'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1639,21 +1714,21 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - c3f606af-5b63-4ea1-a6b7-b516411a3d8d
+      - be307dfb-99e4-4fad-8cf6-bd44d77332dd
     status:
       code: 200
       message: OK
 - request:
-    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-958715\",\"instructions\":\"Does
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-470818\",\"instructions\":\"Does
       this document concern (Unspecified) fossil fuels? Fossil fuel use or combustion
       where the specific fuel type is not identified, used when studies refer to fossil
-      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-339223\",\"instructions\":\"Does
+      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-886074\",\"instructions\":\"Does
       this document concern Coal? A solid fossil fuel formed from ancient plant matter,
       the most carbon-intensive energy source and a major contributor to greenhouse
-      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-320715\",\"instructions\":\"Does
+      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-986752\",\"instructions\":\"Does
       this document concern Natural gas? A fossil fuel composed primarily of methane,
       used for heating, electricity generation, and industrial processes, with lower
-      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-22628\",\"instructions\":\"Does
+      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-253804\",\"instructions\":\"Does
       this document concern Oil? A liquid fossil fuel refined into petroleum products
       including petrol, diesel, and jet fuel, a major source of greenhouse gas emissions
       from transport and industry.\"}]}"
@@ -1665,35 +1740,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '1172'
+      - '1173'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-958715","probability":0.15},{"type":"predicate","name":"attribute_-339223","probability":0.01},{"type":"predicate","name":"attribute_-320715","probability":0.12},{"type":"refusal","name":"attribute_-22628"}],"usage":{"input_tokens":555,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":555}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"refusal","name":"attribute_-470818"},{"type":"predicate","name":"attribute_-886074","probability":0.03},{"type":"predicate","name":"attribute_-986752","probability":0.12},{"type":"refusal","name":"attribute_-253804"}],"usage":{"input_tokens":366,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":366}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 16d374b8-3b5d-493d-9c94-88a063369f63
+      - 0cc572bf-7da7-462b-8b29-d432a12d3700
       content-length:
-      - '528'
+      - '439'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:29 GMT
+      - Fri, 11 Dec 2026 07:11:13 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '677.768'
+      - '1033.541'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1701,7 +1776,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '441'
+      - '39'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1709,37 +1784,37 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 16d374b8-3b5d-493d-9c94-88a063369f63
+      - 0cc572bf-7da7-462b-8b29-d432a12d3700
     status:
       code: 200
       message: OK
 - request:
-    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-669537\",\"instructions\":\"Does
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-248984\",\"instructions\":\"Does
       this document concern (Unspecified) greenhouse gases? Atmospheric gases that
       trap heat and contribute to the greenhouse effect, referred to collectively
-      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-425875\",\"instructions\":\"Does
+      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-300660\",\"instructions\":\"Does
       this document concern Carbon dioxide (CO\u2082)? The primary long-lived greenhouse
       gas produced by fossil fuel combustion, deforestation, and industrial processes,
-      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-504627\",\"instructions\":\"Does
+      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-469902\",\"instructions\":\"Does
       this document concern Particulate matter (PM10) / fine particulate matter (PM2.5)
       / black/organic carbon / sulfate/nitrate aerosols? Airborne particles of 10
       or 2.5 micrometres or less in diameter. Fine particulate matter can include
       components such as black carbon and sulfate aerosols, that affect both climate
-      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-559743\",\"instructions\":\"Does
+      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-133149\",\"instructions\":\"Does
       this document concern Fluorinated gases / hydrofluorocarbons / perfluorocarbons
       / sulfur hexafluoride / nitrogen trifluoride? A group of potent synthetic greenhouse
       gases used in industrial applications, refrigeration, and electronics manufacturing,
-      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-243614\",\"instructions\":\"Does
+      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-830724\",\"instructions\":\"Does
       this document concern Methane (CH\u2084)? A potent short-lived greenhouse gas
       emitted from livestock, rice cultivation, landfills, and fossil fuel extraction,
-      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-378893\",\"instructions\":\"Does
+      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-377074\",\"instructions\":\"Does
       this document concern Nitrous oxide (N\u2082O)? A greenhouse gas and ozone-depleting
       substance emitted primarily from agricultural soils, livestock, and nitrogen
-      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-619184\",\"instructions\":\"Does
+      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-780070\",\"instructions\":\"Does
       this document concern Ozone-depleting substances / chlorofluorocarbons / hydrochlorofluorocarbons
       / halons / carbon tetrachloride / methyl chloroform? Chemical compounds that
       destroy stratospheric ozone and act as potent greenhouse gases, regulated under
-      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-933164\",\"instructions\":\"Does
+      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-965578\",\"instructions\":\"Does
       this document concern Tropospheric ozone (O\u2083)? A short-lived climate pollutant
       and air quality hazard formed by photochemical reactions between nitrogen oxides
       and volatile organic compounds, harmful to respiratory health.\"}]}"
@@ -1757,29 +1832,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-669537","probability":0.01},{"type":"predicate","name":"attribute_-425875","probability":0.06},{"type":"predicate","name":"attribute_-504627","probability":0.02},{"type":"predicate","name":"attribute_-559743","probability":0.01},{"type":"predicate","name":"attribute_-243614","probability":0.01},{"type":"predicate","name":"attribute_-378893","probability":0.04},{"type":"predicate","name":"attribute_-619184","probability":0.01},{"type":"predicate","name":"attribute_-933164","probability":0.04}],"usage":{"input_tokens":1577,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1577}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-248984","probability":0.04},{"type":"predicate","name":"attribute_-300660","probability":0.06},{"type":"predicate","name":"attribute_-469902","probability":0.02},{"type":"predicate","name":"attribute_-133149","probability":0.01},{"type":"predicate","name":"attribute_-830724","probability":0.01},{"type":"predicate","name":"attribute_-377074","probability":0.04},{"type":"predicate","name":"attribute_-780070","probability":0.01},{"type":"predicate","name":"attribute_-965578","probability":0.04}],"usage":{"input_tokens":1577,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1577}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 14b6d3bb-d5cd-4258-ad26-d00424c66859
+      - f73c8b17-15a2-40ee-abab-bc87f8bbc8ec
       content-length:
-      - '820'
+      - '751'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:30 GMT
+      - Fri, 11 Dec 2026 07:11:15 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '541.095'
+      - '1048.172'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1787,7 +1862,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '635'
+      - '41'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1795,45 +1870,45 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 14b6d3bb-d5cd-4258-ad26-d00424c66859
+      - f73c8b17-15a2-40ee-abab-bc87f8bbc8ec
     status:
       code: 200
       message: OK
 - request:
-    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-117730","instructions":"Does
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-983797","instructions":"Does
       this document concern Z_(Unspecified) extreme weather events? Extreme weather
       events where the specific type is not identified, used when studies refer to
-      climate extremes without distinguishing between event types."},{"type":"predicate","name":"attribute_-183846","instructions":"Does
+      climate extremes without distinguishing between event types."},{"type":"predicate","name":"attribute_-719720","instructions":"Does
       this document concern Droughts? Prolonged periods of water deficit, often driven
       by abnormally low rainfall and/or increased evapotranspiration, resulting in
       reduced soil moisture and water availability, with consequences including crop
       and livestock losses, increased wildfire risk, and impacts on human health,
-      nutrition, and livelihoods."},{"type":"predicate","name":"attribute_-572760","instructions":"Does
+      nutrition, and livelihoods."},{"type":"predicate","name":"attribute_-744533","instructions":"Does
       this document concern Extreme cold? Episodes of abnormally low temperatures,
       including cold snaps and blizzards, associated with increased risk of hypothermia,
-      cardiovascular events, and respiratory illness."},{"type":"predicate","name":"attribute_-141220","instructions":"Does
+      cardiovascular events, and respiratory illness."},{"type":"predicate","name":"attribute_-936977","instructions":"Does
       this document concern Extreme heat? Periods of abnormally high temperatures,
       including heatwaves, that pose direct health risks such as heat exhaustion,
-      heat stroke, and excess mortality."},{"type":"predicate","name":"attribute_-839473","instructions":"Does
+      heat stroke, and excess mortality."},{"type":"predicate","name":"attribute_-336918","instructions":"Does
       this document concern Floods? Temporary inundation of normally dry land caused
       by excessive rainfall, river overflow, storm surges, coastal flooding, rapid
       snowmelt, or other hydrological processes, including riverine, pluvial, coastal,
       and flash floods, with direct and indirect consequences for human health, displacement,
-      infrastructure, livelihoods, and ecosystems."},{"type":"predicate","name":"attribute_-298951","instructions":"Does
+      infrastructure, livelihoods, and ecosystems."},{"type":"predicate","name":"attribute_-110166","instructions":"Does
       this document concern Storms and severe wind? Intense meteorological events
       including tropical cyclones, hurricanes, typhoons, and severe thunderstorms
-      or hailstorms, causing damage, flooding, and displacement."},{"type":"predicate","name":"attribute_-605094","instructions":"Does
+      or hailstorms, causing damage, flooding, and displacement."},{"type":"predicate","name":"attribute_-748786","instructions":"Does
       this document concern Wildfires? Uncontrolled fires in natural vegetation, increasingly
       associated with drought and heat, producing smoke and air pollution with severe
-      respiratory and cardiovascular health impacts."},{"type":"predicate","name":"attribute_-312884","instructions":"Does
+      respiratory and cardiovascular health impacts."},{"type":"predicate","name":"attribute_-109761","instructions":"Does
       this document concern Extreme precipitation? Unusually intense or prolonged
       episodes of rainfall, snowfall, or other precipitation that exceed typical conditions
       and can cause flooding, water-related hazards, disruption of essential services,
-      and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-78746","instructions":"Does
+      and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-397231","instructions":"Does
       this document concern Extreme snow/ice events? Severe or unusual snow and ice
       conditions, including heavy snowfall, blizzards, freezing rain, and ice storms,
       that disrupt normal activities and can result in infrastructure damage, transport
-      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-619256","instructions":"Does
+      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-635899","instructions":"Does
       this document concern Sand and dust storms? Wind-driven events that mobilize
       and transport airborne sand and dust particles, reducing air quality and visibility
       and posing risks to human health, ecosystems, infrastructure, and livelihoods."}]}'
@@ -1845,35 +1920,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '3380'
+      - '3381'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-117730","probability":0.04},{"type":"predicate","name":"attribute_-183846","probability":0.17},{"type":"predicate","name":"attribute_-572760","probability":0.02},{"type":"predicate","name":"attribute_-141220","probability":0.01},{"type":"predicate","name":"attribute_-839473","probability":0.0},{"type":"predicate","name":"attribute_-298951","probability":0.01},{"type":"predicate","name":"attribute_-605094","probability":0.01},{"type":"predicate","name":"attribute_-312884","probability":0.03},{"type":"predicate","name":"attribute_-78746","probability":0.01},{"type":"predicate","name":"attribute_-619256","probability":0.15}],"usage":{"input_tokens":1919,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1919}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-983797","probability":0.02},{"type":"predicate","name":"attribute_-719720","probability":0.17},{"type":"predicate","name":"attribute_-744533","probability":0.02},{"type":"predicate","name":"attribute_-936977","probability":0.01},{"type":"predicate","name":"attribute_-336918","probability":0.0},{"type":"predicate","name":"attribute_-110166","probability":0.01},{"type":"predicate","name":"attribute_-748786","probability":0.01},{"type":"predicate","name":"attribute_-109761","probability":0.03},{"type":"predicate","name":"attribute_-397231","probability":0.0},{"type":"predicate","name":"attribute_-635899","probability":0.03}],"usage":{"input_tokens":1919,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1919}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 6739f4a6-1a6e-4b30-9669-b9fe8471145b
+      - 5d5fbc32-31d0-4366-829e-c60dc6b69afe
       content-length:
-      - '952'
+      - '883'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:34 GMT
+      - Fri, 11 Dec 2026 07:11:16 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '3857.077'
+      - '853.497'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1881,7 +1956,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '9'
+      - '47'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1889,18 +1964,18 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 6739f4a6-1a6e-4b30-9669-b9fe8471145b
+      - 5d5fbc32-31d0-4366-829e-c60dc6b69afe
     status:
       code: 200
       message: OK
 - request:
-    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-192392","instructions":"Does
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-629327","instructions":"Does
       this document concern Mitigation? Actions and strategies aimed at reducing or
       preventing greenhouse gas emissions in order to limit the magnitude of future
-      climate change and its associated health and environmental impacts."},{"type":"predicate","name":"attribute_-723861","instructions":"Does
+      climate change and its associated health and environmental impacts."},{"type":"predicate","name":"attribute_-449650","instructions":"Does
       this document concern Adaptation? Adjustments in natural or human systems in
       response to actual or anticipated climate change, intended to moderate harm
-      or exploit beneficial opportunities arising from climate variability."},{"type":"predicate","name":"attribute_-688998","instructions":"Does
+      or exploit beneficial opportunities arising from climate variability."},{"type":"predicate","name":"attribute_-482575","instructions":"Does
       this document concern Impact? The effects of climate change on natural and human
       systems, including consequences for health, ecosystems, economies, and societies
       resulting from climate variability and change."}]}'
@@ -1918,29 +1993,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"refusal","name":"attribute_-192392"},{"type":"predicate","name":"attribute_-723861","probability":0.08},{"type":"predicate","name":"attribute_-688998","probability":0.09}],"usage":{"input_tokens":364,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":364}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-629327","probability":0.01},{"type":"predicate","name":"attribute_-449650","probability":0.16},{"type":"predicate","name":"attribute_-482575","probability":0.22}],"usage":{"input_tokens":544,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":544}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - ffa88b37-acac-4095-9e0d-d538673bd8aa
+      - 7bf47168-df2b-41f3-90ed-7e867372ca97
       content-length:
-      - '462'
+      - '414'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:34 GMT
+      - Fri, 11 Dec 2026 07:11:17 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '544.052'
+      - '899.411'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -1948,7 +2023,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '443'
+      - '49'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -1956,43 +2031,43 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - ffa88b37-acac-4095-9e0d-d538673bd8aa
+      - 7bf47168-df2b-41f3-90ed-7e867372ca97
     status:
       code: 200
       message: OK
 - request:
-    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-721764","instructions":"Does
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-531903","instructions":"Does
       this document concern (Unspecified) climate change? Climate change where the
       specific driver or mechanism is not identified or distinguished, used when studies
-      refer to climate change in general terms."},{"type":"predicate","name":"attribute_-116060","instructions":"Does
+      refer to climate change in general terms."},{"type":"predicate","name":"attribute_-108987","instructions":"Does
       this document concern (Unspecified) changes in weather? General changes in weather
       patterns not attributed to a specific meteorological variable, used when studies
-      refer to weather variability in broad terms."},{"type":"predicate","name":"attribute_-594713","instructions":"Does
+      refer to weather variability in broad terms."},{"type":"predicate","name":"attribute_-676180","instructions":"Does
       this document concern Changes in glacier / snow melt? Accelerated melting of
       glaciers and snowpack due to rising temperatures, affecting freshwater supply,
-      sea levels, and downstream ecosystems."},{"type":"predicate","name":"attribute_-315651","instructions":"Does
+      sea levels, and downstream ecosystems."},{"type":"predicate","name":"attribute_-467148","instructions":"Does
       this document concern Changes in humidity? Shifts in atmospheric moisture levels
       that affect thermal comfort, respiratory health, and the prevalence of moisture-related
-      diseases."},{"type":"predicate","name":"attribute_-335720","instructions":"Does
+      diseases."},{"type":"predicate","name":"attribute_-745890","instructions":"Does
       this document concern Changes in precipitation? Alterations in the amount, timing,
       or intensity of rainfall and snowfall, affecting water availability, flood risk,
-      and drought conditions."},{"type":"predicate","name":"attribute_-28310","instructions":"Does
+      and drought conditions."},{"type":"predicate","name":"attribute_-340920","instructions":"Does
       this document concern Changes in sea level? The increase in mean sea level resulting
       from thermal expansion of seawater and melting ice, threatening coastal communities,
-      infrastructure, and freshwater resources."},{"type":"predicate","name":"attribute_-993588","instructions":"Does
+      infrastructure, and freshwater resources."},{"type":"predicate","name":"attribute_-898071","instructions":"Does
       this document concern Changes in season length? Shifts in the duration of seasons,
       including earlier spring onset and extended summers, with consequences for agriculture,
-      vector biology, and human health."},{"type":"predicate","name":"attribute_-660108","instructions":"Does
+      vector biology, and human health."},{"type":"predicate","name":"attribute_-859952","instructions":"Does
       this document concern Changes in temperature? Long-term shifts in average or
       extreme temperature conditions, including warming trends, that affect human
-      health, ecosystems, and society."},{"type":"predicate","name":"attribute_-558618","instructions":"Does
+      health, ecosystems, and society."},{"type":"predicate","name":"attribute_-905460","instructions":"Does
       this document concern Changes in wind speed? Alterations in wind patterns and
       velocity that can affect air quality, energy systems, and the spread of airborne
-      pathogens and pollutants."},{"type":"predicate","name":"attribute_-170354","instructions":"Does
+      pathogens and pollutants."},{"type":"predicate","name":"attribute_-574948","instructions":"Does
       this document concern Climate variability? Climate variability refers to fluctuations
       in climate conditions (temperature, precipitation, wind patterns, etc.) over
       months, years, or decades around a longer-term average. Climate variability
-      is influenced by multiple climate drivers."},{"type":"predicate","name":"attribute_-578636","instructions":"Does
+      is influenced by multiple climate drivers."},{"type":"predicate","name":"attribute_-368779","instructions":"Does
       this document concern Changes in inland water bodies? Climate-driven changes
       in freshwater systems, including altered lake and river levels, reduced or increased
       water availability, and changes in hydrological patterns that affect ecosystems,
@@ -2005,35 +2080,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '3141'
+      - '3142'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-721764","probability":0.11},{"type":"refusal","name":"attribute_-116060"},{"type":"predicate","name":"attribute_-594713","probability":0.02},{"type":"predicate","name":"attribute_-315651","probability":0.01},{"type":"refusal","name":"attribute_-335720"},{"type":"refusal","name":"attribute_-28310"},{"type":"predicate","name":"attribute_-993588","probability":0.06},{"type":"predicate","name":"attribute_-660108","probability":0.01},{"type":"predicate","name":"attribute_-558618","probability":0.01},{"type":"predicate","name":"attribute_-170354","probability":0.19},{"type":"refusal","name":"attribute_-578636"}],"usage":{"input_tokens":1264,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1264}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-531903","probability":0.09},{"type":"refusal","name":"attribute_-108987"},{"type":"predicate","name":"attribute_-676180","probability":0.02},{"type":"predicate","name":"attribute_-467148","probability":0.01},{"type":"refusal","name":"attribute_-745890"},{"type":"refusal","name":"attribute_-340920"},{"type":"refusal","name":"attribute_-898071"},{"type":"predicate","name":"attribute_-859952","probability":0.01},{"type":"predicate","name":"attribute_-905460","probability":0.0},{"type":"predicate","name":"attribute_-574948","probability":0.19},{"type":"refusal","name":"attribute_-368779"}],"usage":{"input_tokens":1083,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1083}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - b73e79e9-f4b0-4c85-a8d5-8c7aa9d39d26
+      - 7e07201c-1257-47b9-993c-8137533a0c4a
       content-length:
-      - '936'
+      - '846'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:40 GMT
+      - Fri, 11 Dec 2026 07:11:18 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '5781.225'
+      - '827.834'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -2041,7 +2116,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '107'
+      - '103'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -2049,45 +2124,45 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - b73e79e9-f4b0-4c85-a8d5-8c7aa9d39d26
+      - 7e07201c-1257-47b9-993c-8137533a0c4a
     status:
       code: 200
       message: OK
 - request:
-    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-523062\",\"instructions\":\"Does
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-485524\",\"instructions\":\"Does
       this document concern Agriculture, fishing, and forestry (Sector)? The sector
       encompassing crop cultivation, livestock rearing, aquaculture, fishing, and
-      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-971670\",\"instructions\":\"Does
+      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-654420\",\"instructions\":\"Does
       this document concern Buildings / housing (Sector)? The sector covering residential
-      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-388489\",\"instructions\":\"Does
+      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-775483\",\"instructions\":\"Does
       this document concern Education (Sector)? The sector encompassing formal and
       informal education systems, including schools, universities, and vocational
-      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-376015\",\"instructions\":\"Does
+      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-111689\",\"instructions\":\"Does
       this document concern Energy and extractives (Sector)? The sector covering electricity
       generation, fuel production, and resource extraction, including both fossil
-      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-849338\",\"instructions\":\"Does
+      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-487618\",\"instructions\":\"Does
       this document concern Finance (Sector)? The sector encompassing banking, insurance,
-      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-147770\",\"instructions\":\"Does
+      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-508697\",\"instructions\":\"Does
       this document concern Healthcare (Sector)? The sector providing medical care,
       public health services, and health infrastructure, including hospitals, primary
-      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-887811\",\"instructions\":\"Does
+      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-333878\",\"instructions\":\"Does
       this document concern Social protection (Sector)? The sector providing social
       safety nets, welfare services, and support systems that protect vulnerable populations
-      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-138505\",\"instructions\":\"Does
+      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-473254\",\"instructions\":\"Does
       this document concern Industry, trade, and services (Sector)? The sector encompassing
-      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-993823\",\"instructions\":\"Does
+      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-852229\",\"instructions\":\"Does
       this document concern Information and communications technologies (Sector)?
       The sector covering telecommunications, digital infrastructure, and information
-      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-733016\",\"instructions\":\"Does
+      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-63442\",\"instructions\":\"Does
       this document concern Public administration (Sector)? The sector encompassing
       government agencies, civil services, and public institutions responsible for
       policy-making, regulation, and the delivery of public services in the context
-      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-146371\",\"instructions\":\"Does
+      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-970163\",\"instructions\":\"Does
       this document concern Transportation (Sector)? The sector covering road, rail,
       air, and maritime transport systems, including infrastructure, vehicles, and
-      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-890371\",\"instructions\":\"Does
+      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-834441\",\"instructions\":\"Does
       this document concern Water, sanitation, and waste management (Sector)? The
-      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-262522\",\"instructions\":\"Does
+      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-127057\",\"instructions\":\"Does
       this document concern Military (Sector)? The military sector is the part of
       a country\u2019s economy and government responsible for producing, organizing,
       and maintaining armed forces and defense capabilities, including personnel,
@@ -2100,35 +2175,35 @@ interactions:
       connection:
       - keep-alive
       content-length:
-      - '3447'
+      - '3446'
       content-type:
       - application/json
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-523062","probability":0.06},{"type":"refusal","name":"attribute_-971670"},{"type":"predicate","name":"attribute_-388489","probability":0.08},{"type":"predicate","name":"attribute_-376015","probability":0.05},{"type":"predicate","name":"attribute_-849338","probability":0.02},{"type":"predicate","name":"attribute_-147770","probability":0.02},{"type":"predicate","name":"attribute_-887811","probability":0.05},{"type":"predicate","name":"attribute_-138505","probability":0.11},{"type":"predicate","name":"attribute_-993823","probability":0.07},{"type":"predicate","name":"attribute_-733016","probability":0.07},{"type":"predicate","name":"attribute_-146371","probability":0.07},{"type":"predicate","name":"attribute_-890371","probability":0.06},{"type":"predicate","name":"attribute_-262522","probability":0.01}],"usage":{"input_tokens":2125,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2125}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-485524","probability":0.04},{"type":"refusal","name":"attribute_-654420"},{"type":"predicate","name":"attribute_-775483","probability":0.08},{"type":"predicate","name":"attribute_-111689","probability":0.05},{"type":"predicate","name":"attribute_-487618","probability":0.02},{"type":"predicate","name":"attribute_-508697","probability":0.02},{"type":"predicate","name":"attribute_-333878","probability":0.04},{"type":"predicate","name":"attribute_-473254","probability":0.11},{"type":"predicate","name":"attribute_-852229","probability":0.02},{"type":"predicate","name":"attribute_-63442","probability":0.07},{"type":"predicate","name":"attribute_-970163","probability":0.07},{"type":"predicate","name":"attribute_-834441","probability":0.06},{"type":"predicate","name":"attribute_-127057","probability":0.01}],"usage":{"input_tokens":2125,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2125}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 150c90dd-2b8a-43a4-b2bc-728e2b7bb60d
+      - 3596aa47-1e14-4b38-bdff-d47983bee031
       content-length:
-      - '1134'
+      - '1064'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:54 GMT
+      - Fri, 11 Dec 2026 07:11:19 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '14454.587'
+      - '1572.353'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -2136,7 +2211,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '303'
+      - '51'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -2144,15 +2219,15 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 150c90dd-2b8a-43a4-b2bc-728e2b7bb60d
+      - 3596aa47-1e14-4b38-bdff-d47983bee031
     status:
       code: 200
       message: OK
 - request:
-    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-516369\",\"instructions\":\"Does
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-748064\",\"instructions\":\"Does
       this document concern 1. Primary research? Original research studies that collect
       and analyse data directly, as distinct from evidence syntheses that aggregate
-      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-605905\",\"instructions\":\"Does
+      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-555357\",\"instructions\":\"Does
       this document concern 2. Evidence synthesis? Research whose own design is a
       review or synthesis of existing studies or literature rather than the collection
       of new primary data \u2014 spanning systematic reviews and their variants (scoping,
@@ -2173,29 +2248,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-516369","probability":0.13},{"type":"predicate","name":"attribute_-605905","probability":0.01}],"usage":{"input_tokens":407,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":407}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-748064","probability":0.21},{"type":"predicate","name":"attribute_-555357","probability":0.01}],"usage":{"input_tokens":407,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":407}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 0145a491-0dc1-40ca-94bb-8efc5ed48f03
+      - 4742de4b-6fba-4c33-b505-3a6d26f865ce
       content-length:
-      - '416'
+      - '347'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:55 GMT
+      - Fri, 11 Dec 2026 07:11:21 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '608.073'
+      - '1146.087'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -2203,7 +2278,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '453'
+      - '19'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -2211,21 +2286,21 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 0145a491-0dc1-40ca-94bb-8efc5ed48f03
+      - 4742de4b-6fba-4c33-b505-3a6d26f865ce
     status:
       code: 200
       message: OK
 - request:
-    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-469892","instructions":"Does
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-878038","instructions":"Does
       this document concern 1. Mortality (Outcome)? The occurrence of death as a health
       outcome, classified by cause, age group, and population to characterise the
-      fatal burden of disease."},{"type":"predicate","name":"attribute_-648329","instructions":"Does
+      fatal burden of disease."},{"type":"predicate","name":"attribute_-656988","instructions":"Does
       this document concern 2. Communicable, maternal, neonatal, and nutritional diseases?
       The broad category of diseases caused by infectious agents or related to maternal,
-      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy."},{"type":"predicate","name":"attribute_-557250","instructions":"Does
+      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy."},{"type":"predicate","name":"attribute_-691208","instructions":"Does
       this document concern 3. Non-communicable diseases? Chronic, non-infectious
       diseases of long duration including cardiovascular, respiratory, metabolic,
-      neurological, and neoplastic conditions."},{"type":"predicate","name":"attribute_-462513","instructions":"Does
+      neurological, and neoplastic conditions."},{"type":"predicate","name":"attribute_-754079","instructions":"Does
       this document concern 4. Injuries? Physical harm to the body resulting from
       external causes, including unintentional injuries, self-harm, interpersonal
       violence, and conflict."}]}'
@@ -2243,29 +2318,29 @@ interactions:
       host:
       - DUMMY_SECRET
       user-agent:
-      - litellm/1.109.1
+      - litellm/1.112.0
     method: POST
     uri: https://dummy.secret/
   response:
     body:
-      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-469892","probability":0.06},{"type":"predicate","name":"attribute_-648329","probability":0.04},{"type":"predicate","name":"attribute_-557250","probability":0.01},{"type":"predicate","name":"attribute_-462513","probability":0.01}],"usage":{"input_tokens":742,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0,"cache_write_tokens_details":{"ttl_30m_tokens":0,"ttl_12h_tokens":0}},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":742}}'
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-878038","probability":0.07},{"type":"predicate","name":"attribute_-656988","probability":0.03},{"type":"predicate","name":"attribute_-691208","probability":0.0},{"type":"predicate","name":"attribute_-754079","probability":0.0}],"usage":{"input_tokens":742,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":742}}'
     headers:
       access-control-allow-origin:
       - '*'
       access-control-expose-headers:
       - x-request-id,retry-after,server-timing-total
       apim-request-id:
-      - 56d2289e-4841-4f96-8862-e4d86d8a78e5
+      - 0c12903b-39e9-452c-af0b-da6bb4b72b76
       content-length:
-      - '550'
+      - '479'
       content-type:
       - application/json
       date:
-      - Fri, 20 Nov 2026 10:50:56 GMT
+      - Fri, 11 Dec 2026 07:11:22 GMT
       server:
       - istio-envoy
       server-timing-total:
-      - '663.876'
+      - '1047.078'
       strict-transport-security:
       - max-age=31536000; includeSubDomains; preload
       vary:
@@ -2273,7 +2348,7 @@ interactions:
       x-content-type-options:
       - nosniff
       x-http2-stream-id:
-      - '23'
+      - '55'
       x-ms-client-request-id:
       - Not-Set
       x-ms-deployment-name:
@@ -2281,7 +2356,7 @@ interactions:
       x-ms-region:
       - Sweden Central
       x-request-id:
-      - 56d2289e-4841-4f96-8862-e4d86d8a78e5
+      - 0c12903b-39e9-452c-af0b-da6bb4b72b76
     status:
       code: 200
       message: OK
