@@ -1,5 +1,7 @@
 """Tests for provider credential lookup in DataExtractionSettings."""
 
+from typing import Any
+
 import pytest
 
 from deet.settings import DataExtractionSettings, LLMProvider
@@ -20,7 +22,8 @@ def _settings(**values: str | None) -> DataExtractionSettings:
         for name in DataExtractionSettings.model_fields
         if name.endswith(("_api_key", "_api_base"))
     }
-    return DataExtractionSettings(_env_file=None, **{**unset, **values})
+    fields: dict[str, Any] = {**unset, **values}
+    return DataExtractionSettings(_env_file=None, **fields)  # type: ignore[call-arg]
 
 
 @pytest.mark.parametrize(
