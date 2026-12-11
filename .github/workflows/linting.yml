@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint-this-repo:
     runs-on: ubuntu-latest
@@ -17,13 +20,33 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/pre-commit
-          key: pre-commit-v2-${{ hashFiles('.pre-commit-config.yaml') }}
+          key: pre-commit-v3-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      - name: Set up python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
-
-      - name: Install dependencies
-        run: python -m pip install pre-commit
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          # parsers adds onnxruntime and OpenCV, and its packages provide no type information for mypy to use
+          sync: --all-extras --no-extra parsers
 
       - name: Run pre-commit
-        run: pre-commit run --all-files --color always --verbose
+        run: uv run --frozen pre-commit run --all-files --color always --verbose
+
+  # Type-checks against the dependency floors in pyproject.toml. Ruff runs only in the job
+  # above, since its findings do not depend on the installed dependencies.
+  mypy-lowest-direct:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          # parsers adds onnxruntime and OpenCV, and its packages provide no type information for mypy to use
+          sync: --all-extras --no-extra parsers
+          resolution: lowest-direct
+
+      - name: Run mypy
+        run: uv run --frozen pre-commit run mypy --all-files --color always --verbose
