@@ -2,6 +2,64 @@
 
 <!-- version list -->
 
+## v0.5.0-dev.11 (2026-12-04)
+
+### Bug Fixes
+
+- Enforce max_context_tokens on decision calls
+  ([`a2282ed`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/a2282edde9b2d42324dfdc005b3d1b15a5cd05e0))
+
+### Build System
+
+- Require litellm>=1.104.3 for decisions() API
+  ([`856b095`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/856b095124a63c14bb124ba165b6b30623d6a4cf))
+
+### Chores
+
+- Add type check for decisions response
+  ([`df2c23b`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/df2c23bdd9f1ecb2f9655afa88763b266afd4e66))
+
+- Mark integration cassettes as linguist-generated
+  ([`62a6ae1`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/62a6ae15cef73ff597721ce5352e69beb79c556b))
+
+- Wire in cached input and cost calculation to decisions model
+  ([`696db53`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/696db53adf7b6cb8e36de063860129af5066bbf0))
+
+### Features
+
+- Add DocumentExtractionResult.combine and fold hierarchical results with it
+  ([`0bba8d2`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/0bba8d2b31c77012bd80f7c1c72a7525be4be975))
+
+- Route boolean attributes to Azure decision models
+  ([`36f9324`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/36f93242e637cb09f6b9c975abbdd179f9c3417c))
+
+- Wrap decision model calls in translate_llm_error
+  ([`a7f948c`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/a7f948ccfe2bffea28dadc3a8142a767c5447603))
+
+### Refactoring
+
+- Bundle completion call sequence into _call_completion
+  ([`d5ab7a7`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/d5ab7a7a8060eed19abc9358a03308193ef393df))
+
+### Testing
+
+- Add system-one path and cost accounting to integration tests
+  ([`36acd5b`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/36acd5bdb784e030dc955c3c58186725cd95757b))
+
+
+## v0.5.0-dev.10 (2026-12-04)
+
+### Chores
+
+- Prevent querying taxonomy concepts more than once.
+  ([`5aae667`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/5aae6673841227ace120dabdde6d5bf0c9e011e2))
+
+### Features
+
+- Hierarchical top-down extraction over SKOS vocabularies
+  ([`bf1074f`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/bf1074f355d11603b0d4b7876119b31558c15648))
+
+
 ## v0.5.0-dev.9 (2026-12-04)
 
 

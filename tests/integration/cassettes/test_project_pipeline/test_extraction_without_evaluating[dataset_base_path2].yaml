@@ -1,0 +1,2361 @@
+interactions:
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Where are the bold policies to follow,
+      support or even lead the transition to a healthier and more sustainable food
+      system? This guide is the conclusion to a conversation started by the Nordic
+      prime ministers with Nordic Solutions to Global Challenges in 2017. Since then,
+      the flagship project, Nordic Food Policy Lab, has staged dialogues, set the
+      table for new encounters, co-produced knowledge and insights, and advocated
+      for the potential of innovative policy to change the world. Throughout the pages
+      of this guide, you'll find a diverse array of 11 methods from around the world,
+      for igniting dialogue, co-creating solutions or new directions and unravelling
+      complex issues. The information within the pages of this guide is, therefore,
+      meant to ensure that policymakers do not stand in a position where they see
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-470818\",\"instructions\":\"Does
+      this document concern (Unspecified) fossil fuels? Fossil fuel use or combustion
+      where the specific fuel type is not identified, used when studies refer to fossil
+      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-886074\",\"instructions\":\"Does
+      this document concern Coal? A solid fossil fuel formed from ancient plant matter,
+      the most carbon-intensive energy source and a major contributor to greenhouse
+      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-986752\",\"instructions\":\"Does
+      this document concern Natural gas? A fossil fuel composed primarily of methane,
+      used for heating, electricity generation, and industrial processes, with lower
+      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-253804\",\"instructions\":\"Does
+      this document concern Oil? A liquid fossil fuel refined into petroleum products
+      including petrol, diesel, and jet fuel, a major source of greenhouse gas emissions
+      from transport and industry.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '2054'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-470818","probability":0.0},{"type":"predicate","name":"attribute_-886074","probability":0.0},{"type":"predicate","name":"attribute_-986752","probability":0.0},{"type":"predicate","name":"attribute_-253804","probability":0.0}],"usage":{"input_tokens":905,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":905}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 1983a720-9513-4b64-95f5-ed8d15a985f4
+      content-length:
+      - '477'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:20 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1116.429'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '11'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 1983a720-9513-4b64-95f5-ed8d15a985f4
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Where are the bold policies to follow,
+      support or even lead the transition to a healthier and more sustainable food
+      system? This guide is the conclusion to a conversation started by the Nordic
+      prime ministers with Nordic Solutions to Global Challenges in 2017. Since then,
+      the flagship project, Nordic Food Policy Lab, has staged dialogues, set the
+      table for new encounters, co-produced knowledge and insights, and advocated
+      for the potential of innovative policy to change the world. Throughout the pages
+      of this guide, you'll find a diverse array of 11 methods from around the world,
+      for igniting dialogue, co-creating solutions or new directions and unravelling
+      complex issues. The information within the pages of this guide is, therefore,
+      meant to ensure that policymakers do not stand in a position where they see
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-248984\",\"instructions\":\"Does
+      this document concern (Unspecified) greenhouse gases? Atmospheric gases that
+      trap heat and contribute to the greenhouse effect, referred to collectively
+      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-300660\",\"instructions\":\"Does
+      this document concern Carbon dioxide (CO\u2082)? The primary long-lived greenhouse
+      gas produced by fossil fuel combustion, deforestation, and industrial processes,
+      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-469902\",\"instructions\":\"Does
+      this document concern Particulate matter (PM10) / fine particulate matter (PM2.5)
+      / black/organic carbon / sulfate/nitrate aerosols? Airborne particles of 10
+      or 2.5 micrometres or less in diameter. Fine particulate matter can include
+      components such as black carbon and sulfate aerosols, that affect both climate
+      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-133149\",\"instructions\":\"Does
+      this document concern Fluorinated gases / hydrofluorocarbons / perfluorocarbons
+      / sulfur hexafluoride / nitrogen trifluoride? A group of potent synthetic greenhouse
+      gases used in industrial applications, refrigeration, and electronics manufacturing,
+      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-830724\",\"instructions\":\"Does
+      this document concern Methane (CH\u2084)? A potent short-lived greenhouse gas
+      emitted from livestock, rice cultivation, landfills, and fossil fuel extraction,
+      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-377074\",\"instructions\":\"Does
+      this document concern Nitrous oxide (N\u2082O)? A greenhouse gas and ozone-depleting
+      substance emitted primarily from agricultural soils, livestock, and nitrogen
+      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-780070\",\"instructions\":\"Does
+      this document concern Ozone-depleting substances / chlorofluorocarbons / hydrochlorofluorocarbons
+      / halons / carbon tetrachloride / methyl chloroform? Chemical compounds that
+      destroy stratospheric ozone and act as potent greenhouse gases, regulated under
+      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-965578\",\"instructions\":\"Does
+      this document concern Tropospheric ozone (O\u2083)? A short-lived climate pollutant
+      and air quality hazard formed by photochemical reactions between nitrogen oxides
+      and volatile organic compounds, harmful to respiratory health.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '3614'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-248984","probability":0.14},{"type":"predicate","name":"attribute_-300660","probability":0.08},{"type":"predicate","name":"attribute_-469902","probability":0.0},{"type":"predicate","name":"attribute_-133149","probability":0.0},{"type":"predicate","name":"attribute_-830724","probability":0.05},{"type":"predicate","name":"attribute_-377074","probability":0.02},{"type":"predicate","name":"attribute_-780070","probability":0.0},{"type":"predicate","name":"attribute_-965578","probability":0.0}],"usage":{"input_tokens":1748,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1748}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 503e19fd-87e5-486c-8e7c-873db23c0c53
+      content-length:
+      - '747'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:21 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1122.202'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '571'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 503e19fd-87e5-486c-8e7c-873db23c0c53
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Where are the bold policies to follow, support
+      or even lead the transition to a healthier and more sustainable food system?
+      This guide is the conclusion to a conversation started by the Nordic prime ministers
+      with Nordic Solutions to Global Challenges in 2017. Since then, the flagship
+      project, Nordic Food Policy Lab, has staged dialogues, set the table for new
+      encounters, co-produced knowledge and insights, and advocated for the potential
+      of innovative policy to change the world. Throughout the pages of this guide,
+      you''ll find a diverse array of 11 methods from around the world, for igniting
+      dialogue, co-creating solutions or new directions and unravelling complex issues.
+      The information within the pages of this guide is, therefore, meant to ensure
+      that policymakers do not stand in a position where they see the daunting scale
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-983797","instructions":"Does
+      this document concern Z_(Unspecified) extreme weather events? Extreme weather
+      events where the specific type is not identified, used when studies refer to
+      climate extremes without distinguishing between event types."},{"type":"predicate","name":"attribute_-719720","instructions":"Does
+      this document concern Droughts? Prolonged periods of water deficit, often driven
+      by abnormally low rainfall and/or increased evapotranspiration, resulting in
+      reduced soil moisture and water availability, with consequences including crop
+      and livestock losses, increased wildfire risk, and impacts on human health,
+      nutrition, and livelihoods."},{"type":"predicate","name":"attribute_-744533","instructions":"Does
+      this document concern Extreme cold? Episodes of abnormally low temperatures,
+      including cold snaps and blizzards, associated with increased risk of hypothermia,
+      cardiovascular events, and respiratory illness."},{"type":"predicate","name":"attribute_-936977","instructions":"Does
+      this document concern Extreme heat? Periods of abnormally high temperatures,
+      including heatwaves, that pose direct health risks such as heat exhaustion,
+      heat stroke, and excess mortality."},{"type":"predicate","name":"attribute_-336918","instructions":"Does
+      this document concern Floods? Temporary inundation of normally dry land caused
+      by excessive rainfall, river overflow, storm surges, coastal flooding, rapid
+      snowmelt, or other hydrological processes, including riverine, pluvial, coastal,
+      and flash floods, with direct and indirect consequences for human health, displacement,
+      infrastructure, livelihoods, and ecosystems."},{"type":"predicate","name":"attribute_-110166","instructions":"Does
+      this document concern Storms and severe wind? Intense meteorological events
+      including tropical cyclones, hurricanes, typhoons, and severe thunderstorms
+      or hailstorms, causing damage, flooding, and displacement."},{"type":"predicate","name":"attribute_-748786","instructions":"Does
+      this document concern Wildfires? Uncontrolled fires in natural vegetation, increasingly
+      associated with drought and heat, producing smoke and air pollution with severe
+      respiratory and cardiovascular health impacts."},{"type":"predicate","name":"attribute_-109761","instructions":"Does
+      this document concern Extreme precipitation? Unusually intense or prolonged
+      episodes of rainfall, snowfall, or other precipitation that exceed typical conditions
+      and can cause flooding, water-related hazards, disruption of essential services,
+      and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-397231","instructions":"Does
+      this document concern Extreme snow/ice events? Severe or unusual snow and ice
+      conditions, including heavy snowfall, blizzards, freezing rain, and ice storms,
+      that disrupt normal activities and can result in infrastructure damage, transport
+      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-635899","instructions":"Does
+      this document concern Sand and dust storms? Wind-driven events that mobilize
+      and transport airborne sand and dust particles, reducing air quality and visibility
+      and posing risks to human health, ecosystems, infrastructure, and livelihoods."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4262'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-983797","probability":0.0},{"type":"predicate","name":"attribute_-719720","probability":0.03},{"type":"predicate","name":"attribute_-744533","probability":0.0},{"type":"predicate","name":"attribute_-936977","probability":0.0},{"type":"predicate","name":"attribute_-336918","probability":0.0},{"type":"predicate","name":"attribute_-110166","probability":0.0},{"type":"predicate","name":"attribute_-748786","probability":0.0},{"type":"predicate","name":"attribute_-109761","probability":0.0},{"type":"predicate","name":"attribute_-397231","probability":0.0},{"type":"predicate","name":"attribute_-635899","probability":0.0}],"usage":{"input_tokens":2090,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2090}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 966eb2c1-d25d-4dbf-ae37-05d2b505e20d
+      content-length:
+      - '876'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:22 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '974.598'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '797'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 966eb2c1-d25d-4dbf-ae37-05d2b505e20d
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Where are the bold policies to follow, support
+      or even lead the transition to a healthier and more sustainable food system?
+      This guide is the conclusion to a conversation started by the Nordic prime ministers
+      with Nordic Solutions to Global Challenges in 2017. Since then, the flagship
+      project, Nordic Food Policy Lab, has staged dialogues, set the table for new
+      encounters, co-produced knowledge and insights, and advocated for the potential
+      of innovative policy to change the world. Throughout the pages of this guide,
+      you''ll find a diverse array of 11 methods from around the world, for igniting
+      dialogue, co-creating solutions or new directions and unravelling complex issues.
+      The information within the pages of this guide is, therefore, meant to ensure
+      that policymakers do not stand in a position where they see the daunting scale
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-629327","instructions":"Does
+      this document concern Mitigation? Actions and strategies aimed at reducing or
+      preventing greenhouse gas emissions in order to limit the magnitude of future
+      climate change and its associated health and environmental impacts."},{"type":"predicate","name":"attribute_-449650","instructions":"Does
+      this document concern Adaptation? Adjustments in natural or human systems in
+      response to actual or anticipated climate change, intended to moderate harm
+      or exploit beneficial opportunities arising from climate variability."},{"type":"predicate","name":"attribute_-482575","instructions":"Does
+      this document concern Impact? The effects of climate change on natural and human
+      systems, including consequences for health, ecosystems, economies, and societies
+      resulting from climate variability and change."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1802'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-629327","probability":0.67},{"type":"predicate","name":"attribute_-449650","probability":0.17},{"type":"predicate","name":"attribute_-482575","probability":0.27}],"usage":{"input_tokens":715,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":715}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 72cdbe4e-5f2c-4e7b-b626-883e08f11200
+      content-length:
+      - '414'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:23 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '820.965'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '799'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 72cdbe4e-5f2c-4e7b-b626-883e08f11200
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Where are the bold policies to follow, support
+      or even lead the transition to a healthier and more sustainable food system?
+      This guide is the conclusion to a conversation started by the Nordic prime ministers
+      with Nordic Solutions to Global Challenges in 2017. Since then, the flagship
+      project, Nordic Food Policy Lab, has staged dialogues, set the table for new
+      encounters, co-produced knowledge and insights, and advocated for the potential
+      of innovative policy to change the world. Throughout the pages of this guide,
+      you''ll find a diverse array of 11 methods from around the world, for igniting
+      dialogue, co-creating solutions or new directions and unravelling complex issues.
+      The information within the pages of this guide is, therefore, meant to ensure
+      that policymakers do not stand in a position where they see the daunting scale
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-443158","instructions":"Does
+      this document concern Co-Benefits? Positive health, social, or environmental
+      benefits arising from mitigation actions that are additional to the primary
+      goal of reducing greenhouse gas emissions, such as improved air quality or increased
+      physical activity."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1263'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-443158","probability":0.49}],"usage":{"input_tokens":364,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":364}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 701ee585-554c-4afa-993a-7a4c3486c369
+      content-length:
+      - '280'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:24 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '739.861'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '801'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 701ee585-554c-4afa-993a-7a4c3486c369
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Where are the bold policies to follow, support
+      or even lead the transition to a healthier and more sustainable food system?
+      This guide is the conclusion to a conversation started by the Nordic prime ministers
+      with Nordic Solutions to Global Challenges in 2017. Since then, the flagship
+      project, Nordic Food Policy Lab, has staged dialogues, set the table for new
+      encounters, co-produced knowledge and insights, and advocated for the potential
+      of innovative policy to change the world. Throughout the pages of this guide,
+      you''ll find a diverse array of 11 methods from around the world, for igniting
+      dialogue, co-creating solutions or new directions and unravelling complex issues.
+      The information within the pages of this guide is, therefore, meant to ensure
+      that policymakers do not stand in a position where they see the daunting scale
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-531903","instructions":"Does
+      this document concern (Unspecified) climate change? Climate change where the
+      specific driver or mechanism is not identified or distinguished, used when studies
+      refer to climate change in general terms."},{"type":"predicate","name":"attribute_-108987","instructions":"Does
+      this document concern (Unspecified) changes in weather? General changes in weather
+      patterns not attributed to a specific meteorological variable, used when studies
+      refer to weather variability in broad terms."},{"type":"predicate","name":"attribute_-676180","instructions":"Does
+      this document concern Changes in glacier / snow melt? Accelerated melting of
+      glaciers and snowpack due to rising temperatures, affecting freshwater supply,
+      sea levels, and downstream ecosystems."},{"type":"predicate","name":"attribute_-467148","instructions":"Does
+      this document concern Changes in humidity? Shifts in atmospheric moisture levels
+      that affect thermal comfort, respiratory health, and the prevalence of moisture-related
+      diseases."},{"type":"predicate","name":"attribute_-745890","instructions":"Does
+      this document concern Changes in precipitation? Alterations in the amount, timing,
+      or intensity of rainfall and snowfall, affecting water availability, flood risk,
+      and drought conditions."},{"type":"predicate","name":"attribute_-340920","instructions":"Does
+      this document concern Changes in sea level? The increase in mean sea level resulting
+      from thermal expansion of seawater and melting ice, threatening coastal communities,
+      infrastructure, and freshwater resources."},{"type":"predicate","name":"attribute_-898071","instructions":"Does
+      this document concern Changes in season length? Shifts in the duration of seasons,
+      including earlier spring onset and extended summers, with consequences for agriculture,
+      vector biology, and human health."},{"type":"predicate","name":"attribute_-859952","instructions":"Does
+      this document concern Changes in temperature? Long-term shifts in average or
+      extreme temperature conditions, including warming trends, that affect human
+      health, ecosystems, and society."},{"type":"predicate","name":"attribute_-905460","instructions":"Does
+      this document concern Changes in wind speed? Alterations in wind patterns and
+      velocity that can affect air quality, energy systems, and the spread of airborne
+      pathogens and pollutants."},{"type":"predicate","name":"attribute_-574948","instructions":"Does
+      this document concern Climate variability? Climate variability refers to fluctuations
+      in climate conditions (temperature, precipitation, wind patterns, etc.) over
+      months, years, or decades around a longer-term average. Climate variability
+      is influenced by multiple climate drivers."},{"type":"predicate","name":"attribute_-368779","instructions":"Does
+      this document concern Changes in inland water bodies? Climate-driven changes
+      in freshwater systems, including altered lake and river levels, reduced or increased
+      water availability, and changes in hydrological patterns that affect ecosystems,
+      livelihoods, and human health."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4023'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-531903","probability":0.32},{"type":"predicate","name":"attribute_-108987","probability":0.03},{"type":"predicate","name":"attribute_-676180","probability":0.0},{"type":"predicate","name":"attribute_-467148","probability":0.0},{"type":"predicate","name":"attribute_-745890","probability":0.03},{"type":"predicate","name":"attribute_-340920","probability":0.0},{"type":"predicate","name":"attribute_-898071","probability":0.0},{"type":"predicate","name":"attribute_-859952","probability":0.05},{"type":"predicate","name":"attribute_-905460","probability":0.0},{"type":"predicate","name":"attribute_-574948","probability":0.09},{"type":"predicate","name":"attribute_-368779","probability":0.0}],"usage":{"input_tokens":2164,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2164}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - d9e801cd-2aa9-430e-9f5e-6c82a48b01d8
+      content-length:
+      - '946'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:25 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '849.392'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '805'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - d9e801cd-2aa9-430e-9f5e-6c82a48b01d8
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Where are the bold policies to follow,
+      support or even lead the transition to a healthier and more sustainable food
+      system? This guide is the conclusion to a conversation started by the Nordic
+      prime ministers with Nordic Solutions to Global Challenges in 2017. Since then,
+      the flagship project, Nordic Food Policy Lab, has staged dialogues, set the
+      table for new encounters, co-produced knowledge and insights, and advocated
+      for the potential of innovative policy to change the world. Throughout the pages
+      of this guide, you'll find a diverse array of 11 methods from around the world,
+      for igniting dialogue, co-creating solutions or new directions and unravelling
+      complex issues. The information within the pages of this guide is, therefore,
+      meant to ensure that policymakers do not stand in a position where they see
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-485524\",\"instructions\":\"Does
+      this document concern Agriculture, fishing, and forestry (Sector)? The sector
+      encompassing crop cultivation, livestock rearing, aquaculture, fishing, and
+      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-654420\",\"instructions\":\"Does
+      this document concern Buildings / housing (Sector)? The sector covering residential
+      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-775483\",\"instructions\":\"Does
+      this document concern Education (Sector)? The sector encompassing formal and
+      informal education systems, including schools, universities, and vocational
+      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-111689\",\"instructions\":\"Does
+      this document concern Energy and extractives (Sector)? The sector covering electricity
+      generation, fuel production, and resource extraction, including both fossil
+      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-487618\",\"instructions\":\"Does
+      this document concern Finance (Sector)? The sector encompassing banking, insurance,
+      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-508697\",\"instructions\":\"Does
+      this document concern Healthcare (Sector)? The sector providing medical care,
+      public health services, and health infrastructure, including hospitals, primary
+      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-333878\",\"instructions\":\"Does
+      this document concern Social protection (Sector)? The sector providing social
+      safety nets, welfare services, and support systems that protect vulnerable populations
+      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-473254\",\"instructions\":\"Does
+      this document concern Industry, trade, and services (Sector)? The sector encompassing
+      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-852229\",\"instructions\":\"Does
+      this document concern Information and communications technologies (Sector)?
+      The sector covering telecommunications, digital infrastructure, and information
+      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-63442\",\"instructions\":\"Does
+      this document concern Public administration (Sector)? The sector encompassing
+      government agencies, civil services, and public institutions responsible for
+      policy-making, regulation, and the delivery of public services in the context
+      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-970163\",\"instructions\":\"Does
+      this document concern Transportation (Sector)? The sector covering road, rail,
+      air, and maritime transport systems, including infrastructure, vehicles, and
+      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-834441\",\"instructions\":\"Does
+      this document concern Water, sanitation, and waste management (Sector)? The
+      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-127057\",\"instructions\":\"Does
+      this document concern Military (Sector)? The military sector is the part of
+      a country\u2019s economy and government responsible for producing, organizing,
+      and maintaining armed forces and defense capabilities, including personnel,
+      equipment, operations, and infrastrucutre.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4327'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-485524","probability":0.87},{"type":"predicate","name":"attribute_-654420","probability":0.0},{"type":"predicate","name":"attribute_-775483","probability":0.06},{"type":"predicate","name":"attribute_-111689","probability":0.0},{"type":"predicate","name":"attribute_-487618","probability":0.01},{"type":"predicate","name":"attribute_-508697","probability":0.06},{"type":"predicate","name":"attribute_-333878","probability":0.05},{"type":"predicate","name":"attribute_-473254","probability":0.12},{"type":"predicate","name":"attribute_-852229","probability":0.01},{"type":"predicate","name":"attribute_-63442","probability":0.91},{"type":"predicate","name":"attribute_-970163","probability":0.0},{"type":"predicate","name":"attribute_-834441","probability":0.0},{"type":"predicate","name":"attribute_-127057","probability":0.0}],"usage":{"input_tokens":2464,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2464}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - d3373d59-b673-41c8-a4d5-0023de9dfb57
+      content-length:
+      - '1080'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:26 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1083.359'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '575'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - d3373d59-b673-41c8-a4d5-0023de9dfb57
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Where are the bold policies to follow,
+      support or even lead the transition to a healthier and more sustainable food
+      system? This guide is the conclusion to a conversation started by the Nordic
+      prime ministers with Nordic Solutions to Global Challenges in 2017. Since then,
+      the flagship project, Nordic Food Policy Lab, has staged dialogues, set the
+      table for new encounters, co-produced knowledge and insights, and advocated
+      for the potential of innovative policy to change the world. Throughout the pages
+      of this guide, you'll find a diverse array of 11 methods from around the world,
+      for igniting dialogue, co-creating solutions or new directions and unravelling
+      complex issues. The information within the pages of this guide is, therefore,
+      meant to ensure that policymakers do not stand in a position where they see
+      the daunting scale of the problem but feel unequipped to deal with it.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-748064\",\"instructions\":\"Does
+      this document concern 1. Primary research? Original research studies that collect
+      and analyse data directly, as distinct from evidence syntheses that aggregate
+      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-555357\",\"instructions\":\"Does
+      this document concern 2. Evidence synthesis? Research whose own design is a
+      review or synthesis of existing studies or literature rather than the collection
+      of new primary data \u2014 spanning systematic reviews and their variants (scoping,
+      rapid, realist, umbrella, living, qualitative, mixed-methods), narrative reviews,
+      meta-analyses, evidence and gap maps, health technology assessments, and clinical
+      or public-health guidelines.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1699'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-748064","probability":0.05},{"type":"predicate","name":"attribute_-555357","probability":0.1}],"usage":{"input_tokens":578,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":578}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 24e609ec-aeaf-4b47-8ed1-72d266c9f7ad
+      content-length:
+      - '346'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:27 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '888.264'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '811'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 24e609ec-aeaf-4b47-8ed1-72d266c9f7ad
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Where are the bold policies to follow, support
+      or even lead the transition to a healthier and more sustainable food system?
+      This guide is the conclusion to a conversation started by the Nordic prime ministers
+      with Nordic Solutions to Global Challenges in 2017. Since then, the flagship
+      project, Nordic Food Policy Lab, has staged dialogues, set the table for new
+      encounters, co-produced knowledge and insights, and advocated for the potential
+      of innovative policy to change the world. Throughout the pages of this guide,
+      you''ll find a diverse array of 11 methods from around the world, for igniting
+      dialogue, co-creating solutions or new directions and unravelling complex issues.
+      The information within the pages of this guide is, therefore, meant to ensure
+      that policymakers do not stand in a position where they see the daunting scale
+      of the problem but feel unequipped to deal with it.","questions":[{"type":"predicate","name":"attribute_-878038","instructions":"Does
+      this document concern 1. Mortality (Outcome)? The occurrence of death as a health
+      outcome, classified by cause, age group, and population to characterise the
+      fatal burden of disease."},{"type":"predicate","name":"attribute_-656988","instructions":"Does
+      this document concern 2. Communicable, maternal, neonatal, and nutritional diseases?
+      The broad category of diseases caused by infectious agents or related to maternal,
+      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy."},{"type":"predicate","name":"attribute_-691208","instructions":"Does
+      this document concern 3. Non-communicable diseases? Chronic, non-infectious
+      diseases of long duration including cardiovascular, respiratory, metabolic,
+      neurological, and neoplastic conditions."},{"type":"predicate","name":"attribute_-754079","instructions":"Does
+      this document concern 4. Injuries? Physical harm to the body resulting from
+      external causes, including unintentional injuries, self-harm, interpersonal
+      violence, and conflict."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '2013'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-878038","probability":0.0},{"type":"predicate","name":"attribute_-656988","probability":0.02},{"type":"predicate","name":"attribute_-691208","probability":0.46},{"type":"predicate","name":"attribute_-754079","probability":0.0}],"usage":{"input_tokens":913,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":913}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 306d5de4-8379-4a62-a464-1308cdc4568c
+      content-length:
+      - '479'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:29 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1235.912'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '577'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 306d5de4-8379-4a62-a464-1308cdc4568c
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-470818\",\"instructions\":\"Does
+      this document concern (Unspecified) fossil fuels? Fossil fuel use or combustion
+      where the specific fuel type is not identified, used when studies refer to fossil
+      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-886074\",\"instructions\":\"Does
+      this document concern Coal? A solid fossil fuel formed from ancient plant matter,
+      the most carbon-intensive energy source and a major contributor to greenhouse
+      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-986752\",\"instructions\":\"Does
+      this document concern Natural gas? A fossil fuel composed primarily of methane,
+      used for heating, electricity generation, and industrial processes, with lower
+      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-253804\",\"instructions\":\"Does
+      this document concern Oil? A liquid fossil fuel refined into petroleum products
+      including petrol, diesel, and jet fuel, a major source of greenhouse gas emissions
+      from transport and industry.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '2054'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-470818","probability":0.0},{"type":"predicate","name":"attribute_-886074","probability":0.0},{"type":"predicate","name":"attribute_-986752","probability":0.0},{"type":"predicate","name":"attribute_-253804","probability":0.0}],"usage":{"input_tokens":942,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":942}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - ea6ebc3e-d112-4651-a066-6b6924bb4598
+      content-length:
+      - '477'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:30 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1092.007'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '15'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - ea6ebc3e-d112-4651-a066-6b6924bb4598
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-248984\",\"instructions\":\"Does
+      this document concern (Unspecified) greenhouse gases? Atmospheric gases that
+      trap heat and contribute to the greenhouse effect, referred to collectively
+      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-300660\",\"instructions\":\"Does
+      this document concern Carbon dioxide (CO\u2082)? The primary long-lived greenhouse
+      gas produced by fossil fuel combustion, deforestation, and industrial processes,
+      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-469902\",\"instructions\":\"Does
+      this document concern Particulate matter (PM10) / fine particulate matter (PM2.5)
+      / black/organic carbon / sulfate/nitrate aerosols? Airborne particles of 10
+      or 2.5 micrometres or less in diameter. Fine particulate matter can include
+      components such as black carbon and sulfate aerosols, that affect both climate
+      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-133149\",\"instructions\":\"Does
+      this document concern Fluorinated gases / hydrofluorocarbons / perfluorocarbons
+      / sulfur hexafluoride / nitrogen trifluoride? A group of potent synthetic greenhouse
+      gases used in industrial applications, refrigeration, and electronics manufacturing,
+      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-830724\",\"instructions\":\"Does
+      this document concern Methane (CH\u2084)? A potent short-lived greenhouse gas
+      emitted from livestock, rice cultivation, landfills, and fossil fuel extraction,
+      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-377074\",\"instructions\":\"Does
+      this document concern Nitrous oxide (N\u2082O)? A greenhouse gas and ozone-depleting
+      substance emitted primarily from agricultural soils, livestock, and nitrogen
+      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-780070\",\"instructions\":\"Does
+      this document concern Ozone-depleting substances / chlorofluorocarbons / hydrochlorofluorocarbons
+      / halons / carbon tetrachloride / methyl chloroform? Chemical compounds that
+      destroy stratospheric ozone and act as potent greenhouse gases, regulated under
+      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-965578\",\"instructions\":\"Does
+      this document concern Tropospheric ozone (O\u2083)? A short-lived climate pollutant
+      and air quality hazard formed by photochemical reactions between nitrogen oxides
+      and volatile organic compounds, harmful to respiratory health.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '3614'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-248984","probability":0.26},{"type":"predicate","name":"attribute_-300660","probability":0.03},{"type":"predicate","name":"attribute_-469902","probability":0.0},{"type":"predicate","name":"attribute_-133149","probability":0.0},{"type":"predicate","name":"attribute_-830724","probability":0.0},{"type":"predicate","name":"attribute_-377074","probability":0.0},{"type":"predicate","name":"attribute_-780070","probability":0.0},{"type":"predicate","name":"attribute_-965578","probability":0.0}],"usage":{"input_tokens":1785,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1785}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 524106c2-862e-4887-8ccc-ae52f74648c0
+      content-length:
+      - '745'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:31 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '767.994'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '17'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 524106c2-862e-4887-8ccc-ae52f74648c0
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-983797\",\"instructions\":\"Does
+      this document concern Z_(Unspecified) extreme weather events? Extreme weather
+      events where the specific type is not identified, used when studies refer to
+      climate extremes without distinguishing between event types.\"},{\"type\":\"predicate\",\"name\":\"attribute_-719720\",\"instructions\":\"Does
+      this document concern Droughts? Prolonged periods of water deficit, often driven
+      by abnormally low rainfall and/or increased evapotranspiration, resulting in
+      reduced soil moisture and water availability, with consequences including crop
+      and livestock losses, increased wildfire risk, and impacts on human health,
+      nutrition, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-744533\",\"instructions\":\"Does
+      this document concern Extreme cold? Episodes of abnormally low temperatures,
+      including cold snaps and blizzards, associated with increased risk of hypothermia,
+      cardiovascular events, and respiratory illness.\"},{\"type\":\"predicate\",\"name\":\"attribute_-936977\",\"instructions\":\"Does
+      this document concern Extreme heat? Periods of abnormally high temperatures,
+      including heatwaves, that pose direct health risks such as heat exhaustion,
+      heat stroke, and excess mortality.\"},{\"type\":\"predicate\",\"name\":\"attribute_-336918\",\"instructions\":\"Does
+      this document concern Floods? Temporary inundation of normally dry land caused
+      by excessive rainfall, river overflow, storm surges, coastal flooding, rapid
+      snowmelt, or other hydrological processes, including riverine, pluvial, coastal,
+      and flash floods, with direct and indirect consequences for human health, displacement,
+      infrastructure, livelihoods, and ecosystems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-110166\",\"instructions\":\"Does
+      this document concern Storms and severe wind? Intense meteorological events
+      including tropical cyclones, hurricanes, typhoons, and severe thunderstorms
+      or hailstorms, causing damage, flooding, and displacement.\"},{\"type\":\"predicate\",\"name\":\"attribute_-748786\",\"instructions\":\"Does
+      this document concern Wildfires? Uncontrolled fires in natural vegetation, increasingly
+      associated with drought and heat, producing smoke and air pollution with severe
+      respiratory and cardiovascular health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-109761\",\"instructions\":\"Does
+      this document concern Extreme precipitation? Unusually intense or prolonged
+      episodes of rainfall, snowfall, or other precipitation that exceed typical conditions
+      and can cause flooding, water-related hazards, disruption of essential services,
+      and adverse impacts on human health, ecosystems, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-397231\",\"instructions\":\"Does
+      this document concern Extreme snow/ice events? Severe or unusual snow and ice
+      conditions, including heavy snowfall, blizzards, freezing rain, and ice storms,
+      that disrupt normal activities and can result in infrastructure damage, transport
+      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods.\"},{\"type\":\"predicate\",\"name\":\"attribute_-635899\",\"instructions\":\"Does
+      this document concern Sand and dust storms? Wind-driven events that mobilize
+      and transport airborne sand and dust particles, reducing air quality and visibility
+      and posing risks to human health, ecosystems, infrastructure, and livelihoods.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4262'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-983797","probability":0.0},{"type":"predicate","name":"attribute_-719720","probability":0.0},{"type":"predicate","name":"attribute_-744533","probability":0.0},{"type":"predicate","name":"attribute_-936977","probability":0.0},{"type":"predicate","name":"attribute_-336918","probability":1.0},{"type":"predicate","name":"attribute_-110166","probability":0.99},{"type":"predicate","name":"attribute_-748786","probability":0.0},{"type":"predicate","name":"attribute_-109761","probability":0.11},{"type":"predicate","name":"attribute_-397231","probability":0.0},{"type":"predicate","name":"attribute_-635899","probability":0.0}],"usage":{"input_tokens":2127,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2127}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 22765fb1-1bad-4c4f-9252-c017896b8977
+      content-length:
+      - '877'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:32 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1116.767'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '19'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 22765fb1-1bad-4c4f-9252-c017896b8977
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-629327\",\"instructions\":\"Does
+      this document concern Mitigation? Actions and strategies aimed at reducing or
+      preventing greenhouse gas emissions in order to limit the magnitude of future
+      climate change and its associated health and environmental impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-449650\",\"instructions\":\"Does
+      this document concern Adaptation? Adjustments in natural or human systems in
+      response to actual or anticipated climate change, intended to moderate harm
+      or exploit beneficial opportunities arising from climate variability.\"},{\"type\":\"predicate\",\"name\":\"attribute_-482575\",\"instructions\":\"Does
+      this document concern Impact? The effects of climate change on natural and human
+      systems, including consequences for health, ecosystems, economies, and societies
+      resulting from climate variability and change.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1802'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-629327","probability":0.01},{"type":"predicate","name":"attribute_-449650","probability":0.95},{"type":"predicate","name":"attribute_-482575","probability":1.0}],"usage":{"input_tokens":752,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":752}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - f37b4455-365b-4686-a3b6-9466789ce97a
+      content-length:
+      - '413'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:33 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '782.342'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '21'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - f37b4455-365b-4686-a3b6-9466789ce97a
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-127982\",\"instructions\":\"Does
+      this document concern Maladaptation? Adaptation actions that inadvertently increase
+      vulnerability or exposure to harm, reduce adaptive capacity, or create new risks
+      for human or natural systems, often as an unintended consequence of well-intentioned
+      interventions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-88606\",\"instructions\":\"Does
+      this document concern Resilience? The capacity of individuals, communities,
+      ecosystems, or systems to anticipate, withstand, recover from, and adapt to
+      climate-related shocks and stresses. It is generally considered an adaptation
+      outcome or objective.\"},{\"type\":\"predicate\",\"name\":\"attribute_-971903\",\"instructions\":\"Does
+      this document concern Preparedness? Planning, developing capacities, and implementing
+      measures in advance to enable effective responses to climate-related events
+      and reduce their impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-173424\",\"instructions\":\"Does
+      this document concern Attribution? The process of establishing the causal contribution
+      of climate change to observed changes in physical, ecological, or human systems,
+      including specific extreme weather events or health outcomes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-846041\",\"instructions\":\"Does
+      this document concern Loss and damage? Negative consequences of climate change
+      that cannot be avoided through mitigation or adaptation, including irreversible
+      harm to lives, livelihoods, cultural heritage, ecosystems, and infrastructure.\"},{\"type\":\"predicate\",\"name\":\"attribute_-325715\",\"instructions\":\"Does
+      this document concern Future impact? Projected effects on human health, ecosystems,
+      and societies arising from anticipated changes in climate over coming decades,
+      typically derived from climate modelling and scenario analysis.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '2755'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-127982","probability":0.09},{"type":"predicate","name":"attribute_-88606","probability":1.0},{"type":"predicate","name":"attribute_-971903","probability":0.95},{"type":"predicate","name":"attribute_-173424","probability":0.03},{"type":"predicate","name":"attribute_-846041","probability":0.34},{"type":"predicate","name":"attribute_-325715","probability":0.98}],"usage":{"input_tokens":1310,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1310}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 683ed90c-b801-4945-a32b-43191390778d
+      content-length:
+      - '615'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:34 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1078.119'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '859'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 683ed90c-b801-4945-a32b-43191390778d
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-531903\",\"instructions\":\"Does
+      this document concern (Unspecified) climate change? Climate change where the
+      specific driver or mechanism is not identified or distinguished, used when studies
+      refer to climate change in general terms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-108987\",\"instructions\":\"Does
+      this document concern (Unspecified) changes in weather? General changes in weather
+      patterns not attributed to a specific meteorological variable, used when studies
+      refer to weather variability in broad terms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-676180\",\"instructions\":\"Does
+      this document concern Changes in glacier / snow melt? Accelerated melting of
+      glaciers and snowpack due to rising temperatures, affecting freshwater supply,
+      sea levels, and downstream ecosystems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-467148\",\"instructions\":\"Does
+      this document concern Changes in humidity? Shifts in atmospheric moisture levels
+      that affect thermal comfort, respiratory health, and the prevalence of moisture-related
+      diseases.\"},{\"type\":\"predicate\",\"name\":\"attribute_-745890\",\"instructions\":\"Does
+      this document concern Changes in precipitation? Alterations in the amount, timing,
+      or intensity of rainfall and snowfall, affecting water availability, flood risk,
+      and drought conditions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-340920\",\"instructions\":\"Does
+      this document concern Changes in sea level? The increase in mean sea level resulting
+      from thermal expansion of seawater and melting ice, threatening coastal communities,
+      infrastructure, and freshwater resources.\"},{\"type\":\"predicate\",\"name\":\"attribute_-898071\",\"instructions\":\"Does
+      this document concern Changes in season length? Shifts in the duration of seasons,
+      including earlier spring onset and extended summers, with consequences for agriculture,
+      vector biology, and human health.\"},{\"type\":\"predicate\",\"name\":\"attribute_-859952\",\"instructions\":\"Does
+      this document concern Changes in temperature? Long-term shifts in average or
+      extreme temperature conditions, including warming trends, that affect human
+      health, ecosystems, and society.\"},{\"type\":\"predicate\",\"name\":\"attribute_-905460\",\"instructions\":\"Does
+      this document concern Changes in wind speed? Alterations in wind patterns and
+      velocity that can affect air quality, energy systems, and the spread of airborne
+      pathogens and pollutants.\"},{\"type\":\"predicate\",\"name\":\"attribute_-574948\",\"instructions\":\"Does
+      this document concern Climate variability? Climate variability refers to fluctuations
+      in climate conditions (temperature, precipitation, wind patterns, etc.) over
+      months, years, or decades around a longer-term average. Climate variability
+      is influenced by multiple climate drivers.\"},{\"type\":\"predicate\",\"name\":\"attribute_-368779\",\"instructions\":\"Does
+      this document concern Changes in inland water bodies? Climate-driven changes
+      in freshwater systems, including altered lake and river levels, reduced or increased
+      water availability, and changes in hydrological patterns that affect ecosystems,
+      livelihoods, and human health.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4023'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-531903","probability":0.98},{"type":"predicate","name":"attribute_-108987","probability":0.11},{"type":"predicate","name":"attribute_-676180","probability":0.0},{"type":"predicate","name":"attribute_-467148","probability":0.0},{"type":"predicate","name":"attribute_-745890","probability":0.05},{"type":"predicate","name":"attribute_-340920","probability":1.0},{"type":"predicate","name":"attribute_-898071","probability":0.0},{"type":"predicate","name":"attribute_-859952","probability":0.06},{"type":"predicate","name":"attribute_-905460","probability":0.0},{"type":"predicate","name":"attribute_-574948","probability":0.69},{"type":"predicate","name":"attribute_-368779","probability":0.09}],"usage":{"input_tokens":2201,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2201}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - d66caee3-a5af-4c72-a16a-0af6cca0e69e
+      content-length:
+      - '947'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:35 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1109.854'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '585'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - d66caee3-a5af-4c72-a16a-0af6cca0e69e
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-485524\",\"instructions\":\"Does
+      this document concern Agriculture, fishing, and forestry (Sector)? The sector
+      encompassing crop cultivation, livestock rearing, aquaculture, fishing, and
+      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-654420\",\"instructions\":\"Does
+      this document concern Buildings / housing (Sector)? The sector covering residential
+      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-775483\",\"instructions\":\"Does
+      this document concern Education (Sector)? The sector encompassing formal and
+      informal education systems, including schools, universities, and vocational
+      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-111689\",\"instructions\":\"Does
+      this document concern Energy and extractives (Sector)? The sector covering electricity
+      generation, fuel production, and resource extraction, including both fossil
+      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-487618\",\"instructions\":\"Does
+      this document concern Finance (Sector)? The sector encompassing banking, insurance,
+      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-508697\",\"instructions\":\"Does
+      this document concern Healthcare (Sector)? The sector providing medical care,
+      public health services, and health infrastructure, including hospitals, primary
+      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-333878\",\"instructions\":\"Does
+      this document concern Social protection (Sector)? The sector providing social
+      safety nets, welfare services, and support systems that protect vulnerable populations
+      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-473254\",\"instructions\":\"Does
+      this document concern Industry, trade, and services (Sector)? The sector encompassing
+      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-852229\",\"instructions\":\"Does
+      this document concern Information and communications technologies (Sector)?
+      The sector covering telecommunications, digital infrastructure, and information
+      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-63442\",\"instructions\":\"Does
+      this document concern Public administration (Sector)? The sector encompassing
+      government agencies, civil services, and public institutions responsible for
+      policy-making, regulation, and the delivery of public services in the context
+      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-970163\",\"instructions\":\"Does
+      this document concern Transportation (Sector)? The sector covering road, rail,
+      air, and maritime transport systems, including infrastructure, vehicles, and
+      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-834441\",\"instructions\":\"Does
+      this document concern Water, sanitation, and waste management (Sector)? The
+      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-127057\",\"instructions\":\"Does
+      this document concern Military (Sector)? The military sector is the part of
+      a country\u2019s economy and government responsible for producing, organizing,
+      and maintaining armed forces and defense capabilities, including personnel,
+      equipment, operations, and infrastrucutre.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4327'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-485524","probability":0.0},{"type":"predicate","name":"attribute_-654420","probability":0.17},{"type":"predicate","name":"attribute_-775483","probability":0.0},{"type":"predicate","name":"attribute_-111689","probability":0.01},{"type":"predicate","name":"attribute_-487618","probability":0.0},{"type":"predicate","name":"attribute_-508697","probability":0.0},{"type":"predicate","name":"attribute_-333878","probability":0.0},{"type":"predicate","name":"attribute_-473254","probability":0.0},{"type":"predicate","name":"attribute_-852229","probability":0.0},{"type":"predicate","name":"attribute_-63442","probability":0.26},{"type":"predicate","name":"attribute_-970163","probability":0.03},{"type":"predicate","name":"attribute_-834441","probability":0.11},{"type":"predicate","name":"attribute_-127057","probability":0.0}],"usage":{"input_tokens":2501,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2501}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 1894632c-444d-48f1-b76b-05e2ba2e7a02
+      content-length:
+      - '1077'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:37 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1516.657'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '821'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 1894632c-444d-48f1-b76b-05e2ba2e7a02
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-748064\",\"instructions\":\"Does
+      this document concern 1. Primary research? Original research studies that collect
+      and analyse data directly, as distinct from evidence syntheses that aggregate
+      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-555357\",\"instructions\":\"Does
+      this document concern 2. Evidence synthesis? Research whose own design is a
+      review or synthesis of existing studies or literature rather than the collection
+      of new primary data \u2014 spanning systematic reviews and their variants (scoping,
+      rapid, realist, umbrella, living, qualitative, mixed-methods), narrative reviews,
+      meta-analyses, evidence and gap maps, health technology assessments, and clinical
+      or public-health guidelines.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1699'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-748064","probability":1.0},{"type":"predicate","name":"attribute_-555357","probability":0.01}],"usage":{"input_tokens":615,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":615}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 7868a0c2-00fb-49c5-bb88-f437fcb987fe
+      content-length:
+      - '346'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:38 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '824.168'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '589'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 7868a0c2-00fb-49c5-bb88-f437fcb987fe
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-100116\",\"instructions\":\"Does
+      this document concern Descriptive / single-group designs? Study designs that
+      describe characteristics, frequency, or distribution of outcomes in a single
+      group without a comparison group or temporal manipulation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-569876\",\"instructions\":\"Does
+      this document concern Observational / single-group designs? Observational study
+      designs that track outcomes over time in a single group without a concurrent
+      comparison group, relying on temporal patterns to infer associations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-121778\",\"instructions\":\"Does
+      this document concern Observational / group comparison designs? Observational
+      study designs that compare health outcomes between two or more groups defined
+      by exposure status, without random allocation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-172716\",\"instructions\":\"Does
+      this document concern (Quasi-)Experimental / single-group designs? Experimental
+      study designs in which an intervention is applied to a single group without
+      a concurrent control group, limiting but not eliminating causal inference.\"},{\"type\":\"predicate\",\"name\":\"attribute_-126183\",\"instructions\":\"Does
+      this document concern (Quasi-)Experimental / group comparison designs? Experimental
+      study designs that compare outcomes between an intervention group and one or
+      more control or comparison groups, with or without randomisation.\"},{\"type\":\"predicate\",\"name\":\"attribute_-591308\",\"instructions\":\"Does
+      this document concern Qualitative designs? Study designs using qualitative data
+      collection and analysis to explore meanings, experiences, and contextual factors.\"},{\"type\":\"predicate\",\"name\":\"attribute_-232536\",\"instructions\":\"Does
+      this document concern Mixed-methods? A research design that integrates quantitative
+      and qualitative data collection and analysis within a single study, combining
+      the strengths of both approaches to address research questions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-819148\",\"instructions\":\"Does
+      this document concern Modelling / simulation? Study designs using mathematical,
+      statistical, or computational models to simulate real-world systems, project
+      future outcomes, or estimate impacts under defined scenarios.\"},{\"type\":\"predicate\",\"name\":\"attribute_-567373\",\"instructions\":\"Does
+      this document concern Z_Other study design? Primary research study designs not
+      captured by the specific categories of descriptive, observational, experimental,
+      qualitative, or modelling designs.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '3469'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-100116","probability":0.04},{"type":"predicate","name":"attribute_-569876","probability":0.05},{"type":"predicate","name":"attribute_-121778","probability":0.0},{"type":"predicate","name":"attribute_-172716","probability":0.0},{"type":"predicate","name":"attribute_-126183","probability":0.0},{"type":"predicate","name":"attribute_-591308","probability":0.0},{"type":"predicate","name":"attribute_-232536","probability":0.04},{"type":"predicate","name":"attribute_-819148","probability":1.0},{"type":"predicate","name":"attribute_-567373","probability":0.0}],"usage":{"input_tokens":1825,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1825}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 1ed707c0-ef0f-4caa-8909-330949773f72
+      content-length:
+      - '812'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:38 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '528.331'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '23'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 1ed707c0-ef0f-4caa-8909-330949773f72
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract Recent hurricanes highlight
+      shortcomings of flood resilience plans in Texas that can worsen with climate
+      change and rising seas. Combining vertical land motion (VLM) with sea\u2010level
+      rise (SLR) projections and storm surge scenarios for the years 2030, 2050, and
+      2100, we quantify the extent of flooding hazards. VLM rates are obtained from
+      GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B satellites. VLM
+      is resampled and projected on LIDAR topographic data, then multiple inundation
+      and flooding scenarios are modeled. By the year 2100, over 76 km 2 are projected
+      to subside below sea level. Subsidence increases the area of inundation over
+      SLR alone by up to 39%. Under the worst\u2010case composite scenario of an 8\u2010m
+      storm surge, subsidence, and the SLR RCP8.5, the total affected area is 1,156
+      km 2 . These models enable communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-878038\",\"instructions\":\"Does
+      this document concern 1. Mortality (Outcome)? The occurrence of death as a health
+      outcome, classified by cause, age group, and population to characterise the
+      fatal burden of disease.\"},{\"type\":\"predicate\",\"name\":\"attribute_-656988\",\"instructions\":\"Does
+      this document concern 2. Communicable, maternal, neonatal, and nutritional diseases?
+      The broad category of diseases caused by infectious agents or related to maternal,
+      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy.\"},{\"type\":\"predicate\",\"name\":\"attribute_-691208\",\"instructions\":\"Does
+      this document concern 3. Non-communicable diseases? Chronic, non-infectious
+      diseases of long duration including cardiovascular, respiratory, metabolic,
+      neurological, and neoplastic conditions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-754079\",\"instructions\":\"Does
+      this document concern 4. Injuries? Physical harm to the body resulting from
+      external causes, including unintentional injuries, self-harm, interpersonal
+      violence, and conflict.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '2013'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-878038","probability":0.0},{"type":"predicate","name":"attribute_-656988","probability":0.0},{"type":"predicate","name":"attribute_-691208","probability":0.0},{"type":"predicate","name":"attribute_-754079","probability":0.0}],"usage":{"input_tokens":950,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":950}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - aa0b3258-9ca6-4e44-ab37-8bf35c09c24d
+      content-length:
+      - '477'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:39 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '903.519'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '863'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - aa0b3258-9ca6-4e44-ab37-8bf35c09c24d
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-470818\",\"instructions\":\"Does
+      this document concern (Unspecified) fossil fuels? Fossil fuel use or combustion
+      where the specific fuel type is not identified, used when studies refer to fossil
+      fuels in general without distinguishing between coal, oil, or gas.\"},{\"type\":\"predicate\",\"name\":\"attribute_-886074\",\"instructions\":\"Does
+      this document concern Coal? A solid fossil fuel formed from ancient plant matter,
+      the most carbon-intensive energy source and a major contributor to greenhouse
+      gas emissions and air pollution.\"},{\"type\":\"predicate\",\"name\":\"attribute_-986752\",\"instructions\":\"Does
+      this document concern Natural gas? A fossil fuel composed primarily of methane,
+      used for heating, electricity generation, and industrial processes, with lower
+      CO\u2082 emissions than coal but significant methane leakage risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-253804\",\"instructions\":\"Does
+      this document concern Oil? A liquid fossil fuel refined into petroleum products
+      including petrol, diesel, and jet fuel, a major source of greenhouse gas emissions
+      from transport and industry.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1173'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-470818","probability":0.04},{"type":"predicate","name":"attribute_-886074","probability":0.0},{"type":"predicate","name":"attribute_-986752","probability":0.01},{"type":"predicate","name":"attribute_-253804","probability":0.01}],"usage":{"input_tokens":734,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":734}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - a330cf29-a7d1-463b-8089-815a9bccd347
+      content-length:
+      - '480'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:41 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1098.765'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '25'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - a330cf29-a7d1-463b-8089-815a9bccd347
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-248984\",\"instructions\":\"Does
+      this document concern (Unspecified) greenhouse gases? Atmospheric gases that
+      trap heat and contribute to the greenhouse effect, referred to collectively
+      without specifying the individual gas type.\"},{\"type\":\"predicate\",\"name\":\"attribute_-300660\",\"instructions\":\"Does
+      this document concern Carbon dioxide (CO\u2082)? The primary long-lived greenhouse
+      gas produced by fossil fuel combustion, deforestation, and industrial processes,
+      responsible for the majority of anthropogenic radiative forcing.\"},{\"type\":\"predicate\",\"name\":\"attribute_-469902\",\"instructions\":\"Does
+      this document concern Particulate matter (PM10) / fine particulate matter (PM2.5)
+      / black/organic carbon / sulfate/nitrate aerosols? Airborne particles of 10
+      or 2.5 micrometres or less in diameter. Fine particulate matter can include
+      components such as black carbon and sulfate aerosols, that affect both climate
+      and human health through respiratory and cardiovascular pathways.\"},{\"type\":\"predicate\",\"name\":\"attribute_-133149\",\"instructions\":\"Does
+      this document concern Fluorinated gases / hydrofluorocarbons / perfluorocarbons
+      / sulfur hexafluoride / nitrogen trifluoride? A group of potent synthetic greenhouse
+      gases used in industrial applications, refrigeration, and electronics manufacturing,
+      with very high global warming potentials and long atmospheric lifetimes.\"},{\"type\":\"predicate\",\"name\":\"attribute_-830724\",\"instructions\":\"Does
+      this document concern Methane (CH\u2084)? A potent short-lived greenhouse gas
+      emitted from livestock, rice cultivation, landfills, and fossil fuel extraction,
+      with a global warming potential far exceeding that of CO\u2082 over 20 years.\"},{\"type\":\"predicate\",\"name\":\"attribute_-377074\",\"instructions\":\"Does
+      this document concern Nitrous oxide (N\u2082O)? A greenhouse gas and ozone-depleting
+      substance emitted primarily from agricultural soils, livestock, and nitrogen
+      fertilisers, with a high global warming potential.\"},{\"type\":\"predicate\",\"name\":\"attribute_-780070\",\"instructions\":\"Does
+      this document concern Ozone-depleting substances / chlorofluorocarbons / hydrochlorofluorocarbons
+      / halons / carbon tetrachloride / methyl chloroform? Chemical compounds that
+      destroy stratospheric ozone and act as potent greenhouse gases, regulated under
+      the Montreal Protocol due to their combined climate and health impacts.\"},{\"type\":\"predicate\",\"name\":\"attribute_-965578\",\"instructions\":\"Does
+      this document concern Tropospheric ozone (O\u2083)? A short-lived climate pollutant
+      and air quality hazard formed by photochemical reactions between nitrogen oxides
+      and volatile organic compounds, harmful to respiratory health.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '2733'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-248984","probability":0.02},{"type":"predicate","name":"attribute_-300660","probability":0.06},{"type":"predicate","name":"attribute_-469902","probability":0.02},{"type":"predicate","name":"attribute_-133149","probability":0.01},{"type":"predicate","name":"attribute_-830724","probability":0.01},{"type":"predicate","name":"attribute_-377074","probability":0.04},{"type":"predicate","name":"attribute_-780070","probability":0.0},{"type":"predicate","name":"attribute_-965578","probability":0.04}],"usage":{"input_tokens":1577,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1577}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - ee1c0ec7-8c17-473e-a2ca-056be6f759b2
+      content-length:
+      - '750'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:42 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '997.513'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '27'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - ee1c0ec7-8c17-473e-a2ca-056be6f759b2
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-983797","instructions":"Does
+      this document concern Z_(Unspecified) extreme weather events? Extreme weather
+      events where the specific type is not identified, used when studies refer to
+      climate extremes without distinguishing between event types."},{"type":"predicate","name":"attribute_-719720","instructions":"Does
+      this document concern Droughts? Prolonged periods of water deficit, often driven
+      by abnormally low rainfall and/or increased evapotranspiration, resulting in
+      reduced soil moisture and water availability, with consequences including crop
+      and livestock losses, increased wildfire risk, and impacts on human health,
+      nutrition, and livelihoods."},{"type":"predicate","name":"attribute_-744533","instructions":"Does
+      this document concern Extreme cold? Episodes of abnormally low temperatures,
+      including cold snaps and blizzards, associated with increased risk of hypothermia,
+      cardiovascular events, and respiratory illness."},{"type":"predicate","name":"attribute_-936977","instructions":"Does
+      this document concern Extreme heat? Periods of abnormally high temperatures,
+      including heatwaves, that pose direct health risks such as heat exhaustion,
+      heat stroke, and excess mortality."},{"type":"predicate","name":"attribute_-336918","instructions":"Does
+      this document concern Floods? Temporary inundation of normally dry land caused
+      by excessive rainfall, river overflow, storm surges, coastal flooding, rapid
+      snowmelt, or other hydrological processes, including riverine, pluvial, coastal,
+      and flash floods, with direct and indirect consequences for human health, displacement,
+      infrastructure, livelihoods, and ecosystems."},{"type":"predicate","name":"attribute_-110166","instructions":"Does
+      this document concern Storms and severe wind? Intense meteorological events
+      including tropical cyclones, hurricanes, typhoons, and severe thunderstorms
+      or hailstorms, causing damage, flooding, and displacement."},{"type":"predicate","name":"attribute_-748786","instructions":"Does
+      this document concern Wildfires? Uncontrolled fires in natural vegetation, increasingly
+      associated with drought and heat, producing smoke and air pollution with severe
+      respiratory and cardiovascular health impacts."},{"type":"predicate","name":"attribute_-109761","instructions":"Does
+      this document concern Extreme precipitation? Unusually intense or prolonged
+      episodes of rainfall, snowfall, or other precipitation that exceed typical conditions
+      and can cause flooding, water-related hazards, disruption of essential services,
+      and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-397231","instructions":"Does
+      this document concern Extreme snow/ice events? Severe or unusual snow and ice
+      conditions, including heavy snowfall, blizzards, freezing rain, and ice storms,
+      that disrupt normal activities and can result in infrastructure damage, transport
+      disruption, injuries, and adverse impacts on human health, ecosystems, and livelihoods."},{"type":"predicate","name":"attribute_-635899","instructions":"Does
+      this document concern Sand and dust storms? Wind-driven events that mobilize
+      and transport airborne sand and dust particles, reducing air quality and visibility
+      and posing risks to human health, ecosystems, infrastructure, and livelihoods."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '3381'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-983797","probability":0.07},{"type":"predicate","name":"attribute_-719720","probability":0.17},{"type":"predicate","name":"attribute_-744533","probability":0.02},{"type":"predicate","name":"attribute_-936977","probability":0.01},{"type":"predicate","name":"attribute_-336918","probability":0.0},{"type":"predicate","name":"attribute_-110166","probability":0.01},{"type":"predicate","name":"attribute_-748786","probability":0.01},{"type":"predicate","name":"attribute_-109761","probability":0.03},{"type":"predicate","name":"attribute_-397231","probability":0.0},{"type":"predicate","name":"attribute_-635899","probability":0.03}],"usage":{"input_tokens":1919,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1919}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - a6d4f4fa-264f-4644-ab6d-f458a9047188
+      content-length:
+      - '883'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:43 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '789.292'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '825'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - a6d4f4fa-264f-4644-ab6d-f458a9047188
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-629327","instructions":"Does
+      this document concern Mitigation? Actions and strategies aimed at reducing or
+      preventing greenhouse gas emissions in order to limit the magnitude of future
+      climate change and its associated health and environmental impacts."},{"type":"predicate","name":"attribute_-449650","instructions":"Does
+      this document concern Adaptation? Adjustments in natural or human systems in
+      response to actual or anticipated climate change, intended to moderate harm
+      or exploit beneficial opportunities arising from climate variability."},{"type":"predicate","name":"attribute_-482575","instructions":"Does
+      this document concern Impact? The effects of climate change on natural and human
+      systems, including consequences for health, ecosystems, economies, and societies
+      resulting from climate variability and change."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '921'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-629327","probability":0.02},{"type":"predicate","name":"attribute_-449650","probability":0.16},{"type":"predicate","name":"attribute_-482575","probability":0.04}],"usage":{"input_tokens":544,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":544}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - ed108bec-f307-4fb7-b37c-adb1f851ae01
+      content-length:
+      - '414'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:44 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1224.074'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '827'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - ed108bec-f307-4fb7-b37c-adb1f851ae01
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-531903","instructions":"Does
+      this document concern (Unspecified) climate change? Climate change where the
+      specific driver or mechanism is not identified or distinguished, used when studies
+      refer to climate change in general terms."},{"type":"predicate","name":"attribute_-108987","instructions":"Does
+      this document concern (Unspecified) changes in weather? General changes in weather
+      patterns not attributed to a specific meteorological variable, used when studies
+      refer to weather variability in broad terms."},{"type":"predicate","name":"attribute_-676180","instructions":"Does
+      this document concern Changes in glacier / snow melt? Accelerated melting of
+      glaciers and snowpack due to rising temperatures, affecting freshwater supply,
+      sea levels, and downstream ecosystems."},{"type":"predicate","name":"attribute_-467148","instructions":"Does
+      this document concern Changes in humidity? Shifts in atmospheric moisture levels
+      that affect thermal comfort, respiratory health, and the prevalence of moisture-related
+      diseases."},{"type":"predicate","name":"attribute_-745890","instructions":"Does
+      this document concern Changes in precipitation? Alterations in the amount, timing,
+      or intensity of rainfall and snowfall, affecting water availability, flood risk,
+      and drought conditions."},{"type":"predicate","name":"attribute_-340920","instructions":"Does
+      this document concern Changes in sea level? The increase in mean sea level resulting
+      from thermal expansion of seawater and melting ice, threatening coastal communities,
+      infrastructure, and freshwater resources."},{"type":"predicate","name":"attribute_-898071","instructions":"Does
+      this document concern Changes in season length? Shifts in the duration of seasons,
+      including earlier spring onset and extended summers, with consequences for agriculture,
+      vector biology, and human health."},{"type":"predicate","name":"attribute_-859952","instructions":"Does
+      this document concern Changes in temperature? Long-term shifts in average or
+      extreme temperature conditions, including warming trends, that affect human
+      health, ecosystems, and society."},{"type":"predicate","name":"attribute_-905460","instructions":"Does
+      this document concern Changes in wind speed? Alterations in wind patterns and
+      velocity that can affect air quality, energy systems, and the spread of airborne
+      pathogens and pollutants."},{"type":"predicate","name":"attribute_-574948","instructions":"Does
+      this document concern Climate variability? Climate variability refers to fluctuations
+      in climate conditions (temperature, precipitation, wind patterns, etc.) over
+      months, years, or decades around a longer-term average. Climate variability
+      is influenced by multiple climate drivers."},{"type":"predicate","name":"attribute_-368779","instructions":"Does
+      this document concern Changes in inland water bodies? Climate-driven changes
+      in freshwater systems, including altered lake and river levels, reduced or increased
+      water availability, and changes in hydrological patterns that affect ecosystems,
+      livelihoods, and human health."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '3142'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-531903","probability":0.07},{"type":"refusal","name":"attribute_-108987"},{"type":"predicate","name":"attribute_-676180","probability":0.02},{"type":"predicate","name":"attribute_-467148","probability":0.01},{"type":"refusal","name":"attribute_-745890"},{"type":"refusal","name":"attribute_-340920"},{"type":"refusal","name":"attribute_-898071"},{"type":"predicate","name":"attribute_-859952","probability":0.01},{"type":"predicate","name":"attribute_-905460","probability":0.01},{"type":"predicate","name":"attribute_-574948","probability":0.07},{"type":"predicate","name":"attribute_-368779","probability":0.05}],"usage":{"input_tokens":1273,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":1273}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 5b09071b-71f3-4fb5-a26f-78380d85e7cc
+      content-length:
+      - '868'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:45 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '813.286'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '15'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 5b09071b-71f3-4fb5-a26f-78380d85e7cc
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-485524\",\"instructions\":\"Does
+      this document concern Agriculture, fishing, and forestry (Sector)? The sector
+      encompassing crop cultivation, livestock rearing, aquaculture, fishing, and
+      forest management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-654420\",\"instructions\":\"Does
+      this document concern Buildings / housing (Sector)? The sector covering residential
+      and commercial buildings, housing provision, and construction.\"},{\"type\":\"predicate\",\"name\":\"attribute_-775483\",\"instructions\":\"Does
+      this document concern Education (Sector)? The sector encompassing formal and
+      informal education systems, including schools, universities, and vocational
+      institutions.\"},{\"type\":\"predicate\",\"name\":\"attribute_-111689\",\"instructions\":\"Does
+      this document concern Energy and extractives (Sector)? The sector covering electricity
+      generation, fuel production, and resource extraction, including both fossil
+      fuel and renewable energy systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-487618\",\"instructions\":\"Does
+      this document concern Finance (Sector)? The sector encompassing banking, insurance,
+      investment, and financial services, including public and private finance mechanisms.\"},{\"type\":\"predicate\",\"name\":\"attribute_-508697\",\"instructions\":\"Does
+      this document concern Healthcare (Sector)? The sector providing medical care,
+      public health services, and health infrastructure, including hospitals, primary
+      care, and preventive health services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-333878\",\"instructions\":\"Does
+      this document concern Social protection (Sector)? The sector providing social
+      safety nets, welfare services, and support systems that protect vulnerable populations
+      from economic and social risks.\"},{\"type\":\"predicate\",\"name\":\"attribute_-473254\",\"instructions\":\"Does
+      this document concern Industry, trade, and services (Sector)? The sector encompassing
+      manufacturing, retail, wholesale trade, and commercial services.\"},{\"type\":\"predicate\",\"name\":\"attribute_-852229\",\"instructions\":\"Does
+      this document concern Information and communications technologies (Sector)?
+      The sector covering telecommunications, digital infrastructure, and information
+      technology, including hardware, software, and connectivity systems.\"},{\"type\":\"predicate\",\"name\":\"attribute_-63442\",\"instructions\":\"Does
+      this document concern Public administration (Sector)? The sector encompassing
+      government agencies, civil services, and public institutions responsible for
+      policy-making, regulation, and the delivery of public services in the context
+      of climate change.\"},{\"type\":\"predicate\",\"name\":\"attribute_-970163\",\"instructions\":\"Does
+      this document concern Transportation (Sector)? The sector covering road, rail,
+      air, and maritime transport systems, including infrastructure, vehicles, and
+      logistics operations.\"},{\"type\":\"predicate\",\"name\":\"attribute_-834441\",\"instructions\":\"Does
+      this document concern Water, sanitation, and waste management (Sector)? The
+      sector responsible for water supply, sewage treatment, and solid waste management.\"},{\"type\":\"predicate\",\"name\":\"attribute_-127057\",\"instructions\":\"Does
+      this document concern Military (Sector)? The military sector is the part of
+      a country\u2019s economy and government responsible for producing, organizing,
+      and maintaining armed forces and defense capabilities, including personnel,
+      equipment, operations, and infrastrucutre.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '3446'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-485524","probability":0.02},{"type":"refusal","name":"attribute_-654420"},{"type":"predicate","name":"attribute_-775483","probability":0.08},{"type":"predicate","name":"attribute_-111689","probability":0.05},{"type":"predicate","name":"attribute_-487618","probability":0.02},{"type":"predicate","name":"attribute_-508697","probability":0.02},{"type":"predicate","name":"attribute_-333878","probability":0.11},{"type":"predicate","name":"attribute_-473254","probability":0.11},{"type":"predicate","name":"attribute_-852229","probability":0.15},{"type":"predicate","name":"attribute_-63442","probability":0.05},{"type":"predicate","name":"attribute_-970163","probability":0.02},{"type":"predicate","name":"attribute_-834441","probability":0.12},{"type":"predicate","name":"attribute_-127057","probability":0.01}],"usage":{"input_tokens":2125,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":2125}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 617fedec-ba8c-4b9b-9850-a4d847d2f3ed
+      content-length:
+      - '1064'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:46 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1091.602'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '985'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 617fedec-ba8c-4b9b-9850-a4d847d2f3ed
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Abstract\",\"questions\":[{\"type\":\"predicate\",\"name\":\"attribute_-748064\",\"instructions\":\"Does
+      this document concern 1. Primary research? Original research studies that collect
+      and analyse data directly, as distinct from evidence syntheses that aggregate
+      findings from existing studies.\"},{\"type\":\"predicate\",\"name\":\"attribute_-555357\",\"instructions\":\"Does
+      this document concern 2. Evidence synthesis? Research whose own design is a
+      review or synthesis of existing studies or literature rather than the collection
+      of new primary data \u2014 spanning systematic reviews and their variants (scoping,
+      rapid, realist, umbrella, living, qualitative, mixed-methods), narrative reviews,
+      meta-analyses, evidence and gap maps, health technology assessments, and clinical
+      or public-health guidelines.\"}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '818'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"predicate","name":"attribute_-748064","probability":0.07},{"type":"predicate","name":"attribute_-555357","probability":0.01}],"usage":{"input_tokens":407,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":407}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - a0400daa-755a-4e9a-85aa-1c39c2004484
+      content-length:
+      - '347'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:47 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '790.305'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '987'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - a0400daa-755a-4e9a-85aa-1c39c2004484
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"Abstract","questions":[{"type":"predicate","name":"attribute_-878038","instructions":"Does
+      this document concern 1. Mortality (Outcome)? The occurrence of death as a health
+      outcome, classified by cause, age group, and population to characterise the
+      fatal burden of disease."},{"type":"predicate","name":"attribute_-656988","instructions":"Does
+      this document concern 2. Communicable, maternal, neonatal, and nutritional diseases?
+      The broad category of diseases caused by infectious agents or related to maternal,
+      neonatal, and nutritional conditions, as defined in the GBD cause hierarchy."},{"type":"predicate","name":"attribute_-691208","instructions":"Does
+      this document concern 3. Non-communicable diseases? Chronic, non-infectious
+      diseases of long duration including cardiovascular, respiratory, metabolic,
+      neurological, and neoplastic conditions."},{"type":"predicate","name":"attribute_-754079","instructions":"Does
+      this document concern 4. Injuries? Physical harm to the body resulting from
+      external causes, including unintentional injuries, self-harm, interpersonal
+      violence, and conflict."}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1132'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"refusal","name":"attribute_-878038"},{"type":"refusal","name":"attribute_-656988"},{"type":"predicate","name":"attribute_-691208","probability":0.0},{"type":"predicate","name":"attribute_-754079","probability":0.0}],"usage":{"input_tokens":367,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":367}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - c66ddf09-b215-4689-8989-ff0031db92b6
+      content-length:
+      - '437'
+      content-type:
+      - application/json
+      date:
+      - Fri, 11 Dec 2026 07:10:48 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '1024.920'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '991'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - c66ddf09-b215-4689-8989-ff0031db92b6
+    status:
+      code: 200
+      message: OK
+version: 1
