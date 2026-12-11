@@ -16,10 +16,7 @@ exclude-newer-span = "P5D"
 
 [manifest]
 constraints = [{ name = "virtualenv", specifier = ">=21.14.12" }]
-excludes = [
-    { package = { name = "fastembed" }, dependencies = ["pillow"] },
-    "ecdsa",
-]
+excludes = ["ecdsa"]
 
 [[package]]
 name = "aiohappyeyeballs"
@@ -696,7 +693,7 @@ requires-dist = [
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "litellm", specifier = ">=1.104.3" },
     { name = "loguru", specifier = ">=0.7.3" },
-    { name = "marker-pdf", marker = "extra == 'parsers'", specifier = ">=1.9.1" },
+    { name = "marker-pdf", marker = "extra == 'parsers'", specifier = ">=2.2.1" },
     { name = "nltk", marker = "extra == 'lang-quality'", specifier = ">=3.9.1" },
     { name = "openai", specifier = ">=1.0.0" },
     { name = "pdfminer-six", specifier = ">=20221105" },
@@ -843,6 +840,7 @@ dependencies = [
     { name = "mmh3" },
     { name = "numpy" },
     { name = "onnxruntime" },
+    { name = "pillow" },
     { name = "py-rust-stemmers" },
     { name = "requests" },
     { name = "tokenizers" },

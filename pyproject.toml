@@ -84,7 +84,7 @@ lang-quality = [
     "nltk>=3.9.1",
 ]
 parsers = [
-    "marker-pdf>=1.9.1",
+    "marker-pdf>=2.2.1",
     "pypandoc>=1.15",
 ]
 semantic = [
@@ -240,9 +240,6 @@ constraint-dependencies = [
 ]
 exclude-dependencies = [
     "ecdsa", # Required until https://github.com/mpdavis/python-jose/issues/390 is resolved
-    # fastembed 0.8 asks for pillow>=11 on Python 3.13. Text embeddings do not use
-    # Pillow; drop that edge so marker-pdf (and our direct pillow dep) choose the version.
-    {dependencies = ["pillow"], package = {name = "fastembed"}},
 ]
 exclude-newer = "P5D"
 no-binary-package = ["destiny-deet"]
