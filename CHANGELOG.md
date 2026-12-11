@@ -2,6 +2,65 @@
 
 <!-- version list -->
 
+## v0.5.0-dev.12 (2026-12-11)
+
+### Chores
+
+- Group mypy overrides into optional extras and untyped dependencies
+  ([`7ddc536`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/7ddc536cc9f64090f937be4ae728a830e054df3d))
+
+- Keep dependency-group floors at their locked versions
+  ([`913ced8`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/913ced8459642a78432cc5087f4ad0f35bddd8d8))
+
+- Remove dead destiny_utils
+  ([`25ce7e8`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/25ce7e82b0912bdb96a6debedd14e7546f16d7a4))
+
+- **deps**: Lock file maintenance
+  ([`9440508`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/9440508e89ccf9c1c010e50df3c810d7ead3aa66))
+
+- **deps**: Update astral-sh/setup-uv action to v10.4.2
+  ([`52ff6ee`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/52ff6eef1536da65b8d0bb919173ec8d1840989f))
+
+- **deps**: Update sklearn floor from to 1.8
+  ([`7ab53f0`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/7ab53f02a5de5e3023c0b90eae9af91ff983353b))
+
+### Code Style
+
+- Satisfy newer ruff rules in the vocabulary extractor
+  ([`b0fc4fc`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/b0fc4fc84200e4c142831e9a1561ccad76eb4ee0))
+
+### Continuous Integration
+
+- Lint without the parsers extra
+  ([`b61dd83`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/b61dd837fa3a0c83e7ff659b2e40bc98fc540605))
+
+- Share one uv setup across workflows
+  ([`67617fc`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/67617fc657d4d2d20e5f0a66f18bd8a932d15848))
+
+- Test and type-check at the lowest-direct resolution
+  ([`526b7d0`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/526b7d03d914a2e7ccfcac698a6b91b483459876))
+
+### Features
+
+- Require marker-pdf 2.2.1, which no longer depends on torch, and cleanup pillow-related workarounds
+  ([`29a2317`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/29a23176a0155fa4060dd38a03e565273e41a7cf))
+
+- Support python3.14 now that pillow wheel availability is solved by marker no longer pinning pillow
+  10
+  ([`58b8413`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/58b84131c783ad448bb3df5fd019f2f9578f7f66))
+
+### Testing
+
+- Drop the CI branch switch for a test file that does not exist
+  ([`ff6eb1a`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/ff6eb1a12edc70f7d51e77b9ace2316ae6a7bbe0))
+
+- Re-record test casettes
+  ([`6b36807`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/6b3680777418803a14e958c7723756aa78e93f39))
+
+- Type the shared litellm error kwargs
+  ([`6940139`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/6940139d5ca57ec8160df2fa360e3a18d35742eb))
+
+
 ## v0.5.0-dev.11 (2026-12-04)
 
 ### Bug Fixes
