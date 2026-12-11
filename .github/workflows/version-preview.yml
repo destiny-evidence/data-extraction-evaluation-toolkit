@@ -25,9 +25,9 @@ jobs:
       - name: merge pr commits for preview
         run: git merge --no-ff origin/${{ github.head_ref }} --no-edit
 
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          resolution-strategy: "lowest"
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+
       - name: get version preview
         id: preview
         run: |
