@@ -5202,6 +5202,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deet.extractors.base_extractor.DataExtractionConfig.litellm_model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        litellm_model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#deet.extractors.base_extractor.DataExtractionConfig.max_consecutive_failures" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7436,6 +7447,17 @@
   
     <nav class="md-nav" aria-label="DataExtractionSettings">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deet.settings.DataExtractionSettings.credentials_for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        credentials_for
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#deet.settings.DataExtractionSettings.dump_to_env" class="md-nav__link">
@@ -12882,6 +12904,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deet.extractors.base_extractor.DataExtractionConfig.litellm_model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        litellm_model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#deet.extractors.base_extractor.DataExtractionConfig.max_consecutive_failures" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -15116,6 +15149,17 @@
   
     <nav class="md-nav" aria-label="DataExtractionSettings">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deet.settings.DataExtractionSettings.credentials_for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        credentials_for
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#deet.settings.DataExtractionSettings.dump_to_env" class="md-nav__link">
@@ -17984,6 +18028,16 @@ This can change if the <code>AttributeType</code> of the <code>attribute</code> 
             </li>
         </ul>
 
+        <p>Validators:</p>
+        <ul>
+            <li>
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;handle_output_data_input&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-validator&quot;&gt;&lt;code&gt;pydantic-validator&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;deet.data_models.base.GoldStandardAnnotation.handle_output_data_input&lt;/code&gt;)" href="#deet.data_models.base.GoldStandardAnnotation.handle_output_data_input">handle_output_data_input</a></code>
+            </li>
+        </ul>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/data_models/base.py</code></summary>
@@ -18184,7 +18238,7 @@ This can change if the <code>AttributeType</code> of the <code>attribute</code> 
             <code class="highlight language-python"><span class="n">handle_output_data_input</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></code>
 
   <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-classmethod"><code>classmethod</code></small>
+      <small class="doc doc-label doc-label-pydantic-validator"><code>pydantic-validator</code></small>
   </span>
 
 </h5>
@@ -19855,6 +19909,23 @@ linking to a gold standard annotations document with references.</p>
             </li>
         </ul>
 
+        <p>Validators:</p>
+        <ul>
+            <li>
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;validate_linking_complete&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-validator&quot;&gt;&lt;code&gt;pydantic-validator&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;deet.data_models.documents.Document.validate_linking_complete&lt;/code&gt;)" href="#deet.data_models.documents.Document.validate_linking_complete">validate_linking_complete</a></code>
+            </li>
+            <li>
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;validate_final&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-validator&quot;&gt;&lt;code&gt;pydantic-validator&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;deet.data_models.documents.Document.validate_final&lt;/code&gt;)" href="#deet.data_models.documents.Document.validate_final">validate_final</a></code>
+            </li>
+        </ul>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/data_models/documents.py</code></summary>
@@ -21000,6 +21071,10 @@ of how destiny encodes the first_author field.</p>
 <h5 id="deet.data_models.documents.Document.validate_final" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">validate_final</span><span class="p">()</span></code>
 
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-pydantic-validator"><code>pydantic-validator</code></small>
+  </span>
+
 </h5>
 
 
@@ -21058,6 +21133,10 @@ of how destiny encodes the first_author field.</p>
 
 <h5 id="deet.data_models.documents.Document.validate_linking_complete" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">validate_linking_complete</span><span class="p">()</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-pydantic-validator"><code>pydantic-validator</code></small>
+  </span>
 
 </h5>
 
@@ -23690,6 +23769,20 @@ camelCase EPPI JSON fields to snake_case Python fields.</p>
         <p>Validators:</p>
         <ul>
             <li>
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;validate_linking_complete&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-validator&quot;&gt;&lt;code&gt;pydantic-validator&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;deet.data_models.eppi.EppiDocument.validate_linking_complete&lt;/code&gt;)" href="#deet.data_models.documents.Document.validate_linking_complete">validate_linking_complete</a></code>
+            </li>
+            <li>
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;validate_final&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-validator&quot;&gt;&lt;code&gt;pydantic-validator&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;deet.data_models.eppi.EppiDocument.validate_final&lt;/code&gt;)" href="#deet.data_models.documents.Document.validate_final">validate_final</a></code>
+            </li>
+            <li>
               <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;empty_year_string_to_none&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;value&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
@@ -24345,6 +24438,16 @@ the extracted information relates to.</p>
             </li>
         </ul>
 
+        <p>Validators:</p>
+        <ul>
+            <li>
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;handle_output_data_input&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-validator&quot;&gt;&lt;code&gt;pydantic-validator&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;deet.data_models.eppi.EppiGoldStandardAnnotation.handle_output_data_input&lt;/code&gt;)" href="#deet.data_models.base.GoldStandardAnnotation.handle_output_data_input">handle_output_data_input</a></code>
+            </li>
+        </ul>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/data_models/eppi.py</code></summary>
@@ -45981,7 +46084,13 @@ traceback.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">603</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">597</span>
+<span class="normal">598</span>
+<span class="normal">599</span>
+<span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
 <span class="normal">604</span>
 <span class="normal">605</span>
 <span class="normal">606</span>
@@ -46347,13 +46456,7 @@ traceback.</p>
 <span class="normal">966</span>
 <span class="normal">967</span>
 <span class="normal">968</span>
-<span class="normal">969</span>
-<span class="normal">970</span>
-<span class="normal">971</span>
-<span class="normal">972</span>
-<span class="normal">973</span>
-<span class="normal">974</span>
-<span class="normal">975</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">BaseDataExtractor</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+<span class="normal">969</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">BaseDataExtractor</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Abstract Base Class defining common methods for data extractors."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -46758,14 +46861,14 @@ traceback.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">606</span>
-<span class="normal">607</span>
-<span class="normal">608</span>
-<span class="normal">609</span>
-<span class="normal">610</span>
-<span class="normal">611</span>
-<span class="normal">612</span>
-<span class="normal">613</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">600</span>
+<span class="normal">601</span>
+<span class="normal">602</span>
+<span class="normal">603</span>
+<span class="normal">604</span>
+<span class="normal">605</span>
+<span class="normal">606</span>
+<span class="normal">607</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">config</span><span class="p">:</span> <span class="n">DataExtractionConfig</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">DataExtractionSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -46964,7 +47067,13 @@ Required if payload not set.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">923</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">917</span>
+<span class="normal">918</span>
+<span class="normal">919</span>
+<span class="normal">920</span>
+<span class="normal">921</span>
+<span class="normal">922</span>
+<span class="normal">923</span>
 <span class="normal">924</span>
 <span class="normal">925</span>
 <span class="normal">926</span>
@@ -46991,13 +47100,7 @@ Required if payload not set.</p>
 <span class="normal">947</span>
 <span class="normal">948</span>
 <span class="normal">949</span>
-<span class="normal">950</span>
-<span class="normal">951</span>
-<span class="normal">952</span>
-<span class="normal">953</span>
-<span class="normal">954</span>
-<span class="normal">955</span>
-<span class="normal">956</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
+<span class="normal">950</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@abstractmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">extract_from_document</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">attributes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Attribute</span><span class="p">],</span>
@@ -47270,7 +47373,13 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">734</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">728</span>
+<span class="normal">729</span>
+<span class="normal">730</span>
+<span class="normal">731</span>
+<span class="normal">732</span>
+<span class="normal">733</span>
+<span class="normal">734</span>
 <span class="normal">735</span>
 <span class="normal">736</span>
 <span class="normal">737</span>
@@ -47341,13 +47450,7 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 <span class="normal">802</span>
 <span class="normal">803</span>
 <span class="normal">804</span>
-<span class="normal">805</span>
-<span class="normal">806</span>
-<span class="normal">807</span>
-<span class="normal">808</span>
-<span class="normal">809</span>
-<span class="normal">810</span>
-<span class="normal">811</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_from_documents</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913, PLR0917</span>
+<span class="normal">805</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_from_documents</span><span class="p">(</span>  <span class="c1"># noqa: PLR0913, PLR0917</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">attributes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Attribute</span><span class="p">],</span>
     <span class="n">documents</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Document</span><span class="p">],</span>
@@ -47473,7 +47576,7 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
                 (<code><a class="autorefs autorefs-internal" title="&lt;code&gt;ExtractionMethod&lt;/code&gt; (&lt;code&gt;deet.extractors.base_extractor.ExtractionMethod&lt;/code&gt;)" href="#deet.extractors.base_extractor.ExtractionMethod">ExtractionMethod</a></code>)
             </li>
             <li>
-              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;provider&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;LLMProvider&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;AZURE&lt;/span&gt;&lt;/code&gt;
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;provider&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;LLMProvider&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;.&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;AZURE_AI&lt;/span&gt;&lt;/code&gt;
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
@@ -47664,7 +47767,23 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">143</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
 <span class="normal">144</span>
 <span class="normal">145</span>
 <span class="normal">146</span>
@@ -47871,13 +47990,7 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 <span class="normal">347</span>
 <span class="normal">348</span>
 <span class="normal">349</span>
-<span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DataExtractionConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="normal">350</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DataExtractionConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Configuration for data extraction tasks."""</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">()</span>
@@ -47889,8 +48002,14 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
     <span class="c1"># LLM</span>
     <span class="n">provider</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="n">LLMProvider</span><span class="p">,</span> <span class="n">UI</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Choose from a list of supported LLM providers."</span><span class="p">)</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"LLM Provider"</span><span class="p">)</span>
+        <span class="n">LLMProvider</span><span class="p">,</span>
+        <span class="n">UI</span><span class="p">(</span>
+            <span class="n">help</span><span class="o">=</span><span class="p">(</span>
+                <span class="s2">"Choose from a list of supported LLM providers: azure_ai for Azure"</span>
+                <span class="s2">" AI Foundry, azure for classic Azure OpenAI resources."</span>
+            <span class="p">)</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE_AI</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"LLM Provider"</span><span class="p">)</span>
     <span class="n">max_workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
         <span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -48066,14 +48185,18 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
         <span class="n">description</span><span class="o">=</span><span class="s2">"Path to json file mapping vocabulary concepts to column IDs"</span><span class="p">,</span>
     <span class="p">)</span>
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">litellm_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Model string passed to litellm: the provider prefix and the model name."""</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span>
+
     <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">populate_max_context_tokens_from_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"DataExtractionConfig"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Populate max_context_tokens from model when not set."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_context_tokens</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="bp">self</span>
-        <span class="n">model_str</span> <span class="o">=</span> <span class="n">_model_string_for_tokenisation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">inferred</span> <span class="o">=</span> <span class="n">get_model_max_tokens</span><span class="p">(</span><span class="n">model_str</span><span class="p">)</span>
+            <span class="n">inferred</span> <span class="o">=</span> <span class="n">get_model_max_tokens</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">litellm_model</span><span class="p">)</span>
         <span class="k">except</span> <span class="n">LitellmModelNotMappedError</span><span class="p">:</span>
             <span class="n">inferred</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">inferred</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -48283,6 +48406,28 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
 
 
+<h5 id="deet.extractors.base_extractor.DataExtractionConfig.litellm_model" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">litellm_model</span></code>
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+</h5>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Model string passed to litellm: the provider prefix and the model name.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h5 id="deet.extractors.base_extractor.DataExtractionConfig.max_consecutive_failures" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">max_consecutive_failures</span> <span class="o">=</span> <span class="n">DEFAULT_MAX_CONSECUTIVE_FAILURES</span></code>
 
@@ -48438,7 +48583,7 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
 
 <h5 id="deet.extractors.base_extractor.DataExtractionConfig.provider" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">provider</span> <span class="o">=</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span></code>
+            <code class="highlight language-python"><span class="n">provider</span> <span class="o">=</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE_AI</span></code>
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
@@ -48610,14 +48755,14 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">349</span>
-<span class="normal">350</span>
-<span class="normal">351</span>
-<span class="normal">352</span>
-<span class="normal">353</span>
-<span class="normal">354</span>
-<span class="normal">355</span>
-<span class="normal">356</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">343</span>
+<span class="normal">344</span>
+<span class="normal">345</span>
+<span class="normal">346</span>
+<span class="normal">347</span>
+<span class="normal">348</span>
+<span class="normal">349</span>
+<span class="normal">350</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_yaml</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"DataExtractionConfig"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Load config object from a yaml file."""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -48651,7 +48796,12 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">332</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">327</span>
+<span class="normal">328</span>
+<span class="normal">329</span>
+<span class="normal">330</span>
+<span class="normal">331</span>
+<span class="normal">332</span>
 <span class="normal">333</span>
 <span class="normal">334</span>
 <span class="normal">335</span>
@@ -48660,20 +48810,13 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 <span class="normal">338</span>
 <span class="normal">339</span>
 <span class="normal">340</span>
-<span class="normal">341</span>
-<span class="normal">342</span>
-<span class="normal">343</span>
-<span class="normal">344</span>
-<span class="normal">345</span>
-<span class="normal">346</span>
-<span class="normal">347</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+<span class="normal">341</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">populate_max_context_tokens_from_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"DataExtractionConfig"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Populate max_context_tokens from model when not set."""</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_context_tokens</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="bp">self</span>
-    <span class="n">model_str</span> <span class="o">=</span> <span class="n">_model_string_for_tokenisation</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">inferred</span> <span class="o">=</span> <span class="n">get_model_max_tokens</span><span class="p">(</span><span class="n">model_str</span><span class="p">)</span>
+        <span class="n">inferred</span> <span class="o">=</span> <span class="n">get_model_max_tokens</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">litellm_model</span><span class="p">)</span>
     <span class="k">except</span> <span class="n">LitellmModelNotMappedError</span><span class="p">:</span>
         <span class="n">inferred</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="n">inferred</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -48724,13 +48867,13 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">131</span>
-<span class="normal">132</span>
-<span class="normal">133</span>
-<span class="normal">134</span>
-<span class="normal">135</span>
-<span class="normal">136</span>
-<span class="normal">137</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ExtractionMethod</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ExtractionMethod</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Supported extraction methods, with each mapping to a data extractor."""</span>
 
     <span class="n">LLM</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
@@ -48829,7 +48972,23 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 84</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
 <span class="normal"> 85</span>
 <span class="normal"> 86</span>
 <span class="normal"> 87</span>
@@ -48857,23 +49016,7 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 <span class="normal">109</span>
 <span class="normal">110</span>
 <span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">PromptConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="normal">112</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">PromptConfig</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Configuration for prompts used in data extraction."""</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">()</span>
@@ -48997,19 +49140,19 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">104</span>
-<span class="normal">105</span>
-<span class="normal">106</span>
-<span class="normal">107</span>
-<span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"decision_question_template"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"decision_question_template"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
 <span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">check_decision_question_template</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Check the template is valid and uses only $label and $prompt."""</span>
@@ -49048,17 +49191,17 @@ or (<code>NoDocumentsExtractedError</code>) when no document succeeded.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/base_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span>
-<span class="normal">126</span>
-<span class="normal">127</span>
-<span class="normal">128</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">load_system_prompt_file</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"PromptConfig"</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Load system prompt from file if Path provided."""</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">system_prompt</span><span class="p">,</span> <span class="n">Path</span><span class="p">):</span>
@@ -52907,13 +53050,7 @@ customizable prompts.</p>
 <span class="normal">855</span>
 <span class="normal">856</span>
 <span class="normal">857</span>
-<span class="normal">858</span>
-<span class="normal">859</span>
-<span class="normal">860</span>
-<span class="normal">861</span>
-<span class="normal">862</span>
-<span class="normal">863</span>
-<span class="normal">864</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LLMDataExtractor</span><span class="p">(</span><span class="n">BaseDataExtractor</span><span class="p">):</span>
+<span class="normal">858</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LLMDataExtractor</span><span class="p">(</span><span class="n">BaseDataExtractor</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Generalisable module for LLM-based data extraction from documents.</span>
 
@@ -52947,24 +53084,18 @@ customizable prompts.</p>
             <span class="n">settings</span> <span class="o">=</span> <span class="n">get_settings</span><span class="p">()</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">custom_system_prompt_file</span> <span class="o">=</span> <span class="n">custom_system_prompt_file</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="o">==</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"azure/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">llm_api_key</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">azure_api_key</span><span class="o">.</span><span class="n">get_secret_value</span><span class="p">()</span>  <span class="c1"># type: ignore[union-attr]</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">azure_api_base</span><span class="o">.</span><span class="n">get_secret_value</span><span class="p">()</span>  <span class="c1"># type: ignore[union-attr]</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="o">==</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">OLLAMA</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ollama/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">llm_api_key</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">error_message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Unsupported LLM provider: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span><span class="si">}</span><span class="s2">"</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">litellm_model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">llm_api_key</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">credentials_for</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">decision_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">decision_api_base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">decision_model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">:</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">,</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE_AI</span><span class="p">}</span>
+                <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="ow">is</span> <span class="kc">None</span>
+            <span class="p">):</span>
                 <span class="n">error_message</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="s2">"decision_model requires the Azure provider, got"</span>
+                    <span class="s2">"decision_model requires the azure or azure_ai provider, got"</span>
                     <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
@@ -53896,13 +54027,7 @@ sys prompt file. Defaults to None.</p>
 <span class="normal">136</span>
 <span class="normal">137</span>
 <span class="normal">138</span>
-<span class="normal">139</span>
-<span class="normal">140</span>
-<span class="normal">141</span>
-<span class="normal">142</span>
-<span class="normal">143</span>
-<span class="normal">144</span>
-<span class="normal">145</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+<span class="normal">139</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">config</span><span class="p">:</span> <span class="n">DataExtractionConfig</span><span class="p">,</span>
     <span class="n">settings</span><span class="p">:</span> <span class="n">DataExtractionSettings</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -53927,24 +54052,18 @@ sys prompt file. Defaults to None.</p>
         <span class="n">settings</span> <span class="o">=</span> <span class="n">get_settings</span><span class="p">()</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">settings</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">custom_system_prompt_file</span> <span class="o">=</span> <span class="n">custom_system_prompt_file</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="o">==</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"azure/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">llm_api_key</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">azure_api_key</span><span class="o">.</span><span class="n">get_secret_value</span><span class="p">()</span>  <span class="c1"># type: ignore[union-attr]</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">azure_api_base</span><span class="o">.</span><span class="n">get_secret_value</span><span class="p">()</span>  <span class="c1"># type: ignore[union-attr]</span>
-    <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="o">==</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">OLLAMA</span><span class="p">:</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ollama/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">llm_api_key</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">error_message</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Unsupported LLM provider: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span><span class="si">}</span><span class="s2">"</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">litellm_model</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">llm_api_key</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="o">=</span> <span class="n">settings</span><span class="o">.</span><span class="n">credentials_for</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span><span class="p">)</span>
 
     <span class="bp">self</span><span class="o">.</span><span class="n">decision_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">decision_api_base</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">decision_model</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">,</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE_AI</span><span class="p">}</span>
+            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_base</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="p">):</span>
             <span class="n">error_message</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="s2">"decision_model requires the Azure provider, got"</span>
+                <span class="s2">"decision_model requires the azure or azure_ai provider, got"</span>
                 <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">provider</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
@@ -54176,7 +54295,13 @@ Required if payload not set.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/extractors/llm_data_extractor.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">147</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
 <span class="normal">148</span>
 <span class="normal">149</span>
 <span class="normal">150</span>
@@ -54212,13 +54337,7 @@ Required if payload not set.</p>
 <span class="normal">180</span>
 <span class="normal">181</span>
 <span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
-<span class="normal">185</span>
-<span class="normal">186</span>
-<span class="normal">187</span>
-<span class="normal">188</span>
-<span class="normal">189</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_from_document</span><span class="p">(</span>
+<span class="normal">183</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">extract_from_document</span><span class="p">(</span>
     <span class="bp">self</span><span class="p">,</span>
     <span class="n">attributes</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Attribute</span><span class="p">],</span>
     <span class="n">filter_attribute_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -70892,26 +71011,7 @@ are forbidden to help catch configuration drift early.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/settings.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 58</span>
-<span class="normal"> 59</span>
-<span class="normal"> 60</span>
-<span class="normal"> 61</span>
-<span class="normal"> 62</span>
-<span class="normal"> 63</span>
-<span class="normal"> 64</span>
-<span class="normal"> 65</span>
-<span class="normal"> 66</span>
-<span class="normal"> 67</span>
-<span class="normal"> 68</span>
-<span class="normal"> 69</span>
-<span class="normal"> 70</span>
-<span class="normal"> 71</span>
-<span class="normal"> 72</span>
-<span class="normal"> 73</span>
-<span class="normal"> 74</span>
-<span class="normal"> 75</span>
-<span class="normal"> 76</span>
-<span class="normal"> 77</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 77</span>
 <span class="normal"> 78</span>
 <span class="normal"> 79</span>
 <span class="normal"> 80</span>
@@ -70959,7 +71059,113 @@ are forbidden to help catch configuration drift early.</p>
 <span class="normal">122</span>
 <span class="normal">123</span>
 <span class="normal">124</span>
-<span class="normal">125</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DataExtractionSettings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span>
+<span class="normal">146</span>
+<span class="normal">147</span>
+<span class="normal">148</span>
+<span class="normal">149</span>
+<span class="normal">150</span>
+<span class="normal">151</span>
+<span class="normal">152</span>
+<span class="normal">153</span>
+<span class="normal">154</span>
+<span class="normal">155</span>
+<span class="normal">156</span>
+<span class="normal">157</span>
+<span class="normal">158</span>
+<span class="normal">159</span>
+<span class="normal">160</span>
+<span class="normal">161</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span>
+<span class="normal">165</span>
+<span class="normal">166</span>
+<span class="normal">167</span>
+<span class="normal">168</span>
+<span class="normal">169</span>
+<span class="normal">170</span>
+<span class="normal">171</span>
+<span class="normal">172</span>
+<span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DataExtractionSettings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">    Settings model for data extraction behavior and provider credentials.</span>
 
@@ -70987,15 +71193,61 @@ are forbidden to help catch configuration drift early.</p>
     <span class="p">)</span>
 
     <span class="c1"># Provider credentials / settings (secrets redacted)</span>
-    <span class="n">azure_api_key</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">UI</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Press enter to leave this unchanged"</span><span class="p">)</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+    <span class="n">azure_api_key</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">description</span><span class="o">=</span><span class="s2">"Azure OpenAI API key if using Azure provider."</span><span class="p">,</span>
     <span class="p">)</span>
-    <span class="n">azure_api_base</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+    <span class="n">azure_api_base</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Base URL for azure openAI."</span>
+    <span class="p">)</span>
+    <span class="n">azure_ai_api_key</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">UI</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Press enter to leave this unchanged"</span><span class="p">)</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Base URL for azure openAI."</span><span class="p">)</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"Azure AI Foundry API key if using the azure_ai provider;"</span>
+            <span class="s2">" AZURE_API_KEY is used when unset."</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">azure_ai_api_base</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">UI</span><span class="p">(</span><span class="n">help</span><span class="o">=</span><span class="s2">"Press enter to leave this unchanged"</span><span class="p">)</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="s2">"Base URL of the Azure AI Foundry resource; AZURE_API_BASE is used"</span>
+            <span class="s2">" when unset."</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">openai_api_key</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"OpenAI API key if using OpenAI provider."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">openai_api_base</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Base URL of an OpenAI-compatible server."</span>
+    <span class="p">)</span>
+    <span class="n">huggingface_api_key</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Hugging Face API token if using Hugging Face provider."</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">huggingface_api_base</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Base URL of a Hugging Face Inference Endpoint."</span>
+    <span class="p">)</span>
+    <span class="n">anthropic_api_key</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Anthropic API key if using the anthropic provider."</span>
+    <span class="p">)</span>
+    <span class="n">anthropic_api_base</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Base URL of the Anthropic API; </span><span class="si">{</span><span class="n">ANTHROPIC_DEFAULT_API_BASE</span><span class="si">}</span><span class="s2"> if unset."</span>
+        <span class="p">),</span>
+    <span class="p">)</span>
+    <span class="n">ollama_api_key</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"API key for an Ollama server that requires one."</span>
+    <span class="p">)</span>
+    <span class="n">ollama_api_base</span><span class="p">:</span> <span class="n">SecretStr</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Ollama server URL; litellm uses http://localhost:11434 if unset."</span><span class="p">,</span>
+    <span class="p">)</span>
 
     <span class="c1"># disk cache folder</span>
     <span class="n">base_disk_cache_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
@@ -71008,6 +71260,47 @@ are forbidden to help catch configuration drift early.</p>
     <span class="c1"># (requires import and install of nltk, which may not</span>
     <span class="c1"># be required.)</span>
     <span class="n">enforce_language_quality_check</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">credentials_for</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">LLMProvider</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the provider's API key and base; raise if a required one is unset."""</span>
+        <span class="k">match</span> <span class="n">provider</span><span class="p">:</span>
+            <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span>
+                    <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">azure_api_key</span><span class="p">,</span> <span class="s2">"AZURE_API_KEY"</span><span class="p">),</span>
+                    <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">azure_api_base</span><span class="p">,</span> <span class="s2">"AZURE_API_BASE"</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE_AI</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span>
+                    <span class="n">_required</span><span class="p">(</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">azure_ai_api_key</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">azure_api_key</span><span class="p">,</span> <span class="s2">"AZURE_AI_API_KEY"</span>
+                    <span class="p">),</span>
+                    <span class="n">_required</span><span class="p">(</span>
+                        <span class="bp">self</span><span class="o">.</span><span class="n">azure_ai_api_base</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">azure_api_base</span><span class="p">,</span>
+                        <span class="s2">"AZURE_AI_API_BASE"</span><span class="p">,</span>
+                    <span class="p">),</span>
+                <span class="p">)</span>
+            <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">OPENAI</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span>
+                    <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">openai_api_key</span><span class="p">,</span> <span class="s2">"OPENAI_API_KEY"</span><span class="p">),</span>
+                    <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">openai_api_base</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">HUGGINGFACE</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span>
+                    <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">huggingface_api_key</span><span class="p">,</span> <span class="s2">"HUGGINGFACE_API_KEY"</span><span class="p">),</span>
+                    <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">huggingface_api_base</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">ANTHROPIC</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span>
+                    <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">anthropic_api_key</span><span class="p">,</span> <span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">),</span>
+                    <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">anthropic_api_base</span><span class="p">)</span> <span class="ow">or</span> <span class="n">ANTHROPIC_DEFAULT_API_BASE</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">OLLAMA</span><span class="p">:</span>
+                <span class="k">return</span> <span class="p">(</span>
+                    <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ollama_api_key</span><span class="p">),</span>
+                    <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ollama_api_base</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+                <span class="n">assert_never</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">dump_to_env</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">".env"</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Serialise settings object to a .env file."""</span>
@@ -71046,6 +71339,107 @@ are forbidden to help catch configuration drift early.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="deet.settings.DataExtractionSettings.credentials_for" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">credentials_for</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span></code>
+
+</h4>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return the provider's API key and base; raise if a required one is unset.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>deet/settings.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">173</span>
+<span class="normal">174</span>
+<span class="normal">175</span>
+<span class="normal">176</span>
+<span class="normal">177</span>
+<span class="normal">178</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span>
+<span class="normal">182</span>
+<span class="normal">183</span>
+<span class="normal">184</span>
+<span class="normal">185</span>
+<span class="normal">186</span>
+<span class="normal">187</span>
+<span class="normal">188</span>
+<span class="normal">189</span>
+<span class="normal">190</span>
+<span class="normal">191</span>
+<span class="normal">192</span>
+<span class="normal">193</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span>
+<span class="normal">197</span>
+<span class="normal">198</span>
+<span class="normal">199</span>
+<span class="normal">200</span>
+<span class="normal">201</span>
+<span class="normal">202</span>
+<span class="normal">203</span>
+<span class="normal">204</span>
+<span class="normal">205</span>
+<span class="normal">206</span>
+<span class="normal">207</span>
+<span class="normal">208</span>
+<span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">credentials_for</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">LLMProvider</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the provider's API key and base; raise if a required one is unset."""</span>
+    <span class="k">match</span> <span class="n">provider</span><span class="p">:</span>
+        <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">azure_api_key</span><span class="p">,</span> <span class="s2">"AZURE_API_KEY"</span><span class="p">),</span>
+                <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">azure_api_base</span><span class="p">,</span> <span class="s2">"AZURE_API_BASE"</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">AZURE_AI</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_required</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">azure_ai_api_key</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">azure_api_key</span><span class="p">,</span> <span class="s2">"AZURE_AI_API_KEY"</span>
+                <span class="p">),</span>
+                <span class="n">_required</span><span class="p">(</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">azure_ai_api_base</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">azure_api_base</span><span class="p">,</span>
+                    <span class="s2">"AZURE_AI_API_BASE"</span><span class="p">,</span>
+                <span class="p">),</span>
+            <span class="p">)</span>
+        <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">OPENAI</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">openai_api_key</span><span class="p">,</span> <span class="s2">"OPENAI_API_KEY"</span><span class="p">),</span>
+                <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">openai_api_base</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">HUGGINGFACE</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">huggingface_api_key</span><span class="p">,</span> <span class="s2">"HUGGINGFACE_API_KEY"</span><span class="p">),</span>
+                <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">huggingface_api_base</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">ANTHROPIC</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_required</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">anthropic_api_key</span><span class="p">,</span> <span class="s2">"ANTHROPIC_API_KEY"</span><span class="p">),</span>
+                <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">anthropic_api_base</span><span class="p">)</span> <span class="ow">or</span> <span class="n">ANTHROPIC_DEFAULT_API_BASE</span><span class="p">,</span>
+            <span class="p">)</span>
+        <span class="k">case</span> <span class="n">LLMProvider</span><span class="o">.</span><span class="n">OLLAMA</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">(</span>
+                <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ollama_api_key</span><span class="p">),</span>
+                <span class="n">_optional</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ollama_api_base</span><span class="p">),</span>
+            <span class="p">)</span>
+        <span class="k">case</span><span class="w"> </span><span class="k">_</span><span class="p">:</span>
+            <span class="n">assert_never</span><span class="p">(</span><span class="n">provider</span><span class="p">)</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="deet.settings.DataExtractionSettings.dump_to_env" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">dump_to_env</span><span class="p">(</span><span class="n">target_path</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s1">'.env'</span><span class="p">))</span></code>
 
@@ -71059,24 +71453,24 @@ are forbidden to help catch configuration drift early.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/settings.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">108</span>
-<span class="normal">109</span>
-<span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
-<span class="normal">113</span>
-<span class="normal">114</span>
-<span class="normal">115</span>
-<span class="normal">116</span>
-<span class="normal">117</span>
-<span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span>
-<span class="normal">121</span>
-<span class="normal">122</span>
-<span class="normal">123</span>
-<span class="normal">124</span>
-<span class="normal">125</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">dump_to_env</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">".env"</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span>
+<span class="normal">218</span>
+<span class="normal">219</span>
+<span class="normal">220</span>
+<span class="normal">221</span>
+<span class="normal">222</span>
+<span class="normal">223</span>
+<span class="normal">224</span>
+<span class="normal">225</span>
+<span class="normal">226</span>
+<span class="normal">227</span>
+<span class="normal">228</span>
+<span class="normal">229</span>
+<span class="normal">230</span>
+<span class="normal">231</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">dump_to_env</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">target_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">".env"</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Serialise settings object to a .env file."""</span>
     <span class="n">target_path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
@@ -71136,11 +71530,11 @@ are forbidden to help catch configuration drift early.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/settings.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">32</span>
-<span class="normal">33</span>
-<span class="normal">34</span>
-<span class="normal">35</span>
-<span class="normal">36</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DecisionApiType</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">DecisionApiType</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Azure-hosted decisions endpoint flavours."""</span>
 
     <span class="n">OPENAI</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
@@ -71186,7 +71580,7 @@ are forbidden to help catch configuration drift early.</p>
 
 
 
-        <p>Supported LLM Providers.</p>
+        <p>Supported LLM providers; each value is the provider's litellm model prefix.</p>
 
 
 
@@ -71201,11 +71595,19 @@ are forbidden to help catch configuration drift early.</p>
 <span class="normal">26</span>
 <span class="normal">27</span>
 <span class="normal">28</span>
-<span class="normal">29</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LLMProvider</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Supported LLM Providers."""</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LLMProvider</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Supported LLM providers; each value is the provider's litellm model prefix."""</span>
 
     <span class="n">AZURE</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+    <span class="n">AZURE_AI</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
     <span class="n">OLLAMA</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+    <span class="n">OPENAI</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+    <span class="n">HUGGINGFACE</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
+    <span class="n">ANTHROPIC</span> <span class="o">=</span> <span class="n">auto</span><span class="p">()</span>
 </code></pre></div></td></tr></table></div>
               </details>
 
@@ -71258,16 +71660,16 @@ are forbidden to help catch configuration drift early.</p>
 
               <details class="mkdocstrings-source">
                 <summary>Source code in <code>deet/settings.py</code></summary>
-                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">39</span>
-<span class="normal">40</span>
-<span class="normal">41</span>
-<span class="normal">42</span>
-<span class="normal">43</span>
+                <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
 <span class="normal">44</span>
 <span class="normal">45</span>
 <span class="normal">46</span>
 <span class="normal">47</span>
-<span class="normal">48</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LogLevel</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">LogLevel</span><span class="p">(</span><span class="n">StrEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Supported log levels for logging."""</span>
 
     <span class="n">TRACE</span> <span class="o">=</span> <span class="s2">"TRACE"</span>
@@ -71389,10 +71791,10 @@ are forbidden to help catch configuration drift early.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>deet/settings.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">128</span>
-<span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">234</span>
+<span class="normal">235</span>
+<span class="normal">236</span>
+<span class="normal">237</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_settings</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">DataExtractionSettings</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return a cached settings instance for reuse across the process."""</span>
     <span class="k">return</span> <span class="n">DataExtractionSettings</span><span class="p">()</span>

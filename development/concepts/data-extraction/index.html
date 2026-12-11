@@ -1659,7 +1659,7 @@ Setting the <a href="../../reference/api/#deet.extractors.base_extractor.DataExt
 enables decision models for every extraction call.
 A mixed attribute set therefore makes two calls, one per endpoint, and the results are merged into one extraction result.</p>
 <p>Currently, the decision model must be an Azure deployment.
-<code>decision_model</code> is the deployment name as served by the same resource that hosts the completion model, and <code>provider</code> must be <code>azure</code>.
+<code>decision_model</code> is the deployment name as served by the same resource that hosts the completion model, and <code>provider</code> must be <code>azure_ai</code> or <code>azure</code>.
 The <code>decision_api_type</code> field selects which Azure decisions endpoint the deployment is served from:</p>
 <ul>
 <li><code>openai</code> (default): Azure's OpenAI-compatible route at <code>api_base</code> + <code>/openai</code>.
@@ -1670,7 +1670,7 @@ The <code>decision_api_type</code> field selects which Azure decisions endpoint 
 <p>The following config snippet would send boolean attributes to the decision endpoint using gpt-6-luna,
 and all other attributes to the completions endpoint using gpt-6-sol.
 Note that not all models support the decisions endpoint.</p>
-<div class="highlight"><pre><span></span><code><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">azure</span>
+<div class="highlight"><pre><span></span><code><span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">azure_ai</span>
 <span class="nt">model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpt-6-sol</span>
 <span class="nt">decision_model</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpt-6-luna</span>
 <span class="nt">decision_api_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai</span><span class="w">  </span><span class="c1"># or system_one</span>

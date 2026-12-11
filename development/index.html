@@ -356,6 +356,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bring-your-own-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bring your own model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#using-deet" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1138,6 +1149,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#bring-your-own-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bring your own model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#using-deet" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1183,6 +1205,21 @@
 <p>DEET is intended for researchers, evidence synthesis teams, developers and organisations interested in evaluating or developing AI-enhanced evidence synthesis workflows. Users can expect structured extraction outputs, performance metrics and transparent evaluation results that support informed decisions about the use of AI in evidence synthesis.</p>
 <h2 id="example-of-how-deet-is-used">Example of how DEET is used</h2>
 <p>Within DESTINY, DEET will be used to evaluate an AI-powered data extraction workflow for intervention studies. Researchers will compare data extracted automatically by a large language model with manually extracted reference data, identify where the AI performs well or makes errors, and use these results to improve extraction methods before they are incorporated into evidence synthesis workflows.</p>
+<h2 id="bring-your-own-model">Bring your own model</h2>
+<p><code>deet</code> does not include a large language model.
+You connect it to a model you have access to, and <code>deet</code> sends that model the prompts and documents and evaluates the answers.
+Calls go through <a href="https://docs.litellm.ai/">LiteLLM</a>, and <code>deet</code> supports these providers:</p>
+<ul>
+<li><code>azure_ai</code>, the default: models deployed on Azure AI Foundry, including GPT and Claude models</li>
+<li><code>azure</code>: deployments on a classic Azure OpenAI resource</li>
+<li><code>openai</code>: the OpenAI API, or any server with an OpenAI-compatible API, such as vLLM</li>
+<li><code>anthropic</code>: the Anthropic API</li>
+<li><code>huggingface</code>: Hugging Face Inference Providers and Inference Endpoints</li>
+<li><code>ollama</code>: models served by Ollama, locally or on a server</li>
+</ul>
+<p>The provider and model are set per experiment.
+The same extraction task can therefore be run with different models, and each run is evaluated against the same gold-standard data.
+Credentials are read from a <code>.env</code> file, described in <a href="setup/installation/#settings-and-environment-variables">Settings and environment variables</a>.</p>
 <h2 id="using-deet">Using deet</h2>
 <p>Standard data extraction pipelines can be executed by using <code>deet</code> as a CLI tool.
 This doesn't require any familiarity with python.</p>

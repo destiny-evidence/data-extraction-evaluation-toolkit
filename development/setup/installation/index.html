@@ -1933,13 +1933,52 @@ This will check any committed changes to aid code consistency.</p>
 <div class="highlight"><pre><span></span><code>pre-commit<span class="w"> </span>install
 </code></pre></div>
 <h2 id="settings-and-environment-variables">Settings and environment variables</h2>
-<p><code>deet</code> reads general settings from a <code>.env</code> file within the directory you are running it from.
-Settings will be set to default values if this file does not exist, but if you want to use deet with azure models (default behaviour), you will need to provide a set of credentials.</p>
-<p>If you are using the CLI, you will be prompted to enter this information</p>
-<p>Otherwise, open a file called <code>.env</code> in the directory you are running <code>deet</code>, and add the following lines, replacing the placeholders with your own credentials:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">AZURE_API_KEY</span><span class="o">=</span><span class="s2">"your-azure-api-key-here"</span>
-<span class="nv">AZURE_API_BASE</span><span class="o">=</span>https://your-resource.openai.azure.com/
-</code></pre></div>
+<p><code>deet</code> reads settings from a <code>.env</code> file in the directory you run it from.
+The CLI wizard asks for the Azure AI Foundry key and base and writes them to this file.
+For any other provider, add its variables to <code>.env</code> and set <code>provider</code> in the experiment configuration.
+For <code>azure_ai</code> and <code>azure</code>, <code>model</code> is the name of the deployment.</p>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Variables</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>azure_ai</code> (default)</td>
+<td><code>AZURE_AI_API_KEY</code>, <code>AZURE_AI_API_BASE</code></td>
+<td>The base is the resource URL, such as <code>https://your-resource.services.ai.azure.com</code>. <code>AZURE_API_KEY</code> and <code>AZURE_API_BASE</code> are used when these are unset.</td>
+</tr>
+<tr>
+<td><code>azure</code></td>
+<td><code>AZURE_API_KEY</code>, <code>AZURE_API_BASE</code></td>
+<td>For classic Azure OpenAI resources, such as <code>https://your-resource.openai.azure.com</code>.</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td><code>OPENAI_API_KEY</code>, optional <code>OPENAI_API_BASE</code></td>
+<td>With a base, requests go to an OpenAI-compatible server such as vLLM. The key must be set, to any value if the server does not check keys.</td>
+</tr>
+<tr>
+<td><code>anthropic</code></td>
+<td><code>ANTHROPIC_API_KEY</code>, optional <code>ANTHROPIC_API_BASE</code></td>
+<td>The base defaults to <code>https://api.anthropic.com</code>, so an exported <code>ANTHROPIC_BASE_URL</code> is ignored.</td>
+</tr>
+<tr>
+<td><code>huggingface</code></td>
+<td><code>HUGGINGFACE_API_KEY</code>, optional <code>HUGGINGFACE_API_BASE</code></td>
+<td>With a base, requests go to a Hugging Face Inference Endpoint.</td>
+</tr>
+<tr>
+<td><code>ollama</code></td>
+<td>optional <code>OLLAMA_API_BASE</code>, <code>OLLAMA_API_KEY</code></td>
+<td>The base defaults to <code>http://localhost:11434</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Variables exported in your shell take precedence over <code>.env</code>.</p>
 
 
 
