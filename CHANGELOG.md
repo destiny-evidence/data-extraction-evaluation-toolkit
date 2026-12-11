@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.5.0-dev.13 (2026-12-11)
+
+### Bug Fixes
+
+- Fix typing error caused by pydantic being available to mypy
+  ([`237f73a`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/237f73ab2caee894062dfb1f3ef108f05461b526))
+
+
 ## v0.5.0-dev.12 (2026-12-11)
 
 ### Chores
