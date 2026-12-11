@@ -1,5 +1,7 @@
 """Tests for the registry of known litellm errors."""
 
+from typing import TypedDict
+
 import httpx
 import litellm
 import pytest
@@ -23,7 +25,20 @@ from deet.extractors.llm_errors import (
     translate_llm_error,
 )
 
-_COMMON = {"message": "provider said no", "model": "o4-mini", "llm_provider": "openai"}
+
+class _CommonErrorArgs(TypedDict):
+    """Keyword arguments shared by every litellm error built in these tests."""
+
+    message: str
+    model: str
+    llm_provider: str
+
+
+_COMMON: _CommonErrorArgs = {
+    "message": "provider said no",
+    "model": "o4-mini",
+    "llm_provider": "openai",
+}
 _FORBIDDEN_RESPONSE = httpx.Response(
     403, request=httpx.Request("POST", "https://example.invalid")
 )
