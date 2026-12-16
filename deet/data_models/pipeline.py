@@ -128,11 +128,9 @@ class ScriptExecutor(BaseExecutor):
         r_which = shutil.which("R")
 
         self.python_path = (
-            python_path
-            if python_path
-            else (Path(python_which) if python_which else None)
+            python_path or (Path(python_which) if python_which else None)
         )
-        self.r_path = r_path if r_path else (Path(r_which) if r_which else None)
+        self.r_path = r_path or (Path(r_which) if r_which else None)
         self.bash_path = bash_path
 
         logger.debug(f"python path: {self.python_path}")

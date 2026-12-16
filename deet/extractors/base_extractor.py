@@ -9,7 +9,7 @@ from enum import StrEnum, auto
 from functools import partial
 from importlib.resources import files
 from pathlib import Path
-from typing import Annotated, Any, cast
+from typing import Annotated, Any, Literal, cast
 
 import yaml
 from loguru import logger
@@ -17,6 +17,9 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
+    field_serializer,
+    model_serializer,
     model_validator,
 )
 
@@ -96,6 +99,7 @@ class ExtractionMethod(StrEnum):
     LLM = auto()
     KEYWORD = auto()
     SEMANTIC = auto()
+    DSPY = auto()
 
 
 class DataExtractionConfig(BaseModel):
@@ -134,6 +138,15 @@ class DataExtractionConfig(BaseModel):
         default=1.0,
         description="Sampling temperature for the LLM.",
         ge=0.0,
+    )
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high"] | None = (
+        Field(
+            default=None,
+            description=(
+                "Reasoning effort for reasoning models (e.g. gpt-5). Only used by "
+                "the dspy method. Omit to keep the dspy default."
+            ),
+        )
     )
     max_tokens: Annotated[
         int | None,
@@ -191,6 +204,22 @@ class DataExtractionConfig(BaseModel):
     prompt_config: PromptConfig = Field(
         default_factory=PromptConfig, description="Prompt configuration"
     )
+    program_path: Path | None = Field(
+        default=None,
+        description=(
+            "Path to a compiled DSPy program (JSON). Only used when method is dspy."
+        ),
+        json_schema_extra={"skip_prompt": True},
+    )
+
+    dspy_screening: bool = Field(
+        default=False,
+        description=(
+            "Only used when method is dspy. If True, the program has one boolean"
+            " `include` output (true = include, false = exclude)."
+        ),
+        json_schema_extra={"skip_prompt": True},
+    )
 
     dynamic_json_schema: bool = Field(
         default=True,
@@ -238,6 +267,23 @@ class DataExtractionConfig(BaseModel):
             # Use shared fallback when model max tokens cannot be inferred.
             self.max_context_tokens = DEFAULT_LLM_MAX_CONTEXT_TOKENS_FALLBACK
         return self
+
+    @field_serializer("program_path", when_used="json")
+    def _program_path_as_posix(self, value: Path | None) -> str | None:
+        """Serialise ``program_path`` with forward slashes on every OS."""
+        return value.as_posix() if value is not None else None
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_program_path(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        """Drop ``program_path`` and ``dspy_screening`` from dumps when unset."""
+        data = handler(self)
+        if self.program_path is None:
+            data.pop("program_path", None)
+        if not self.dspy_screening:
+            data.pop("dspy_screening", None)
+        return data
 
     @classmethod
     def from_yaml(cls, path: Path) -> "DataExtractionConfig":

@@ -1,0 +1,34 @@
+"""Map each balancing strategy to its balancer."""
+
+from deet.data_models.enums import BalancingStrategy
+from deet.optimisers.balancing.base import Balancer
+from deet.optimisers.balancing.drop_excludes_clustered import (
+    balance_drop_excludes_clustered,
+)
+from deet.optimisers.balancing.drop_excludes_random import (
+    balance_drop_excludes_random,
+)
+from deet.optimisers.balancing.resample_includes import (
+    balance_resample_includes,
+)
+from deet.optimisers.balancing.synthesize_includes import (
+    balance_synthesize_includes,
+)
+from deet.optimisers.balancing.unbalanced import balance_none
+
+BALANCERS: dict[BalancingStrategy, Balancer] = {
+    BalancingStrategy.NONE: balance_none,
+    BalancingStrategy.RESAMPLE_INCLUDES: balance_resample_includes,
+    BalancingStrategy.DROP_EXCLUDES_RANDOM: balance_drop_excludes_random,
+    BalancingStrategy.DROP_EXCLUDES_CLUSTERED: balance_drop_excludes_clustered,
+    BalancingStrategy.SYNTHESIZE_INCLUDES: balance_synthesize_includes,
+}
+
+
+def get_balancer(strategy: BalancingStrategy) -> Balancer:
+    """Return the balancer for ``strategy``, or raise ``ValueError`` if unknown."""
+    try:
+        return BALANCERS[BalancingStrategy(strategy)]
+    except (KeyError, ValueError) as e:
+        msg = f"Unknown balancing_strategy: {strategy!r}"
+        raise ValueError(msg) from e

@@ -230,3 +230,5 @@ data-extraction-experiments/*
 !tests/integration/datasets/**/*.csv
 !tests/integration/datasets/**/*.json
 project.yaml
+
+scripts/model_tester.py

@@ -187,3 +187,45 @@ def splits(
     deet_project.load_evaluation_strategy().run_splits_wizard(
         project=deet_project, action=action, size=size
     )
+
+
+@app.command()
+@project_required
+def optimise(  # noqa: PLR0913, PLR0917
+    typer_context: typer.Context,
+    optimisation_config_path: Annotated[
+        Path,
+        typer.Option(help="A yaml file with prompt optimisation (GEPA) settings."),
+    ],
+    config_path: ConfigPathOption = None,
+    prompt_csv_path: PromptPathOption = None,
+    run_name: RunNameOption = "GEPA",
+    max_cost: Annotated[
+        float | None,
+        typer.Option(
+            help=(
+                "Stop GEPA once the LM cost (USD, student plus reflection) reaches"
+                " this limit. The final evaluation still runs."
+            ),
+        ),
+    ] = None,
+) -> None:
+    """
+    Optimise prompts automatically with DSPy (GEPA) on the development set.
+
+    Splits the development documents into an optimiser train and val set,
+    compiles a DSPy program, saves it, and evaluates it on the development set.
+    Token usage and cost are written to token_usage.json in the run folder.
+    Needs the optional ``dspy`` extra.
+    """
+    from deet.optimisers.cli_helpers import run_optimisation_pipeline
+
+    deet_project: DeetProject = typer_context.obj.project
+    run_optimisation_pipeline(
+        deet_project=deet_project,
+        optimisation_config_path=optimisation_config_path,
+        config_path=config_path,
+        prompt_csv_path=prompt_csv_path,
+        run_name=run_name,
+        max_cost=max_cost,
+    )
