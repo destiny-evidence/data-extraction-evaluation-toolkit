@@ -24,6 +24,7 @@ from deet.data_models.processed_gold_standard_annotations import (
     CustomPromptPopulationMethod,
     ProcessedEppiAnnotationData,
 )
+from deet.exceptions import RunAbortingError
 from deet.processors.eppi_annotation_converter import EppiAnnotationConverter
 
 
@@ -479,6 +480,36 @@ def test_import_prompts_with_csv_missing_prompt_read_all_attributes(
     assert processed_data.attributes[2].prompt == "Test prompt 3"
     # attr4's prompt was not updated because CSV had empty prompt for ID 4
     assert processed_data.attributes[3].prompt is None
+
+
+def test_import_prompts_csv_invalid_attribute_aborts_run(
+    tmp_path, processed_data
+) -> None:
+    """A row that leaves its attribute invalid stops the run."""
+    csv_path = tmp_path / "prompts.csv"
+    csv_path.write_text(
+        "attribute_id,prompt,output_data_type\n1,Test prompt,categorical\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(RunAbortingError, match="attribute 1"):
+        processed_data._import_prompts_csv_file(csv_path)
+
+
+def test_import_prompts_csv_unreadable_type_falls_back_to_bool(
+    tmp_path, processed_data
+) -> None:
+    """An unreadable type still becomes bool, and the prompt is kept."""
+    processed_data.attributes[0].output_data_type = AttributeType.STRING
+    csv_path = tmp_path / "prompts.csv"
+    csv_path.write_text(
+        "attribute_id,prompt,output_data_type\n1,Test prompt,strnig\n",
+        encoding="utf-8",
+    )
+    processed_data._import_prompts_csv_file(csv_path)
+
+    [attribute] = processed_data.attributes
+    assert attribute.output_data_type == AttributeType.BOOL
+    assert attribute.prompt == "Test prompt"
 
 
 # EppiDocument date parsing

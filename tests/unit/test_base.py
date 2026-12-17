@@ -13,6 +13,7 @@ from deet.data_models.base import (
     AnnotationType,
     Attribute,
     AttributeType,
+    CategoricalOption,
     GoldStandardAnnotation,
     LLMInputSchema,
     build_llm_response_model,
@@ -1058,3 +1059,87 @@ def test_build_llm_response_model_forbids_extra_attributes() -> None:
                 },
             }
         )
+
+
+def _categorical_attribute(options: list[dict[str, str]] | None) -> Attribute:
+    return Attribute.model_validate(
+        {
+            "output_data_type": AttributeType.CATEGORICAL,
+            "attribute_id": 1,
+            "attribute_label": "Study design",
+            "options": options,
+        }
+    )
+
+
+def _bool_attribute() -> Attribute:
+    return Attribute(
+        output_data_type=AttributeType.BOOL,
+        attribute_id=1,
+        attribute_label="Study design",
+    )
+
+
+class TestCategoricalOptions:
+    """Validation of the options of categorical attributes."""
+
+    def test_valid_options(self) -> None:
+        """Two distinct options build, with or without descriptions."""
+        attribute = _categorical_attribute(
+            [
+                {"value": "RCT", "description": "Randomised controlled trial"},
+                {"value": "Cohort"},
+            ]
+        )
+
+        assert attribute.options == [
+            CategoricalOption(value="RCT", description="Randomised controlled trial"),
+            CategoricalOption(value="Cohort"),
+        ]
+
+    @pytest.mark.parametrize(
+        ("options", "message"),
+        [
+            pytest.param(None, "no valid list of options", id="no-options"),
+            pytest.param([{"value": "RCT"}], "single option", id="one-option"),
+            pytest.param(
+                [{"value": "RCT"}, {"value": "Cohort"}, {"value": "RCT"}],
+                "must all be different",
+                id="duplicates",
+            ),
+            pytest.param(
+                [{"value": ""}, {"value": "RCT"}],
+                "at least 1 character",
+                id="empty-value",
+            ),
+        ],
+    )
+    def test_invalid_options_rejected(
+        self, options: list[dict[str, str]] | None, message: str
+    ) -> None:
+        """An invalid list of options fails at construction."""
+        with pytest.raises(ValidationError, match=message):
+            _categorical_attribute(options)
+
+
+class TestRevalidate:
+    """Revalidation of attributes changed in place."""
+
+    def test_rejects_attribute_made_invalid(self) -> None:
+        """Making an attribute categorical without options is caught."""
+        attribute = _bool_attribute()
+        attribute.output_data_type = AttributeType.CATEGORICAL
+
+        with pytest.raises(ValidationError, match="no valid list of options"):
+            attribute.revalidate()
+
+    def test_accepts_completed_changes(self) -> None:
+        """Revalidating once all changes are made passes for a valid attribute."""
+        attribute = _bool_attribute()
+        attribute.options = [
+            CategoricalOption(value="RCT"),
+            CategoricalOption(value="Cohort"),
+        ]
+        attribute.output_data_type = AttributeType.CATEGORICAL
+
+        attribute.revalidate()

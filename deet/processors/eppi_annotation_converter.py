@@ -298,6 +298,7 @@ class EppiAnnotationConverter(AnnotationConverter):
                     f"for attribute {new_attribute.attribute_id}"
                 )
                 new_attribute.output_data_type = set_attribute_type
+                new_attribute.revalidate()
             out.append(new_attribute)
         return out
 
@@ -377,9 +378,16 @@ class EppiAnnotationConverter(AnnotationConverter):
             )
             raise ValueError(attr_not_found_msg)
 
-        # ensure the attribute has the correct label from the mapping if available
-        if attribute_id_to_label is not None and attribute_id in attribute_id_to_label:
+        # ensure the attribute has the correct label from the mapping if available.
+        # This runs once per annotation, so only change (and revalidate) the
+        # attribute when the label actually differs.
+        if (
+            attribute_id_to_label is not None
+            and attribute_id in attribute_id_to_label
+            and attribute.attribute_label != attribute_id_to_label[attribute_id]
+        ):
             attribute.attribute_label = attribute_id_to_label[attribute_id]
+            attribute.revalidate()
 
         additional_text = str(annotation.get("AdditionalText", "") or "")
         typed_raw_data: bool | str | int | float | list[Any] | dict[str, Any] = (

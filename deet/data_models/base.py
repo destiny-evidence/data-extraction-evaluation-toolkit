@@ -4,7 +4,7 @@ import csv
 from collections.abc import Callable, Iterator
 from enum import StrEnum, auto
 from pathlib import Path
-from typing import Any, Literal, Never, TypeVar, cast
+from typing import Any, Literal, Never, Self, TypeVar, cast
 
 from loguru import logger
 from pydantic import (
@@ -34,6 +34,7 @@ class AttributeType(StrEnum):
     """Enum of permitted attribute data types."""
 
     STRING = auto()
+    CATEGORICAL = auto()
     INTEGER = auto()
     FLOAT = auto()
     BOOL = auto()
@@ -87,6 +88,7 @@ class AttributeType(StrEnum):
         """Map AttributeType to actual Python types."""
         mapping = {
             AttributeType.STRING: str,
+            AttributeType.CATEGORICAL: str,
             AttributeType.INTEGER: int,
             AttributeType.FLOAT: float,
             AttributeType.BOOL: bool,
@@ -112,6 +114,7 @@ class AttributeType(StrEnum):
         """Map AttributeType to JS types for the JSON schema."""
         mapping: JsonDict = {
             AttributeType.STRING: {"type": "string"},
+            AttributeType.CATEGORICAL: {"type": "string"},
             AttributeType.INTEGER: {"type": "integer"},
             AttributeType.FLOAT: {"type": "number"},
             AttributeType.BOOL: {"type": "boolean"},
@@ -128,6 +131,13 @@ DEFAULT_ATTRIBUTE_TYPE = AttributeType.BOOL
 SUPPORTED_TYPES = str | int | float | bool | list | dict
 
 
+class CategoricalOption(BaseModel):
+    """Valid options for a categorical attribute."""
+
+    value: str = Field(min_length=1)
+    description: str | None = None
+
+
 class Attribute(BaseModel):
     """
     Core attribute definition for data extraction tasks.
@@ -137,6 +147,11 @@ class Attribute(BaseModel):
     Note: Prompt is passed to the LLM for the default LLMDataExtractor.
     For keyword data extractors, it is split into phrases,
     which are matched with each document.
+
+    Attributes are changed in place after construction (e.g. during prompt
+    population), and assignment is not validated. Code that changes an
+    attribute's fields must call :meth:`revalidate` once all its changes
+    are made.
     """
 
     model_config = ConfigDict()
@@ -145,6 +160,10 @@ class Attribute(BaseModel):
     output_data_type: AttributeType  # One of the defined output data types
     attribute_id: int  # unique identifier for the attribute
     attribute_label: str  # human-readable way of identifying the attribute
+
+    options: list[CategoricalOption] | None = Field(
+        default=None, description="A list of valid options for a categorical attribute"
+    )
 
     concept_id: str | None = Field(
         default=None,
@@ -176,6 +195,47 @@ class Attribute(BaseModel):
             writer.writerow(dictified)
 
         logger.debug(f"Wrote attribute to {filepath}")
+
+    @model_validator(mode="after")
+    def check_categorical_options(self) -> Self:
+        """Check that categorical attributes have valid lists of options."""
+        if self.output_data_type == AttributeType.CATEGORICAL:
+            if not self.options:
+                msg = (
+                    f"Attribute {self.attribute_label} was defined as categorical"
+                    " but it has no valid list of options"
+                )
+                raise ValueError(msg)
+            if len(self.options) == 1:
+                msg = (
+                    f"Attribute {self.attribute_label} was defined as categorical"
+                    " but it only has a single option. Please define at least 2"
+                )
+                raise ValueError(msg)
+            values = [opt.value for opt in self.options]
+            duplicates = list(dict.fromkeys(v for v in values if values.count(v) > 1))
+            if duplicates:
+                msg = (
+                    f"Options of attribute {self.attribute_label} must all be"
+                    f" different, but {duplicates} appear more than once"
+                )
+                raise ValueError(msg)
+        return self
+
+    def revalidate(self) -> None:
+        """
+        Re-run all validation on the attribute's current field values.
+
+        Assignment is not validated, so call this after changing an attribute's
+        fields in place, once all of its changes are made. Validating a dump
+        (rather than the instance itself) re-runs every validator and checks
+        field types; the validated copy is discarded.
+
+        Raises:
+            ValidationError: If the attribute is no longer valid.
+
+        """
+        type(self).model_validate(self.model_dump())
 
     def populate_prompt_from_dict(
         self, input_dict: dict[str, Any], *, overwrite: bool = True
@@ -216,6 +276,7 @@ class Attribute(BaseModel):
 
         if overwrite or (not overwrite and self.prompt is None):
             self.prompt = input_dict["prompt"]
+            self.revalidate()
             logger.debug("added prompt  [...] to Attribute instance.")
         else:
             logger.info("overwrite is set to False, no overwrite prompts.")
@@ -268,6 +329,7 @@ class Attribute(BaseModel):
             confirm = input().strip().lower()
             if confirm == "y":
                 self.prompt = user_prompt
+                self.revalidate()
                 logger.debug(f"wrote prompt {self.prompt[:30]} [...] to prompt field.")
                 return
             if confirm == "n":

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Literal, cast
 
 from loguru import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from deet.data_models.base import (
     DEFAULT_ATTRIBUTE_TYPE,
@@ -27,6 +27,7 @@ from deet.data_models.eppi import (
     EppiGoldStandardAnnotation,
     EppiRawData,
 )
+from deet.exceptions import RunAbortingError
 from deet.extractors.base_extractor import DataExtractionConfig
 from deet.processors.linker import DocumentReferenceLinker
 
@@ -138,20 +139,31 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
             return False
 
         # Update attribute with prompt and data type
-        try:
-            matching_attribute.populate_prompt_from_dict(row, overwrite=overwrite)
-            csv_attr_type = AttributeType(row.get("output_data_type"))  # type:ignore[arg-type]
-            matching_attribute.output_data_type = csv_attr_type
+        matching_attribute.populate_prompt_from_dict(row, overwrite=overwrite)
 
+        try:
+            csv_attr_type = AttributeType(row.get("output_data_type"))  # type:ignore[arg-type]
         except ValueError as e:
             logger.error(
                 f"Error processing row for attribute {attribute_id}: {e}. "
                 "Setting attribute type to bool."
             )
-            matching_attribute.output_data_type = DEFAULT_ATTRIBUTE_TYPE
-            return False
+            csv_attr_type = DEFAULT_ATTRIBUTE_TYPE
+            processed = False
         else:
-            return True
+            processed = True
+
+        matching_attribute.output_data_type = csv_attr_type
+        try:
+            matching_attribute.revalidate()
+        except ValidationError as e:
+            details = "; ".join(error["msg"] for error in e.errors())
+            msg = (
+                f"The prompt file row for attribute {attribute_id} gives an "
+                f"invalid attribute: {details}"
+            )
+            raise RunAbortingError(msg) from e
+        return processed
 
     def _filter_attributes_by_csv(
         self,
@@ -258,6 +270,7 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
                 if not concept.attribute.concept_id:
                     concept.attribute.concept_id = concept.identifier
                     concept.attribute.attribute_label = concept.pref_label
+                concept.attribute.revalidate()
                 attributes.append(concept.attribute)
         self.attributes = cast("list[AttributeT]", attributes)
 

@@ -120,6 +120,8 @@ STRING_METRICS: dict[str, MetricFunction] = {
     ),
 }
 
+CATEGORICAL_METRICS: dict[str, MetricFunction] = {"accuracy": accuracy_score}
+
 # Exact match plus sklearn regression metrics on numeric values.
 INTEGER_METRICS: dict[str, MetricFunction] = {
     "accuracy": accuracy_score,
@@ -143,6 +145,7 @@ METRICS: dict[str, MetricFunction] = BINARY_METRICS
 METRICS_BY_ATTRIBUTE_TYPE: dict[AttributeType, dict[str, MetricFunction]] = {
     AttributeType.BOOL: BINARY_METRICS,
     AttributeType.STRING: STRING_METRICS,
+    AttributeType.CATEGORICAL: CATEGORICAL_METRICS,
     AttributeType.INTEGER: INTEGER_METRICS,
     AttributeType.FLOAT: FLOAT_METRICS,
     AttributeType.LIST: LIST_METRICS,
