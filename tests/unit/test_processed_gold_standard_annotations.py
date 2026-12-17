@@ -1,20 +1,28 @@
 """Tests for processed_gold_standard_annotations module."""
 
 import csv
+import json
 import tempfile
 from pathlib import Path
+from unittest.mock import mock_open, patch
+
+import pytest
 
 from deet.data_models.base import AttributeType
 from deet.data_models.documents import Document, DocumentIdentity
 from deet.data_models.eppi import (
     EppiAttribute,
+    EppiAttributeSelectionType,
     EppiDocument,
     EppiGoldStandardAnnotatedDocument,
 )
 from deet.data_models.processed_gold_standard_annotations import (
+    CustomPromptPopulationMethod,
     ProcessedAnnotationData,
     ProcessedEppiAnnotationData,
 )
+from deet.exceptions import RunAbortingError
+from deet.processors.eppi_annotation_converter import EppiAnnotationConverter
 
 
 def test_processed_annotation_data_export_linkage_mapper_csv_basic():
@@ -236,3 +244,173 @@ def test_processed_eppi_annotation_data_inheritance():
 
     finally:
         tmp_path.unlink(missing_ok=True)
+
+
+@pytest.fixture
+def test_csv_file(tmp_path, processed_data):
+    """Create a test CSV file with from processed_data."""
+    csv_file = tmp_path / "prompts.csv"
+    processed_data.export_attributes_csv_file(csv_file)
+    return csv_file
+
+
+@pytest.fixture
+def amended_csv_file(test_csv_file: Path) -> Path:
+    """Modify the CSV produced by test_csv_file by adding a prompt for each row."""
+    rows = []
+
+    with test_csv_file.open("r", newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames or [])
+        rows = list(reader)
+
+    for i, row in enumerate(rows):
+        row["prompt"] = f"Test prompt {i + 1}"
+
+    with test_csv_file.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return test_csv_file
+
+
+class TestPromptCsvImport:
+    """Importing prompts and output data types from a prompt CSV file."""
+
+    def test_import_prompts_csv_updates_output_data_type(
+        self, sample_eppi_data: dict, tmp_path: Path
+    ) -> None:
+        """Test that populate_custom_prompts from CSV updates output_data_type."""
+        converter = EppiAnnotationConverter()
+        with patch(
+            "pathlib.Path.open",
+            mock_open(read_data=json.dumps(sample_eppi_data)),
+        ):
+            result = converter.process_annotation_file(tmp_path / "fake.json")
+
+        # Should have attributes with default output_data_type=BOOL
+        assert len(result.attributes) > 0
+        first_attr = result.attributes[0]
+        assert all(
+            [attr.output_data_type == AttributeType.BOOL for attr in result.attributes]  # noqa: C419
+        )
+
+        # Create CSV with output_data_type=string for first attribute
+        csv_path = tmp_path / "prompts.csv"
+        csv_path.write_text(
+            "attribute_id,prompt,output_data_type\n"
+            f"{first_attr.attribute_id},Test prompt,string\n",
+            encoding="utf-8",
+        )
+
+        result.populate_custom_prompts(
+            method=CustomPromptPopulationMethod.FILE, filepath=csv_path
+        )
+
+        assert all(
+            isinstance(ann.output_data, AttributeType.STRING.to_python_type())
+            for ann in result.annotations
+            if ann.attribute.attribute_id == first_attr.attribute_id
+        )
+
+        assert all(
+            ann.output_data != ""
+            for ann in result.annotations
+            if ann.attribute.attribute_id == first_attr.attribute_id
+        )
+
+        assert first_attr.output_data_type == AttributeType.STRING
+        assert result.raw_data is not None
+        assert len(result.raw_data.code_sets[0].attributes["AttributesList"]) == 1  # type:ignore[index]
+
+    # minimal tests for csv import
+    def test_import_prompts_csv_file_comprehensive(
+        self, amended_csv_file, processed_data
+    ) -> None:
+        """Test CSV import functionality."""
+        processed_data._import_prompts_csv_file(amended_csv_file)
+
+        assert len(processed_data.attributes) == 3
+
+        assert processed_data.attributes[0].prompt == "Test prompt 1"
+        assert processed_data.attributes[1].prompt == "Test prompt 2"
+        assert processed_data.attributes[2].prompt == "Test prompt 3"
+
+    def test_import_prompts_with_csv_missing_prompt(
+        self, amended_csv_file, processed_data
+    ) -> None:
+        """Test csv with one row missing prompts."""
+        attr4 = EppiAttribute(  # type:ignore[call-arg]
+            attribute_id=4,
+            output_data_type=AttributeType.BOOL,
+            attribute_selection_type=EppiAttributeSelectionType.INTERVENTION,
+            attribute_label="yes",
+        )
+        processed_data.attributes.append(attr4)
+
+        attr4.write_to_csv(amended_csv_file)
+
+        # note the added arg - this means we keep all original attributes
+        processed_data._import_prompts_csv_file(
+            amended_csv_file, retain_only_csv_attributes=True
+        )
+        assert len(processed_data.attributes) == 3
+
+        assert processed_data.attributes[0].prompt == "Test prompt 1"
+        assert processed_data.attributes[1].prompt == "Test prompt 2"
+        assert processed_data.attributes[2].prompt == "Test prompt 3"
+
+    def test_import_prompts_with_csv_missing_prompt_read_all_attributes(
+        self, amended_csv_file, processed_data
+    ) -> None:
+        """Test csv with one row missing prompt and retain_only_csv_attributes=False."""
+        attr4 = EppiAttribute(  # type:ignore[call-arg]
+            attribute_id=4,
+            output_data_type=AttributeType.BOOL,
+            attribute_selection_type=EppiAttributeSelectionType.INTERVENTION,
+            attribute_label="yes",
+        )
+        processed_data.attributes.append(attr4)
+
+        attr4.write_to_csv(amended_csv_file)
+
+        # note the added arg - this means we keep all original attributes
+        processed_data._import_prompts_csv_file(
+            amended_csv_file, retain_only_csv_attributes=False
+        )
+        assert len(processed_data.attributes) == 4
+
+        assert processed_data.attributes[0].prompt == "Test prompt 1"
+        assert processed_data.attributes[1].prompt == "Test prompt 2"
+        assert processed_data.attributes[2].prompt == "Test prompt 3"
+        # attr4's prompt was not updated because CSV had empty prompt for ID 4
+        assert processed_data.attributes[3].prompt is None
+
+    def test_import_prompts_csv_invalid_attribute_aborts_run(
+        self, tmp_path, processed_data
+    ) -> None:
+        """A row that leaves its attribute invalid stops the run."""
+        csv_path = tmp_path / "prompts.csv"
+        csv_path.write_text(
+            "attribute_id,prompt,output_data_type\n1,Test prompt,categorical\n",
+            encoding="utf-8",
+        )
+        with pytest.raises(RunAbortingError, match="attribute 1"):
+            processed_data._import_prompts_csv_file(csv_path)
+
+    def test_import_prompts_csv_unreadable_type_falls_back_to_bool(
+        self, tmp_path, processed_data
+    ) -> None:
+        """An unreadable type still becomes bool, and the prompt is kept."""
+        processed_data.attributes[0].output_data_type = AttributeType.STRING
+        csv_path = tmp_path / "prompts.csv"
+        csv_path.write_text(
+            "attribute_id,prompt,output_data_type\n1,Test prompt,strnig\n",
+            encoding="utf-8",
+        )
+        processed_data._import_prompts_csv_file(csv_path)
+
+        [attribute] = processed_data.attributes
+        assert attribute.output_data_type == AttributeType.BOOL
+        assert attribute.prompt == "Test prompt"
