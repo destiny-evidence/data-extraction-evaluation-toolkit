@@ -22,6 +22,7 @@ from deet.data_models.documents import (
     GoldStandardAnnotatedDocument,
     GoldStandardAnnotatedDocumentList,
 )
+from deet.data_models.enums import EppiGoldField
 from deet.data_models.evaluation import (
     AttributeCountMetric,
     AttributeMetric,
@@ -38,11 +39,14 @@ from deet.evaluators.metrics import (
 from deet.evaluators.source_fidelity import (
     SOURCE_FIDELITY_ATTRIBUTE_TYPES,
     classify_match_status,
-    is_gold_value_in_text,
+    is_any_gold_value_in_text,
+    select_scored_gold_candidate,
 )
 from deet.exceptions import DuplicateAnnotationError, MissingDocumentError
+from deet.processors.eppi_annotation_converter import resolve_eppi_gold_candidates
 from deet.processors.eppi_citation_parser import (
     format_parsed_citations,
+    highlight_spans_from_details,
     parse_eppi_citations_from_details,
 )
 from deet.utils.text_normalisation import normalize_string_for_match
@@ -200,9 +204,30 @@ class EvaluationRow:
     predicted_value: Any | None
     citation_haystack: str
     context: str | None
+    gold_candidates: tuple[Any, ...]
     gold_in_citation: bool | None
     gold_in_context: bool | None
     match_status: str | None
+
+
+def _format_human_extraction(candidates: tuple[object, ...]) -> object:
+    """
+    Serialise scored gold candidates for the comparison CSV.
+
+    A single candidate is returned as-is so :class:`csv.DictWriter` stringifies
+    it the same way as gold ``output_data``. Several candidates are joined
+    with `` | ``.
+
+    Args:
+        candidates: Eligible gold values for one row.
+
+    Returns:
+        One value, or a joined string when more than one value was scored.
+
+    """
+    if len(candidates) == 1:
+        return candidates[0]
+    return " | ".join("" if value is None else str(value) for value in candidates)
 
 
 class GoldStandardLLMEvaluator:
@@ -219,6 +244,7 @@ class GoldStandardLLMEvaluator:
         extraction_run_id: str,
         custom_metrics: list[str] | None = None,
         metric_settings: EvaluationMetricSettings | None = None,
+        eppi_gold_field: EppiGoldField = EppiGoldField.additional_text,
     ) -> None:
         """
         Initialise GoldStandardLLMEvaluator with a list of ground truth and
@@ -233,6 +259,9 @@ class GoldStandardLLMEvaluator:
             custom_metrics: Optional sklearn metric names to merge in.
             metric_settings: Thresholds for extraction metrics (e.g. edit
                 distance). Defaults to :class:`EvaluationMetricSettings`.
+            eppi_gold_field: Which EPPI field supplies string, integer, and
+                float gold. Defaults to the info box. Boolean, list, and dict
+                gold ignore this.
 
         """
         self.gold_standard_annotated_documents = gold_standard_annotated_documents
@@ -242,6 +271,7 @@ class GoldStandardLLMEvaluator:
         self.attributes = attributes
         self.extraction_run_id = extraction_run_id
         self.metric_settings = metric_settings or EvaluationMetricSettings()
+        self.eppi_gold_field = eppi_gold_field
         self.metrics_config: dict[str, MetricFunction] = METRICS
         self.custom_metrics: dict[str, MetricFunction] = {}
         self.calculated_metrics: list[AttributeMetric] = []
@@ -406,11 +436,42 @@ class GoldStandardLLMEvaluator:
                 )
             )
 
-    def _source_fidelity_fields(
+    def _gold_candidates_for_annotation(
+        self,
+        attribute: Attribute,
+        annotation: GoldStandardAnnotation | None,
+        stored_output_data: object,
+    ) -> tuple[object, ...]:
+        """
+        Resolve the gold values eligible for scoring one annotation.
+
+        Args:
+            attribute: Attribute being scored.
+            annotation: Gold annotation when the attribute is present.
+            stored_output_data: Coerced gold ``output_data`` (the info-box
+                value for EPPI scalar types, or the missing default).
+
+        Returns:
+            Candidates passed to metrics and written to ``human_extraction``.
+
+        """
+        if annotation is None:
+            return (stored_output_data,)
+        details = getattr(annotation, "item_attribute_full_text_details", None)
+        return resolve_eppi_gold_candidates(
+            attribute.output_data_type,
+            additional_text=str(annotation.additional_text or ""),
+            highlight_spans=highlight_spans_from_details(details),
+            gold_field=self.eppi_gold_field,
+            stored_output_data=stored_output_data,
+        )
+
+    def _source_fidelity_fields(  # noqa: PLR0913
         self,
         *,
         attribute: Attribute,
         gold_value: object,
+        gold_candidates: tuple[Any, ...],
         predicted_value: object | None,
         citation_haystack: str,
         context: str | None,
@@ -418,7 +479,11 @@ class GoldStandardLLMEvaluator:
         """
         Compute citation/context presence and match status when in scope.
 
-        Returns:
+        Presence is true when any eligible candidate is in the haystack.
+        Match status compares the prediction with the candidate selected for
+        scoring.
+
+        Returns
             ``(gold_in_citation, gold_in_context, match_status)``, or three
             ``None`` values for attribute types outside source fidelity.
 
@@ -426,15 +491,16 @@ class GoldStandardLLMEvaluator:
         if attribute.output_data_type not in SOURCE_FIDELITY_ATTRIBUTE_TYPES:
             return None, None, None
         threshold = self.metric_settings.edit_distance_match_threshold
-        gold_in_citation = is_gold_value_in_text(
-            gold_value=gold_value,
+        candidates = gold_candidates or (gold_value,)
+        gold_in_citation = is_any_gold_value_in_text(
+            gold_values=candidates,
             haystack_text=citation_haystack,
             attribute_type=attribute.output_data_type,
             edit_distance_threshold=threshold,
             allow_string_near_match=True,
         )
-        gold_in_context = is_gold_value_in_text(
-            gold_value=gold_value,
+        gold_in_context = is_any_gold_value_in_text(
+            gold_values=candidates,
             haystack_text=context,
             attribute_type=attribute.output_data_type,
             edit_distance_threshold=threshold,
@@ -455,7 +521,7 @@ class GoldStandardLLMEvaluator:
         for document in self.gold_standard_annotated_documents:
             doc_id = document.document.safe_identity.document_id
             logger.debug(f"Extracting gold/LLM values for doc {doc_id}")
-            gs_val = document.get_attribute_annotation(attribute).output_data
+            stored_gold = document.get_attribute_annotation(attribute).output_data
             gold_real = next(
                 (
                     ann
@@ -463,6 +529,11 @@ class GoldStandardLLMEvaluator:
                     if ann.attribute.attribute_id == attribute.attribute_id
                 ),
                 None,
+            )
+            gold_candidates = self._gold_candidates_for_annotation(
+                attribute,
+                gold_real,
+                stored_gold,
             )
             citation_haystack = (
                 _citation_haystack_from_annotation(gold_real)
@@ -481,10 +552,16 @@ class GoldStandardLLMEvaluator:
                 )
             except MissingDocumentError:
                 logger.warning(f"LLM annotated doc not found - ID: {doc_id}")
+                scored_gold = select_scored_gold_candidate(
+                    gold_candidates,
+                    None,
+                    attribute.output_data_type,
+                )
                 gold_in_citation, gold_in_context, match_status = (
                     self._source_fidelity_fields(
                         attribute=attribute,
-                        gold_value=gs_val,
+                        gold_value=scored_gold,
+                        gold_candidates=gold_candidates,
                         predicted_value=None,
                         citation_haystack=citation_haystack,
                         context=context,
@@ -493,8 +570,9 @@ class GoldStandardLLMEvaluator:
                 rows.append(
                     EvaluationRow(
                         document_id=doc_id,
-                        gold_value=gs_val,
+                        gold_value=scored_gold,
                         predicted_value=None,
+                        gold_candidates=gold_candidates,
                         citation_haystack=citation_haystack,
                         context=context,
                         gold_in_citation=gold_in_citation,
@@ -513,10 +591,16 @@ class GoldStandardLLMEvaluator:
                 )
                 llm_val = None
 
+            scored_gold = select_scored_gold_candidate(
+                gold_candidates,
+                llm_val,
+                attribute.output_data_type,
+            )
             gold_in_citation, gold_in_context, match_status = (
                 self._source_fidelity_fields(
                     attribute=attribute,
-                    gold_value=gs_val,
+                    gold_value=scored_gold,
+                    gold_candidates=gold_candidates,
                     predicted_value=llm_val,
                     citation_haystack=citation_haystack,
                     context=context,
@@ -525,8 +609,9 @@ class GoldStandardLLMEvaluator:
             rows.append(
                 EvaluationRow(
                     document_id=doc_id,
-                    gold_value=gs_val,
+                    gold_value=scored_gold,
                     predicted_value=llm_val,
+                    gold_candidates=gold_candidates,
                     citation_haystack=citation_haystack,
                     context=context,
                     gold_in_citation=gold_in_citation,
@@ -632,7 +717,9 @@ class GoldStandardLLMEvaluator:
         - ``citation_page`` / ``citation_highlight_text``: Parsed from raw EPPI
           citation markup (``Page N:`` / ``[¬s]...[¬e]``); multiple fragments joined
           with ``": "``. Empty when markup is absent.
-        - ``human_extraction``: Actual ground truth to be extracted.
+        - ``human_extraction``: Gold value or values that were scored. Several
+          highlight spans are joined with `` | ``. The info box stays in
+          ``human_additional_text``.
         - ``human_verbatim_fuzzy_match_pct``: Grounding of ``human_additional_text``
           against the LLM annotated document's ``context``.
         - ``llm_verbatim_text`` / ``llm_verbatim_fuzzy_match_pct``: LLM
@@ -751,10 +838,16 @@ class GoldStandardLLMEvaluator:
                         gold_in_citation = eval_row.gold_in_citation
                         gold_in_context = eval_row.gold_in_context
                         match_status = eval_row.match_status
+                        human_extraction = (
+                            _format_human_extraction(eval_row.gold_candidates)
+                            if eval_row.gold_candidates
+                            else human_ann.output_data
+                        )
                     else:
                         gold_in_citation = None
                         gold_in_context = None
                         match_status = None
+                        human_extraction = human_ann.output_data
 
                     writer.writerow(
                         {
@@ -768,7 +861,7 @@ class GoldStandardLLMEvaluator:
                             "item_attribute_full_text_details": item_attr_full,
                             "citation_page": citation_page,
                             "citation_highlight_text": citation_highlight,
-                            "human_extraction": human_ann.output_data,
+                            "human_extraction": human_extraction,
                             "llm_extraction": llm_extraction,
                             "llm_reasoning": llm_reasoning,
                             "llm_verbatim_text": llm_verbatim,

@@ -1,6 +1,7 @@
 """Convert annotation JSON files to Pydantic models."""
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, TypeAlias, cast
 
@@ -8,6 +9,7 @@ from loguru import logger
 from pydantic import TypeAdapter
 
 from deet.data_models.base import SUPPORTED_TYPES, AnnotationType, AttributeType
+from deet.data_models.enums import EppiGoldField
 from deet.data_models.eppi import (
     EppiAttribute,
     EppiDocument,
@@ -29,6 +31,7 @@ from deet.processors.base_converter import (
     AnnotationConverter,
     Outfiles,
 )
+from deet.utils.text_normalisation import normalize_string_for_match
 
 # JSON-serializable values allowed in ``GoldStandardAnnotation.raw_data`` before
 # coercion to ``output_data``. This mapper does not return ``None``; empty or
@@ -131,7 +134,9 @@ def eppi_output_data_from_eppi_fields(
 
     For every non-boolean type, only the info-box ``AdditionalText`` is used.
     ``ItemAttributeFullTextDetails`` is not used for the stored value (it may still be
-    attached to the model for other uses).
+    attached to the model for other uses). Evaluation of string, integer, and
+    float may score highlight spans instead via
+    :func:`resolve_eppi_gold_candidates` without rewriting ``raw_data``.
 
     Args:
         output_data_type: Target attribute type (from codeset or prompt CSV).
@@ -157,6 +162,160 @@ def eppi_output_data_from_eppi_fields(
         return _parse_eppi_list_or_dict(additional, output_data_type)
 
     raise UnsupportedEppiAttributeTypeError(output_data_type)
+
+
+# Sentinel: caller did not pass a stored ``output_data`` (distinct from a
+# stored ``None`` produced by failed numeric coercion).
+_STORED_OUTPUT_UNSET = object()
+
+_SCALAR_GOLD_TYPES: frozenset[AttributeType] = frozenset(
+    {
+        AttributeType.STRING,
+        AttributeType.INTEGER,
+        AttributeType.FLOAT,
+    }
+)
+
+
+def _successful_scalar_value(
+    output_data_type: AttributeType,
+    text: str,
+) -> EppiRawDataValue | None:
+    """
+    Parse one info-box or highlight string into a scalar gold value.
+
+    Empty text and numeric text that is not a single number return ``None``.
+    A passage such as ``235 smokers`` is not a number. Integer parsing matches
+    :func:`_parse_eppi_integer` (no thousands separator). Float parsing matches
+    :func:`_parse_eppi_float` (commas removed).
+
+    Args:
+        output_data_type: String, integer, or float.
+        text: Candidate text, not yet stripped.
+
+    Returns:
+        Parsed value, or ``None`` when this text is not a gold answer of
+        ``output_data_type``.
+
+    """
+    stripped = text.strip()
+    if not stripped or output_data_type == AttributeType.STRING:
+        return stripped or None
+    parsers = {
+        AttributeType.INTEGER: lambda value: int(float(value)),
+        AttributeType.FLOAT: lambda value: float(value.replace(",", "")),
+    }
+    parser = parsers.get(output_data_type)
+    if parser is None:
+        return None
+    try:
+        return parser(stripped)
+    except ValueError:
+        return None
+
+
+def _dedupe_gold_candidates(
+    values: Sequence[EppiRawDataValue],
+    output_data_type: AttributeType,
+) -> tuple[EppiRawDataValue, ...]:
+    """
+    Drop duplicate gold candidates, keeping the first spelling.
+
+    String duplicates are compared with :func:`normalize_string_for_match`.
+    Numbers are compared by value.
+
+    Args:
+        values: Parsed candidates in display order.
+        output_data_type: Attribute type used to choose the comparison key.
+
+    Returns:
+        Unique candidates in first-seen order.
+
+    """
+    seen: set[object] = set()
+    unique: list[EppiRawDataValue] = []
+    for value in values:
+        key: object
+        if output_data_type == AttributeType.STRING:
+            key = normalize_string_for_match(str(value))
+        else:
+            key = value
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(value)
+    return tuple(unique)
+
+
+def resolve_eppi_gold_candidates(
+    output_data_type: AttributeType,
+    *,
+    additional_text: str,
+    highlight_spans: Sequence[str] | None = None,
+    gold_field: EppiGoldField = EppiGoldField.additional_text,
+    stored_output_data: object = _STORED_OUTPUT_UNSET,
+) -> tuple[object, ...]:
+    """
+    Choose the gold values evaluation compares with the model.
+
+    Boolean, list, and dict gold ignore ``gold_field`` and stay on the value
+    stored from the info box (code presence for booleans). String, integer,
+    and float use ``gold_field``:
+
+    - ``additional_text``: the stored ``output_data`` when given, otherwise
+      :func:`eppi_output_data_from_eppi_fields`.
+    - ``item_attribute_full_text_details``: one parsed value per cleaned
+      highlight span. No usable span yields the type's missing default.
+    - ``either``: the info box, when it parses, plus every usable span.
+
+    A token inside a longer field is not extracted. ``Norway`` does not match
+    a recruitment sentence, and ``235`` does not match ``235 smokers``.
+
+    Args:
+        output_data_type: Attribute type being scored.
+        additional_text: EPPI info-box text.
+        highlight_spans: Cleaned highlight spans. ``None`` is treated as none.
+        gold_field: Which EPPI field supplies string, integer, and float gold.
+        stored_output_data: Gold ``output_data`` already stored on the
+            annotation. Omit it to derive the info-box value from
+            ``additional_text``.
+
+    Returns:
+        One or more values eligible to score. Never empty.
+
+    """
+    use_stored_info_box = (
+        output_data_type not in _SCALAR_GOLD_TYPES
+        or gold_field == EppiGoldField.additional_text
+    )
+    if use_stored_info_box:
+        if stored_output_data is not _STORED_OUTPUT_UNSET:
+            return (stored_output_data,)
+        return (
+            eppi_output_data_from_eppi_fields(
+                output_data_type,
+                additional_text=additional_text,
+            ),
+        )
+
+    texts: list[str] = []
+    if gold_field == EppiGoldField.either:
+        info_box = (additional_text or "").strip()
+        if info_box:
+            texts.append(info_box)
+    texts.extend(
+        [span.strip() for span in (highlight_spans or []) if span and span.strip()]
+    )
+
+    parsed: list[EppiRawDataValue] = []
+    for text in texts:
+        value = _successful_scalar_value(output_data_type, text)
+        if value is not None:
+            parsed.append(value)
+    unique = _dedupe_gold_candidates(parsed, output_data_type)
+    if unique:
+        return unique
+    return (output_data_type.missing_annotation_default(),)
 
 
 class EppiAnnotationConverter(AnnotationConverter):

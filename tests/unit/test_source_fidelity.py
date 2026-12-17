@@ -3,8 +3,10 @@
 from deet.data_models.base import AttributeType
 from deet.evaluators.source_fidelity import (
     classify_match_status,
+    is_any_gold_value_in_text,
     is_gold_value_in_text,
     parse_numeric_tokens,
+    select_scored_gold_candidate,
 )
 
 
@@ -87,3 +89,34 @@ def test_match_status_for_good_and_bad_source() -> None:
         )
         == "missing_prediction"
     )
+
+
+def test_any_gold_candidate_counts_as_present() -> None:
+    """A row is in-context when any eligible candidate is in the text."""
+    assert is_any_gold_value_in_text(
+        gold_values=["Newcastle", "Sydney", "Melbourne"],
+        haystack_text="Participants were recruited in Sydney.",
+        attribute_type=AttributeType.STRING,
+        edit_distance_threshold=0.9,
+        allow_string_near_match=False,
+    )
+    assert not is_any_gold_value_in_text(
+        gold_values=["Newcastle", "Melbourne"],
+        haystack_text="Participants were recruited in Sydney.",
+        attribute_type=AttributeType.STRING,
+        edit_distance_threshold=0.9,
+        allow_string_near_match=False,
+    )
+
+
+def test_select_scored_gold_candidate_prefers_the_closest() -> None:
+    """Strings use similarity and numbers use absolute error."""
+    assert (
+        select_scored_gold_candidate(
+            ["Newcastle", "Sydney", "Melbourne"],
+            "Sydney",
+            AttributeType.STRING,
+        )
+        == "Sydney"
+    )
+    assert select_scored_gold_candidate([2006, 235], 235, AttributeType.INTEGER) == 235

@@ -9,6 +9,7 @@ import pytest
 from pytest_mock import MockerFixture
 
 from deet.data_models.base import AttributeType
+from deet.data_models.enums import EppiGoldField
 from deet.data_models.eppi import (
     EppiAttributeSelectionType,
     EppiDocument,
@@ -17,7 +18,10 @@ from deet.data_models.eppi import (
 from deet.data_models.processed_gold_standard_annotations import (
     ProcessedEppiAnnotationData,
 )
-from deet.processors.eppi_annotation_converter import EppiAnnotationConverter
+from deet.processors.eppi_annotation_converter import (
+    EppiAnnotationConverter,
+    resolve_eppi_gold_candidates,
+)
 
 
 def test_load_eppi_json_annotations(
@@ -509,3 +513,107 @@ def test_empty_data_handling() -> None:
         assert len(result.documents) == 0
         assert len(result.attributes) == 0
         assert len(result.documents) == 0
+
+
+def test_resolve_gold_info_box_ignores_highlight() -> None:
+    """Default field scores the info box, not the highlight."""
+    sentence = "Subjects were recruited by means of online banner advertisements."
+    candidates = resolve_eppi_gold_candidates(
+        AttributeType.STRING,
+        additional_text=sentence,
+        highlight_spans=["Norwegian"],
+        gold_field=EppiGoldField.additional_text,
+    )
+    assert candidates == (sentence,)
+
+
+def test_resolve_gold_one_highlight_and_several_spans() -> None:
+    """Highlight field returns each cleaned span, including several in one Text."""
+    one = resolve_eppi_gold_candidates(
+        AttributeType.STRING,
+        additional_text="A long recruitment sentence.",
+        highlight_spans=["Australia"],
+        gold_field=EppiGoldField.item_attribute_full_text_details,
+    )
+    several = resolve_eppi_gold_candidates(
+        AttributeType.STRING,
+        additional_text="A long recruitment sentence.",
+        highlight_spans=["Newcastle", "Sydney", "Melbourne"],
+        gold_field=EppiGoldField.item_attribute_full_text_details,
+    )
+    duplicate = resolve_eppi_gold_candidates(
+        AttributeType.STRING,
+        additional_text="",
+        highlight_spans=["Australia", "australia"],
+        gold_field=EppiGoldField.item_attribute_full_text_details,
+    )
+    assert one == ("Australia",)
+    assert several == ("Newcastle", "Sydney", "Melbourne")
+    assert duplicate == ("Australia",)
+
+
+def test_resolve_gold_missing_highlight_uses_missing_default() -> None:
+    """No usable highlight yields the type's missing default, not the info box."""
+    assert resolve_eppi_gold_candidates(
+        AttributeType.STRING,
+        additional_text="Australia",
+        highlight_spans=[],
+        gold_field=EppiGoldField.item_attribute_full_text_details,
+    ) == ("",)
+    assert resolve_eppi_gold_candidates(
+        AttributeType.INTEGER,
+        additional_text="235",
+        highlight_spans=["Norwegian"],
+        gold_field=EppiGoldField.item_attribute_full_text_details,
+    ) == (0,)
+    assert resolve_eppi_gold_candidates(
+        AttributeType.FLOAT,
+        additional_text="1.5",
+        highlight_spans=[],
+        gold_field=EppiGoldField.item_attribute_full_text_details,
+    ) == (0.0,)
+
+
+def test_resolve_gold_either_accepts_info_box_or_span() -> None:
+    """Either keeps the info box and every span that parses."""
+    assert resolve_eppi_gold_candidates(
+        AttributeType.STRING,
+        additional_text="Norway",
+        highlight_spans=["Norwegian"],
+        gold_field=EppiGoldField.either,
+    ) == ("Norway", "Norwegian")
+    assert resolve_eppi_gold_candidates(
+        AttributeType.INTEGER,
+        additional_text="235 smokers in 2006",
+        highlight_spans=["235", "2006"],
+        gold_field=EppiGoldField.either,
+    ) == (235, 2006)
+    assert resolve_eppi_gold_candidates(
+        AttributeType.INTEGER,
+        additional_text="2006",
+        highlight_spans=["235"],
+        gold_field=EppiGoldField.either,
+    ) == (2006, 235)
+
+
+def test_resolve_gold_bool_list_and_dict_ignore_field_switch() -> None:
+    """Boolean, list, and dict stay on code presence or the info box."""
+    for gold_field in EppiGoldField:
+        assert resolve_eppi_gold_candidates(
+            AttributeType.BOOL,
+            additional_text="",
+            highlight_spans=["community clinic"],
+            gold_field=gold_field,
+        ) == (True,)
+        assert resolve_eppi_gold_candidates(
+            AttributeType.LIST,
+            additional_text='["a"]',
+            highlight_spans=["b"],
+            gold_field=gold_field,
+        ) == (["a"],)
+        assert resolve_eppi_gold_candidates(
+            AttributeType.DICT,
+            additional_text='{"k": 1}',
+            highlight_spans=["other"],
+            gold_field=gold_field,
+        ) == ({"k": 1},)

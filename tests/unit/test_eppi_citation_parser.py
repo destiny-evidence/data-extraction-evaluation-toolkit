@@ -3,6 +3,8 @@
 from deet.data_models.eppi import EppiItemAttributeFullTextDetails
 from deet.processors.eppi_citation_parser import (
     format_parsed_citations,
+    highlight_spans_from_details,
+    highlight_spans_from_raw_text,
     parse_eppi_citation_text,
     parse_eppi_citations_from_details,
 )
@@ -125,6 +127,27 @@ def test_format_parsed_citations_joins_with_colon() -> None:
     citation_page, citation_highlight = format_parsed_citations(citations)
     assert citation_page == "3: 7"
     assert citation_highlight == "First highlight: Second highlight"
+
+
+def test_highlight_spans_split_closed_markers() -> None:
+    """Each closed highlight is its own span; the joined citation stays joined."""
+    raw = 'Page 2:\n[¬s]"Newcastle"[¬e] [¬s]"Sydney"[¬e] [¬s]"Melbourne"[¬e]'
+    assert highlight_spans_from_raw_text(raw) == ["Newcastle", "Sydney", "Melbourne"]
+    assert parse_eppi_citation_text(raw).highlight_text == (
+        "Newcastle Sydney Melbourne"
+    )
+
+
+def test_highlight_spans_from_several_details() -> None:
+    """Spans from separate Text entries stay in order and are not joined."""
+    details = [
+        EppiItemAttributeFullTextDetails(text='[¬s]"Australia"[¬e]'),
+        EppiItemAttributeFullTextDetails(text='Page 4:\n[¬s]"Norway"[¬e]'),
+        EppiItemAttributeFullTextDetails(text=""),
+    ]
+    assert highlight_spans_from_details(details) == ["Australia", "Norway"]
+    assert highlight_spans_from_details(None) == []
+    assert highlight_spans_from_raw_text("") == []
 
 
 def test_format_parsed_citations_omits_missing_pages() -> None:

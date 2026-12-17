@@ -9,7 +9,7 @@ import typer
 if TYPE_CHECKING:
     from deet.data_models.project import DeetProject
 
-from deet.data_models.enums import CustomPromptPopulationMethod
+from deet.data_models.enums import CustomPromptPopulationMethod, EppiGoldField
 from deet.scripts.typer_context import project_required
 
 app = typer.Typer(
@@ -80,6 +80,19 @@ def evaluate(  # noqa: PLR0913, PLR0917
             "--custom-evaluation-metrics cohen_kappa_score`"
         ),
     ] = None,
+    eppi_gold_field: Annotated[
+        EppiGoldField | None,
+        typer.Option(
+            help=(
+                "EPPI field used as ground truth for string, integer, and "
+                "float scores. Omit to use the experiment config "
+                "(default: additional_text). "
+                "item_attribute_full_text_details scores each cleaned "
+                "highlight span. either accepts the info box or any span. "
+                "Boolean, list, and dict scores are unchanged."
+            ),
+        ),
+    ] = None,
 ) -> None:
     """
     Extract data from documents and evaluate.
@@ -104,6 +117,9 @@ def evaluate(  # noqa: PLR0913, PLR0917
         )
     )
 
+    resolved_gold_field = (
+        config.eppi_gold_field if eppi_gold_field is None else eppi_gold_field
+    )
     evaluator = GoldStandardLLMEvaluator(
         gold_standard_annotated_documents=processed_annotation_data.annotated_documents,
         llm_annotated_documents=run_output.annotated_documents,
@@ -113,6 +129,7 @@ def evaluate(  # noqa: PLR0913, PLR0917
         metric_settings=EvaluationMetricSettings(
             edit_distance_match_threshold=config.edit_distance_match_threshold,
         ),
+        eppi_gold_field=resolved_gold_field,
     )
     evaluator.evaluate_llm_annotations()
     evaluator.write_metrics_to_csv(experiment_artefacts.metrics)

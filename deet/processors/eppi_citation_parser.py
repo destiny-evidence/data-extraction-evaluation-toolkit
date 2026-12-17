@@ -20,7 +20,7 @@ class ParsedEppiCitation:
     """
     Structured fields extracted from a raw EPPI ``Text`` citation block.
 
-    Attributes:
+    Attributes
         page: Page number from a ``Page N:`` prefix, or ``None`` if absent/invalid.
         highlight_text: Cleaned highlight content (quotes/residual markup removed).
         raw: Original input string retained for audit.
@@ -57,6 +57,64 @@ def parse_eppi_citation_text(raw_text: str) -> ParsedEppiCitation:
     page = _extract_page(raw)
     highlight_text = _extract_highlight(raw)
     return ParsedEppiCitation(page=page, highlight_text=highlight_text, raw=raw)
+
+
+def highlight_spans_from_raw_text(raw_text: str) -> list[str]:
+    """
+    Return each cleaned highlight span from one EPPI ``Text`` value.
+
+    Closed ``[¬s]...[¬e]`` spans stay separate so a prediction can match any
+    one of them. Quotes are stripped per span. When no span is closed, fall
+    back to the single highlight from :func:`parse_eppi_citation_text`
+    (unclosed marker, or plain text with a ``Page N:`` prefix removed).
+
+    The joined highlight used for ``citation_highlight_text`` is unchanged.
+
+    Args:
+        raw_text: Raw EPPI ``Text`` field value.
+
+    Returns:
+        Cleaned spans in order. Empty fragments are omitted. Empty input
+        yields ``[]``.
+
+    """
+    raw = raw_text or ""
+    closed = _HIGHLIGHT_PATTERN.findall(raw)
+    if closed:
+        spans: list[str] = []
+        for part in closed:
+            span = clean_extracted_text(part)
+            if span:
+                spans.append(span)
+        return spans
+
+    single = parse_eppi_citation_text(raw).highlight_text
+    return [single] if single else []
+
+
+def highlight_spans_from_details(
+    details: list[EppiItemAttributeFullTextDetails] | None,
+) -> list[str]:
+    """
+    Return cleaned highlight spans from every full-text detail entry.
+
+    Each detail is parsed on its own. Several ``[¬s]...[¬e]`` spans inside
+    one ``Text`` are not joined.
+
+    Args:
+        details: EPPI full-text details, or ``None`` when the annotation has
+            none.
+
+    Returns:
+        Spans in detail order. Empty input yields ``[]``.
+
+    """
+    spans: list[str] = []
+    for detail in details or []:
+        text = detail.text
+        if text is not None and text.strip():
+            spans.extend(highlight_spans_from_raw_text(text))
+    return spans
 
 
 def parse_eppi_citations_from_details(
