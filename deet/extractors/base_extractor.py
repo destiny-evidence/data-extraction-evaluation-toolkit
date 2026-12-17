@@ -30,6 +30,7 @@ from deet.data_models.documents import (
     Document,
     GoldStandardAnnotatedDocument,
 )
+from deet.data_models.enums import EppiGoldField
 from deet.data_models.extraction import (
     DocumentExtractionFailure,
     DocumentExtractionResult,
@@ -298,6 +299,23 @@ class DataExtractionConfig(BaseModel):
     )
 
     # Evaluation
+    eppi_gold_field: Annotated[
+        EppiGoldField,
+        UI(
+            help=(
+                "For string, integer, and float, which EPPI field is ground "
+                "truth. additional_text is the info box. "
+                "item_attribute_full_text_details uses each cleaned highlight "
+                "span. either accepts the info box or any highlight span."
+            )
+        ),
+    ] = Field(
+        default=EppiGoldField.additional_text,
+        description=(
+            "EPPI field used as ground truth for string, integer, and float. "
+            "Defaults to the info box (additional_text)."
+        ),
+    )
     edit_distance_match_threshold: float = Field(
         default=DEFAULT_EDIT_DISTANCE_MATCH_THRESHOLD,
         ge=0.0,
@@ -826,7 +844,7 @@ class BaseDataExtractor(ABC):
         """
         Resolve document text from exactly one of payload or md_path.
 
-        Raises:
+        Raises
             ValueError: If neither or both of payload and md_path are provided.
             FileNotFoundError: If md_path is given but does not exist.
 

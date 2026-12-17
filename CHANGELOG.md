@@ -2,6 +2,16 @@
 
 <!-- version list -->
 
+## Unreleased
+
+### Features
+
+- Choose which EPPI field is ground truth for string, integer, and float
+  evaluation (`additional_text`, `item_attribute_full_text_details`, or
+  `either`) from the experiment config or `--eppi-gold-field`. The default
+  remains the info box. A token or number inside a longer chosen field is
+  not scored as a match.
+
 ## v0.5.0-dev.13 (2026-12-11)
 
 ### Bug Fixes
@@ -226,7 +236,6 @@
 
 - Read cached prompt tokens from LiteLLM usage details
   ([`7518ef5`](https://github.com/destiny-evidence/data-extraction-evaluation-toolkit/commit/7518ef565817fcc7c8068cf948a5c4131f3310fd))
-
 
 ## v0.5.0-dev.5 (2026-11-02)
 

@@ -26,3 +26,16 @@ class EvaluationStrategyName(StrEnum):
 
     NONE = auto()
     DEV_VAL_TEST = auto()
+
+
+class EppiGoldField(StrEnum):
+    """
+    Which EPPI field supplies ground truth for string, integer, and float.
+
+    Boolean gold stays code presence. List and dict gold stay on the info box.
+    A token or number inside a longer chosen field is not a separate match.
+    """
+
+    additional_text = auto()
+    item_attribute_full_text_details = auto()
+    either = auto()

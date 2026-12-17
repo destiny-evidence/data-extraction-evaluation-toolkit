@@ -7,6 +7,7 @@ from sklearn.metrics import (  # type:ignore[import-untyped]
 )
 
 from deet.data_models.base import AttributeType
+from deet.data_models.enums import EppiGoldField
 from deet.evaluators.metrics import (
     EvaluationMetricSettings,
     edit_distance_match_rate,
@@ -124,12 +125,15 @@ def test_data_extraction_config_edit_distance_threshold_from_yaml(tmp_path) -> N
     )
     default_config = DataExtractionConfig.from_yaml(default_path)
     assert default_config.edit_distance_match_threshold == 0.90
+    assert default_config.eppi_gold_field == EppiGoldField.additional_text
 
     custom_path = tmp_path / "custom.yaml"
     custom_path.write_text(
         "provider: azure\nmodel: gpt-5.6-luna\nmax_context_tokens: 1000\n"
-        "edit_distance_match_threshold: 0.85\n",
+        "edit_distance_match_threshold: 0.85\n"
+        "eppi_gold_field: either\n",
         encoding="utf-8",
     )
     custom_config = DataExtractionConfig.from_yaml(custom_path)
     assert custom_config.edit_distance_match_threshold == 0.85
+    assert custom_config.eppi_gold_field == EppiGoldField.either

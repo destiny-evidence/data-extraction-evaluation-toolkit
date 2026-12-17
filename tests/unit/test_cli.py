@@ -9,6 +9,7 @@ import typer
 import yaml  # type:ignore[import-untyped]
 from typer.testing import CliRunner
 
+from deet.data_models.enums import EppiGoldField
 from deet.data_models.project import DeetProject
 from deet.exceptions import DocumentSkippedError, RunAbortingError
 from deet.extractors.llm_data_extractor import DataExtractionConfig
@@ -533,18 +534,37 @@ def test_extract_happy_path(tmp_path):
         mock_evaluator = mock_evaluator_cls.return_value
 
         result = runner.invoke(app, ["experiments", "evaluate"], obj=state)
+        highlight = runner.invoke(
+            app,
+            [
+                "experiments",
+                "evaluate",
+                "--run-name",
+                "highlight",
+                "--eppi-gold-field",
+                "item_attribute_full_text_details",
+            ],
+            obj=state,
+        )
 
     assert result.exit_code == 0
-    mock_extractor.extract_from_documents.assert_called_once()
-    mock_evaluator.evaluate_llm_annotations.assert_called_once()
-    mock_evaluator.write_metrics_to_csv.assert_called_once()
-    evaluator_kwargs = mock_evaluator_cls.call_args.kwargs
+    assert highlight.exit_code == 0
+    assert mock_extractor.extract_from_documents.call_count == 2
+    assert mock_evaluator.evaluate_llm_annotations.call_count == 2
+    assert mock_evaluator.write_metrics_to_csv.call_count == 2
+    default_kwargs = mock_evaluator_cls.call_args_list[0].kwargs
+    highlight_kwargs = mock_evaluator_cls.call_args_list[1].kwargs
     assert (
-        evaluator_kwargs["metric_settings"].edit_distance_match_threshold
+        default_kwargs["metric_settings"].edit_distance_match_threshold
         == fake_config.edit_distance_match_threshold
     )
-    mock_evaluator.export_llm_comparison.assert_called_once()
-    mock_evaluator.display_metrics.assert_called_once()
+    assert default_kwargs["eppi_gold_field"] == EppiGoldField.additional_text
+    assert (
+        highlight_kwargs["eppi_gold_field"]
+        == EppiGoldField.item_attribute_full_text_details
+    )
+    mock_evaluator.export_llm_comparison.assert_called()
+    mock_evaluator.display_metrics.assert_called()
 
 
 def test_test_llm_config():

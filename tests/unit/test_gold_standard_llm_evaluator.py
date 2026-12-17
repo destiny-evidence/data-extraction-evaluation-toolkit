@@ -8,6 +8,7 @@ from loguru import logger
 from rich.table import Table
 
 from deet.data_models.base import AnnotationType, AttributeType
+from deet.data_models.enums import EppiGoldField
 from deet.data_models.eppi import (
     EppiAttribute,
     EppiAttributeSelectionType,
@@ -16,7 +17,11 @@ from deet.data_models.eppi import (
     EppiGoldStandardAnnotation,
     EppiItemAttributeFullTextDetails,
 )
-from deet.data_models.evaluation import AttributeCountMetric, RunMetricsReport
+from deet.data_models.evaluation import (
+    AttributeCountMetric,
+    AttributeScoreMetric,
+    RunMetricsReport,
+)
 from deet.evaluators.gold_standard_llm_evaluator import GoldStandardLLMEvaluator
 
 pytest_plugins = ["tests.unit.test_eppi"]
@@ -265,7 +270,7 @@ def test_evaluator_comparison_exports_parsed_citations(tmp_path):
     )
     annotation = EppiGoldStandardAnnotation(
         attribute=attr,
-        output_data=True,
+        raw_data=True,
         annotation_type=AnnotationType.HUMAN,
         additional_text="Dolor si amet...",
         item_attribute_full_text_details=[
@@ -353,17 +358,17 @@ def test_evaluator_mixed_types_include_extraction_metrics(tmp_path):
         annotations=[
             EppiGoldStandardAnnotation(
                 attribute=string_attr,
-                output_data="hypertension",
+                raw_data="hypertension",
                 annotation_type=AnnotationType.HUMAN,
             ),
             EppiGoldStandardAnnotation(
                 attribute=int_attr,
-                output_data=100,
+                raw_data=100,
                 annotation_type=AnnotationType.HUMAN,
             ),
             EppiGoldStandardAnnotation(
                 attribute=float_attr,
-                output_data=0.95,
+                raw_data=0.95,
                 annotation_type=AnnotationType.HUMAN,
             ),
         ],
@@ -373,17 +378,17 @@ def test_evaluator_mixed_types_include_extraction_metrics(tmp_path):
         annotations=[
             EppiGoldStandardAnnotation(
                 attribute=string_attr,
-                output_data="hypertention",
+                raw_data="hypertention",
                 annotation_type=AnnotationType.LLM,
             ),
             EppiGoldStandardAnnotation(
                 attribute=int_attr,
-                output_data=101,
+                raw_data=101,
                 annotation_type=AnnotationType.LLM,
             ),
             EppiGoldStandardAnnotation(
                 attribute=float_attr,
-                output_data=0.96,
+                raw_data=0.96,
                 annotation_type=AnnotationType.LLM,
             ),
         ],
@@ -450,7 +455,7 @@ def test_empty_bad_source_subset_leaves_metrics_blank(tmp_path) -> None:
         annotations=[
             EppiGoldStandardAnnotation(  # type: ignore[call-arg]
                 attribute=string_attr,
-                output_data="32",
+                raw_data="32",
                 annotation_type=AnnotationType.HUMAN,
             ),
         ],
@@ -460,7 +465,7 @@ def test_empty_bad_source_subset_leaves_metrics_blank(tmp_path) -> None:
         annotations=[
             EppiGoldStandardAnnotation(  # type: ignore[call-arg]
                 attribute=string_attr,
-                output_data="32",
+                raw_data="32",
                 annotation_type=AnnotationType.LLM,
             ),
         ],
@@ -488,3 +493,226 @@ def test_empty_bad_source_subset_leaves_metrics_blank(tmp_path) -> None:
     comparison_row = next(csv.DictReader(comparison_csv.open()))
     assert comparison_row["match_status"] == "exact_match"
     assert comparison_row["gold_value_in_context"] == "True"
+
+
+def _eppi_attribute(
+    attribute_id: int,
+    label: str,
+    output_data_type: AttributeType,
+) -> EppiAttribute:
+    """Build an EPPI attribute for gold-field evaluation tests."""
+    return EppiAttribute(  # type: ignore[call-arg]
+        attribute_id=attribute_id,
+        attribute_label=label,
+        output_data_type=output_data_type,
+        attribute_type=EppiAttributeSelectionType.INTERVENTION,
+    )
+
+
+def _comparison_by_label(
+    evaluator: GoldStandardLLMEvaluator,
+    tmp_path,
+) -> dict[str, dict[str, str]]:
+    """Export a comparison CSV and index rows by attribute label."""
+    path = tmp_path / f"{evaluator.eppi_gold_field.value}_comparison.csv"
+    evaluator.export_llm_comparison(path)
+    return {row["attribute_label"]: row for row in csv.DictReader(path.open())}
+
+
+def _metrics_by_label(
+    evaluator: GoldStandardLLMEvaluator,
+) -> dict[str, dict[str, float | None]]:
+    """Index calculated metrics by attribute label and metric name."""
+    metrics: dict[str, dict[str, float | None]] = {}
+    for metric in evaluator.calculated_metrics:
+        if not isinstance(metric, AttributeScoreMetric | AttributeCountMetric):
+            continue
+        label = metric.attribute.attribute_label
+        metrics.setdefault(label, {})[metric.metric_name] = metric.value
+    return metrics
+
+
+def test_eppi_gold_field_scores_chosen_values(tmp_path) -> None:  # noqa: PLR0915
+    """Highlight and either options score spans; the info box column stays put."""
+    sentence = (
+        "Subjects were recruited by means of online banner advertisements "
+        "in Norwegian regional newspapers."
+    )
+    country = _eppi_attribute(1, "Country", AttributeType.STRING)
+    cities = _eppi_attribute(2, "Cities", AttributeType.STRING)
+    clinic = _eppi_attribute(3, "Setting", AttributeType.STRING)
+    origin = _eppi_attribute(4, "Origin", AttributeType.STRING)
+    missing = _eppi_attribute(5, "Missing highlight", AttributeType.STRING)
+    present = _eppi_attribute(6, "Code present", AttributeType.BOOL)
+    sample_size = _eppi_attribute(7, "Sample size", AttributeType.INTEGER)
+
+    city_markup = 'Page 3:\n[¬s]"Newcastle"[¬e] [¬s]"Sydney"[¬e] [¬s]"Melbourne"[¬e]'
+    doc = EppiDocument(
+        name="Recruitment",
+        citation=ReferenceFileInput(),
+        document_id=486,
+        context="Participants were recruited in Sydney.",
+    )
+    gold_doc = EppiGoldStandardAnnotatedDocument(
+        document=doc,
+        annotations=[
+            EppiGoldStandardAnnotation(
+                attribute=country,
+                raw_data=sentence,
+                additional_text=sentence,
+                annotation_type=AnnotationType.HUMAN,
+                item_attribute_full_text_details=[
+                    EppiItemAttributeFullTextDetails(text='[¬s]"Australia"[¬e]'),
+                ],
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=cities,
+                raw_data=sentence,
+                additional_text=sentence,
+                annotation_type=AnnotationType.HUMAN,
+                item_attribute_full_text_details=[
+                    EppiItemAttributeFullTextDetails(text=city_markup),
+                ],
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=clinic,
+                raw_data="community clinic",
+                additional_text="community clinic",
+                annotation_type=AnnotationType.HUMAN,
+                item_attribute_full_text_details=[
+                    EppiItemAttributeFullTextDetails(
+                        text='[¬s]"community clinic"[¬e]',
+                    ),
+                ],
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=origin,
+                raw_data=sentence,
+                additional_text=sentence,
+                annotation_type=AnnotationType.HUMAN,
+                item_attribute_full_text_details=[
+                    EppiItemAttributeFullTextDetails(text='[¬s]"Norwegian"[¬e]'),
+                ],
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=missing,
+                raw_data="Australia",
+                additional_text="Australia",
+                annotation_type=AnnotationType.HUMAN,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=present,
+                raw_data=True,
+                additional_text="",
+                annotation_type=AnnotationType.HUMAN,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=sample_size,
+                raw_data=2006,
+                additional_text="2006",
+                annotation_type=AnnotationType.HUMAN,
+                item_attribute_full_text_details=[
+                    EppiItemAttributeFullTextDetails(text='[¬s]"235"[¬e]'),
+                ],
+            ),
+        ],
+    )
+    llm_doc = EppiGoldStandardAnnotatedDocument(
+        document=doc,
+        annotations=[
+            EppiGoldStandardAnnotation(
+                attribute=country,
+                raw_data="Australia",
+                annotation_type=AnnotationType.LLM,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=cities,
+                raw_data="Newcastle",
+                annotation_type=AnnotationType.LLM,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=clinic,
+                raw_data="Yes",
+                annotation_type=AnnotationType.LLM,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=origin,
+                raw_data="Norway",
+                annotation_type=AnnotationType.LLM,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=missing,
+                raw_data="Australia",
+                annotation_type=AnnotationType.LLM,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=present,
+                raw_data=True,
+                annotation_type=AnnotationType.LLM,
+            ),
+            EppiGoldStandardAnnotation(
+                attribute=sample_size,
+                raw_data=235,
+                annotation_type=AnnotationType.LLM,
+            ),
+        ],
+    )
+    attributes = [country, cities, clinic, origin, missing, present, sample_size]
+
+    def _evaluator(gold_field: EppiGoldField) -> GoldStandardLLMEvaluator:
+        evaluator = GoldStandardLLMEvaluator(
+            gold_standard_annotated_documents=[gold_doc],
+            llm_annotated_documents=[llm_doc],
+            attributes=attributes,
+            extraction_run_id=gold_field.value,
+            eppi_gold_field=gold_field,
+        )
+        evaluator.evaluate_llm_annotations()
+        return evaluator
+
+    info_box = _metrics_by_label(_evaluator(EppiGoldField.additional_text))
+    assert info_box["Country"]["accuracy"] == 0.0
+    assert info_box["Cities"]["accuracy"] == 0.0
+    assert info_box["Setting"]["accuracy"] == 0.0
+    assert info_box["Code present"]["accuracy"] == 1.0
+
+    highlight_evaluator = _evaluator(EppiGoldField.item_attribute_full_text_details)
+    highlight = _metrics_by_label(highlight_evaluator)
+    assert highlight["Country"]["accuracy"] == 1.0
+    assert highlight["Cities"]["accuracy"] == 1.0
+    assert highlight["Setting"]["accuracy"] == 0.0
+    assert highlight["Origin"]["accuracy"] == 0.0
+    assert highlight["Origin"]["edit_distance_match_rate"] == 0.0
+    assert highlight["Missing highlight"]["accuracy"] == 0.0
+    assert highlight["Code present"]["accuracy"] == 1.0
+    assert highlight["Sample size"]["accuracy"] == 1.0
+
+    highlight_rows = _comparison_by_label(highlight_evaluator, tmp_path)
+    assert highlight_rows["Country"]["human_additional_text"] == sentence
+    assert highlight_rows["Country"]["human_extraction"] == "Australia"
+    assert highlight_rows["Country"]["gold_value_in_context"] == "False"
+    assert highlight_rows["Cities"]["human_extraction"] == (
+        "Newcastle | Sydney | Melbourne"
+    )
+    assert highlight_rows["Cities"]["human_additional_text"] == sentence
+    assert highlight_rows["Cities"]["match_status"] == "exact_match"
+    assert highlight_rows["Cities"]["gold_value_in_context"] == "True"
+    assert highlight_rows["Setting"]["human_extraction"] == "community clinic"
+    assert highlight_rows["Setting"]["match_status"] != "exact_match"
+    assert highlight_rows["Missing highlight"]["human_extraction"] == ""
+    assert highlight_rows["Missing highlight"]["human_additional_text"] == "Australia"
+    assert highlight_rows["Code present"]["human_extraction"] == "True"
+    assert highlight_rows["Code present"]["human_additional_text"] == ""
+
+    either = _metrics_by_label(_evaluator(EppiGoldField.either))
+    assert either["Country"]["accuracy"] == 1.0
+    assert either["Origin"]["accuracy"] == 0.0
+    assert either["Missing highlight"]["accuracy"] == 1.0
+    assert either["Sample size"]["accuracy"] == 1.0
+    either_rows = _comparison_by_label(
+        _evaluator(EppiGoldField.either),
+        tmp_path,
+    )
+    assert either_rows["Sample size"]["human_extraction"] == "2006 | 235"
+    assert either_rows["Sample size"]["human_additional_text"] == "2006"
+    assert either_rows["Origin"]["human_extraction"] == f"{sentence} | Norwegian"

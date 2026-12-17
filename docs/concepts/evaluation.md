@@ -27,6 +27,26 @@ document, DEET collects:
 Those parallel lists are scored with the metrics registered for the attribute's
 [`AttributeType`](../reference/api.md#deet.data_models.base.AttributeType).
 
+For string, integer, and float attributes from EPPI, `eppi_gold_field` on the
+experiment config chooses which field is ground truth. `--eppi-gold-field` on
+`deet experiments evaluate` overrides the config for that run.
+
+- `additional_text` (default): the info box, which is the gold `output_data`
+  stored at ingest. Existing runs keep their scores.
+- `item_attribute_full_text_details`: each cleaned highlight span. Several
+  `[¬s]…[¬e]` spans in one `Text` are separate answers. The prediction is
+  scored against the span it matches best. No usable span uses the type's
+  missing default (`""`, `0`, or `0.0`).
+- `either`: the info box, when it parses as that type, or any cleaned span.
+
+Boolean gold stays code presence, including when `AdditionalText` is empty.
+List and dict gold stay on the info box. A short answer inside a longer
+chosen field is not a match (`Norway` inside a recruitment sentence, or
+`235` inside `235 smokers … 2006`). That partial-match case is deferred.
+`Norway` against a highlight of `Norwegian` is also not a match at the
+default 0.90 edit-distance threshold; this toolkit does not score embedding
+cosine.
+
 ## Output artefacts
 
 Each successful `deet experiments evaluate` run creates a new folder and writes
@@ -155,7 +175,7 @@ verbatim grounding. Written by
 
 | Column | Meaning |
 |--------|---------|
-| `human_extraction` | Gold `output_data` used for scoring |
+| `human_extraction` | Gold value or values that were scored. Several highlight spans are separated by a pipe. The info box stays in `human_additional_text` |
 | `llm_extraction` | LLM `output_data` (may be empty if extraction failed for the document) |
 | `llm_reasoning` | Model reasoning text, or an explanatory message when no LLM annotation was produced |
 | `llm_verbatim_text` | Model `additional_text` (verbatim / citation-style support text) |
@@ -176,15 +196,15 @@ comes from the gold annotation's supporting / verbatim text (often from EPPI);
 
 | Column | Meaning |
 |--------|---------|
-| `gold_value_in_citation` | `True` / `False` for STRING/INTEGER/FLOAT: whether the gold value is found in citation text (`additional_text` and/or `item_attribute_full_text_details`) |
-| `gold_value_in_context` | `True` / `False` for STRING/INTEGER/FLOAT: whether the gold value is found in parsed `context` (what the LLM read) |
+| `gold_value_in_citation` | `True` / `False` for STRING/INTEGER/FLOAT: whether any scored gold value is found in citation text (`additional_text` and/or `item_attribute_full_text_details`) |
+| `gold_value_in_context` | `True` / `False` for STRING/INTEGER/FLOAT: whether any scored gold value is found in parsed `context` (what the LLM read) |
 | `match_status` | Row-level outcome label for STRING/INTEGER/FLOAT (see below) |
 
 `match_status` values:
 
 | Value | Meaning |
 |-------|---------|
-| `exact_match` | LLM `output_data` equals gold `output_data` |
+| `exact_match` | LLM `output_data` equals the gold candidate selected for scoring |
 | `near_match` | STRING only: not exact, but normalised Levenshtein similarity is at least the edit-distance threshold (default `0.90`) |
 | `missing_prediction` | No usable LLM value (`None`) |
 | `extraction_error_bad_source` | Mismatch, and gold was **not** found in parsed context |

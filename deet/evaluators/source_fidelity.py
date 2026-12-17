@@ -1,6 +1,7 @@
 """Helpers for source-fidelity checks and row-level match status."""
 
 import re
+from collections.abc import Sequence
 
 from rapidfuzz.distance import Levenshtein
 
@@ -125,6 +126,100 @@ def is_gold_value_in_text(
         return any(value == gold_float for value in parse_numeric_tokens(haystack_text))
 
     return False
+
+
+def is_any_gold_value_in_text(
+    *,
+    gold_values: Sequence[object],
+    haystack_text: str | None,
+    attribute_type: AttributeType,
+    edit_distance_threshold: float,
+    allow_string_near_match: bool,
+) -> bool:
+    """
+    Check whether any scored gold candidate is present in source text.
+
+    Args:
+        gold_values: Gold candidates eligible for this row.
+        haystack_text: Citation or context text to search.
+        attribute_type: Attribute output type.
+        edit_distance_threshold: Similarity threshold used for optional
+            string near-match.
+        allow_string_near_match: Whether approximate match fallback is enabled.
+
+    Returns:
+        True when any candidate is considered present in the haystack.
+
+    """
+    return any(
+        is_gold_value_in_text(
+            gold_value=gold_value,
+            haystack_text=haystack_text,
+            attribute_type=attribute_type,
+            edit_distance_threshold=edit_distance_threshold,
+            allow_string_near_match=allow_string_near_match,
+        )
+        for gold_value in gold_values
+    )
+
+
+def select_scored_gold_candidate(
+    candidates: Sequence[object],
+    predicted_value: object | None,
+    attribute_type: AttributeType,
+) -> object:
+    """
+    Pick the gold candidate that existing metrics should score.
+
+    One candidate is returned unchanged. With several, strings use the
+    highest normalised Levenshtein similarity and numbers use the smallest
+    absolute error. Ties keep the earlier candidate. A missing prediction
+    keeps the first candidate.
+
+    Args:
+        candidates: Eligible gold values. Must be non-empty.
+        predicted_value: Model output, or ``None`` when extraction failed.
+        attribute_type: Attribute output type.
+
+    Returns:
+        The candidate passed to accuracy, edit distance, and numeric error.
+
+    """
+    if len(candidates) == 1 or predicted_value is None:
+        return candidates[0]
+
+    if attribute_type == AttributeType.STRING:
+        predicted_norm = normalize_string_for_match(str(predicted_value))
+        best = candidates[0]
+        best_score = -1.0
+        for candidate in candidates:
+            score = Levenshtein.normalized_similarity(
+                normalize_string_for_match(str(candidate)),
+                predicted_norm,
+            )
+            if score > best_score:
+                best_score = score
+                best = candidate
+        return best
+
+    if attribute_type in {AttributeType.INTEGER, AttributeType.FLOAT}:
+        try:
+            predicted_number = float(str(predicted_value))
+        except (TypeError, ValueError):
+            return candidates[0]
+        best = candidates[0]
+        best_gap = float("inf")
+        for candidate in candidates:
+            try:
+                gap = abs(float(str(candidate)) - predicted_number)
+            except (TypeError, ValueError):
+                continue
+            if gap < best_gap:
+                best_gap = gap
+                best = candidate
+        return best
+
+    return candidates[0]
 
 
 def classify_match_status(
