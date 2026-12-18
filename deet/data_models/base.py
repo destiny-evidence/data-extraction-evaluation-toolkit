@@ -190,7 +190,9 @@ class Attribute(BaseModel):
             Defaults to "a" (append).
 
         """
-        dictified = self.model_dump()
+        dictified = self.model_dump(exclude={"options"})
+        dictified["option"] = ""
+        dictified["option_description"] = ""
 
         filepath.parent.mkdir(parents=True, exist_ok=True)
         file_exists = filepath.exists() and filepath.stat().st_size > 0
@@ -208,8 +210,15 @@ class Attribute(BaseModel):
 
     @model_validator(mode="after")
     def check_categorical_options(self) -> Self:
-        """Check that categorical attributes have valid lists of options."""
-        if self.output_data_type == AttributeType.CATEGORICAL:
+        """Check that only categorical attributes have options, and valid ones."""
+        if self.output_data_type != AttributeType.CATEGORICAL:
+            if self.options is not None:
+                msg = (
+                    f"Attribute {self.attribute_label} has options, but only"
+                    " categorical attributes can have them"
+                )
+                raise ValueError(msg)
+        else:
             if not self.options:
                 msg = (
                     f"Attribute {self.attribute_label} was defined as categorical"

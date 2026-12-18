@@ -1,7 +1,7 @@
 """Data models for procesed annotation data."""
 
 import csv
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -13,6 +13,7 @@ from deet.data_models.base import (
     AnnotationType,
     Attribute,
     AttributeType,
+    CategoricalOption,
     GoldStandardAnnotation,
 )
 from deet.data_models.documents import (
@@ -98,27 +99,49 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
                 )
                 raise ValueError(csv_missing_fields)
 
-    def _process_csv_row(
+    @staticmethod
+    def _group_csv_rows_by_attribute(
+        rows: Iterable[dict[str, Any]],
+    ) -> dict[int, list[dict[str, Any]]]:
+        """
+        Group prompt csv rows by attribute id, in order of first appearance.
+
+        An attribute's rows need not be adjacent. Rows whose ``attribute_id``
+        is missing or not an integer are skipped with a warning.
+        """
+        rows_by_attribute: dict[int, list[dict[str, Any]]] = {}
+        for row in rows:
+            try:
+                attribute_id = int(row["attribute_id"])
+            except (TypeError, ValueError):
+                logger.warning(
+                    f"Skipping row with invalid attribute_id: {row['attribute_id']!r}"
+                )
+                continue
+            rows_by_attribute.setdefault(attribute_id, []).append(row)
+        return rows_by_attribute
+
+    def _apply_csv_rows(
         self,
-        row: dict[str, Any],
+        attribute_id: int,
+        rows: list[dict[str, Any]],
         csv_attribute_ids_with_prompts: set[int],
         *,
         overwrite: bool = True,
     ) -> bool:
         """
-        Process a single csv row and update the matching attribute.
+        Update the matching attribute from its rows in the prompt csv.
+
+        The prompt and output data type are given once per attribute, on any of
+        its rows. Each row with an ``option`` adds an option of a categorical
+        attribute.
 
         Returns
-            bool: True if row was processed successfully, False otherwise
+            bool: True if the rows were applied successfully, False otherwise
 
         """
-        try:
-            attribute_id = int(row.get("attribute_id"))  # type:ignore[arg-type]
-        except ValueError as e:
-            logger.warning(e)
-            return False
-
-        if (row.get("prompt") == "") or (row.get("prompt") is None):
+        prompt = self._single_csv_value(rows, "prompt", attribute_id)
+        if prompt is None:
             logger.debug(
                 "prompt field is empty, "
                 f"so we don't want this attribute {attribute_id}."
@@ -135,14 +158,20 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
                 break
 
         if matching_attribute is None:
-            logger.warning(f"No attribute found with ID {attribute_id}, skipping row")
+            logger.warning(
+                f"No attribute found with ID {attribute_id}, skipping its rows"
+            )
             return False
 
-        # Update attribute with prompt and data type
-        matching_attribute.populate_prompt_from_dict(row, overwrite=overwrite)
+        # Update attribute with prompt, data type and options
+        matching_attribute.populate_prompt_from_dict(
+            {"attribute_id": attribute_id, "prompt": prompt}, overwrite=overwrite
+        )
 
         try:
-            csv_attr_type = AttributeType(row.get("output_data_type"))  # type:ignore[arg-type]
+            csv_attr_type = AttributeType(
+                self._single_csv_value(rows, "output_data_type", attribute_id)  # type:ignore[arg-type]
+            )
         except ValueError as e:
             logger.error(
                 f"Error processing row for attribute {attribute_id}: {e}. "
@@ -153,17 +182,88 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
         else:
             processed = True
 
+        options = self._csv_options(rows, attribute_id)
+        if options and csv_attr_type != AttributeType.CATEGORICAL:
+            logger.warning(
+                f"Attribute {attribute_id} is {csv_attr_type}, so its option rows"
+                " in the prompt file are ignored"
+            )
+            options = None
+
         matching_attribute.output_data_type = csv_attr_type
+        matching_attribute.options = options
         try:
             matching_attribute.revalidate()
         except ValidationError as e:
             details = "; ".join(error["msg"] for error in e.errors())
             msg = (
-                f"The prompt file row for attribute {attribute_id} gives an "
+                f"The prompt file rows for attribute {attribute_id} give an "
                 f"invalid attribute: {details}"
             )
             raise RunAbortingError(msg) from e
         return processed
+
+    @staticmethod
+    def _single_csv_value(
+        rows: list[dict[str, Any]], column: str, attribute_id: int
+    ) -> str | None:
+        """
+        Return the one non-blank value a column has across an attribute's rows.
+
+        A blank cell means "the same as this attribute's other rows", so a value
+        may be given once or repeated, but rows that disagree are an error.
+
+        Raises:
+            RunAbortingError: If the attribute's rows give different values.
+
+        """
+        values = list(
+            dict.fromkeys(
+                value.strip()
+                for row in rows
+                if (value := row.get(column)) and value.strip()
+            )
+        )
+        if len(values) > 1:
+            msg = (
+                f"The prompt file gives attribute {attribute_id} different values"
+                f" for {column}: {values}. Give it once, or the same value on every"
+                " row."
+            )
+            raise RunAbortingError(msg)
+        return values[0] if values else None
+
+    @staticmethod
+    def _csv_options(
+        rows: list[dict[str, Any]], attribute_id: int
+    ) -> list[CategoricalOption] | None:
+        """
+        Collect the options given by an attribute's rows in the prompt csv.
+
+        Returns:
+            One option per row with an ``option`` value, or None if no row has one.
+
+        Raises:
+            RunAbortingError: If a row has an ``option_description`` but no
+                ``option``.
+
+        """
+        options = []
+        for row in rows:
+            value = (row.get("option") or "").strip()
+            description = (row.get("option_description") or "").strip()
+            if not value:
+                if description:
+                    msg = (
+                        f"The prompt file has an option_description without an"
+                        f" option for attribute {attribute_id}: {description!r}"
+                    )
+                    raise RunAbortingError(msg)
+                continue
+            options.append(
+                CategoricalOption(value=value, description=description or None)
+            )
+        return options or None
 
     def _filter_attributes_by_csv(
         self,
@@ -206,7 +306,7 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
         self._validate_csv_file(filepath)
 
         csv_attribute_ids_with_prompts: set[int] = set()
-        rows_processed = 0
+        attributes_processed = 0
 
         with filepath.open(mode="r", newline="", encoding="utf-8") as f:
             reader = csv.DictReader(f)
@@ -218,15 +318,18 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
 
             self._validate_csv_headers(reader.fieldnames)
 
-            for row in reader:
-                if self._process_csv_row(
-                    row=row,
-                    csv_attribute_ids_with_prompts=csv_attribute_ids_with_prompts,
-                    overwrite=overwrite,
-                ):
-                    rows_processed += 1
+            rows_by_attribute = self._group_csv_rows_by_attribute(reader)
 
-            logger.info(f"Processed {rows_processed} prompts from {filepath}")
+        for attribute_id, rows in rows_by_attribute.items():
+            if self._apply_csv_rows(
+                attribute_id=attribute_id,
+                rows=rows,
+                csv_attribute_ids_with_prompts=csv_attribute_ids_with_prompts,
+                overwrite=overwrite,
+            ):
+                attributes_processed += 1
+
+        logger.info(f"Processed {attributes_processed} prompts from {filepath}")
 
         self._filter_attributes_by_csv(
             csv_attribute_ids_with_prompts=csv_attribute_ids_with_prompts,

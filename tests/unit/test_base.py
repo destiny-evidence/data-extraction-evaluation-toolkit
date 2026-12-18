@@ -1168,6 +1168,19 @@ class TestCategoricalOptions:
         with pytest.raises(ValidationError, match=message):
             _categorical_attribute(options)
 
+    def test_options_on_other_types_rejected(self) -> None:
+        """Only categorical attributes can have options."""
+        with pytest.raises(ValidationError, match="only categorical attributes"):
+            Attribute(
+                output_data_type=AttributeType.STRING,
+                attribute_id=1,
+                attribute_label="Study design",
+                options=[
+                    CategoricalOption(value="RCT"),
+                    CategoricalOption(value="Cohort"),
+                ],
+            )
+
 
 class TestRevalidate:
     """Revalidation of attributes changed in place."""

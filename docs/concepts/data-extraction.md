@@ -84,6 +84,57 @@ Default evaluation uses exact-match `accuracy` on string `output_data`, plus
 `edit_distance_match_rate` for near matches; see
 [Evaluation](evaluation.md#metrics-by-attribute-type).
 
+### categorical
+
+Categorical attributes describe data extraction elements where exactly one of a fixed set of options applies.
+For example, the design of a study could be one of `RCT`, `Cohort` or `Case-control`.
+If a document might not report the answer, include an option for that too, such as `Not reported`.
+If several options can apply at once, such as the outcomes a study measures, use one bool attribute per option instead.
+
+Each option has a `value` and an optional `description`.
+The value is what the LLM answers, and what gold-standard data is compared with.
+The description explains what the option means.
+A categorical attribute needs at least two options, and their values must all be different.
+
+```python
+from deet.data_models.base import Attribute, AttributeType, CategoricalOption
+
+study_design = Attribute(
+    attribute_id=456,
+    attribute_label="Study design",
+    prompt="What was the design of the study?",
+    output_data_type=AttributeType.CATEGORICAL,
+    options=[
+        CategoricalOption(
+            value="RCT", description="Participants were randomly allocated to arms"
+        ),
+        CategoricalOption(value="Cohort"),
+        CategoricalOption(value="Not reported"),
+    ],
+)
+```
+
+The LLM is shown the options and their descriptions, and its answer is restricted to the option values.
+
+#### Declaring a categorical attribute in the prompt definitions file
+
+In your project's `prompts/prompt_definitions.csv`, change the attribute's `output_data_type` to `categorical` on its existing row.
+Then give it one row per option, with the option's value in the `option` column and, if you like, a description in `option_description`.
+The attribute's existing row can hold its first option.
+On the rows you add, repeat the `attribute_id` and leave `prompt` and `output_data_type` blank:
+
+| attribute_id | prompt | output_data_type | option | option_description |
+|---|---|---|---|---|
+| 456 | What was the design of the study? | categorical | RCT | Participants were randomly allocated to arms |
+| 456 | | | Cohort | |
+| 456 | | | Not reported | |
+
+An attribute's rows don't need to be next to each other.
+Options on an attribute that isn't categorical are ignored, with a warning, so you can switch an attribute between `categorical` and another type without deleting its options.
+
+Default evaluation uses exact-match `accuracy`, plus `f1_macro`, which scores each option separately and averages them, so a rarely chosen option counts as much as a common one; see
+[Evaluation](evaluation.md#metrics-by-attribute-type).
+
 ### float
 
 Float attributes describe any type of numeric data extraction elements, such as the average age of study participants, or the effect size or standard error.

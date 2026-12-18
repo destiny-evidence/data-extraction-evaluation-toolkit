@@ -56,6 +56,7 @@ via [`AttributeMetric`](../reference/api.md#deet.data_models.evaluation.Attribut
 |----------------|-----------------|
 | **BOOL** | `accuracy`, `precision`, `recall`, `f1_score`, `n_labels` |
 | **STRING** | `accuracy`, `edit_distance_match_rate`, plus stratified variants `*_given_good_source` and `*_given_bad_source` |
+| **CATEGORICAL** | `accuracy`, `f1_macro` |
 | **INTEGER** / **FLOAT** | `accuracy`, `mean_absolute_error`, `mean_absolute_percentage_error`, plus stratified variants `*_given_good_source` and `*_given_bad_source` |
 | **LIST** / **DICT** | No default metrics yet |
 
@@ -63,6 +64,9 @@ via [`AttributeMetric`](../reference/api.md#deet.data_models.evaluation.Attribut
 - **`precision` / `recall` / `f1_score`**: standard binary classification metrics
   (BOOL attributes).
 - **`n_labels`**: count of positive gold labels for the attribute (BOOL).
+- **`f1_macro`**: F1 score computed for each option separately, then averaged
+  with equal weight per option (CATEGORICAL). Unlike `accuracy`, it shows when
+  a rarely chosen option is mostly missed.
 - **`edit_distance_match_rate`**: fraction of pairs whose normalised Levenshtein
   similarity is at least a configurable threshold (default `0.90`). Threshold
   can be set as `edit_distance_match_threshold` in the extraction config YAML.

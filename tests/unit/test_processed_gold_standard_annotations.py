@@ -7,8 +7,9 @@ from pathlib import Path
 from unittest.mock import mock_open, patch
 
 import pytest
+from loguru import logger
 
-from deet.data_models.base import AttributeType
+from deet.data_models.base import Attribute, AttributeType, CategoricalOption
 from deet.data_models.documents import Document, DocumentIdentity
 from deet.data_models.eppi import (
     EppiAttribute,
@@ -19,6 +20,7 @@ from deet.data_models.eppi import (
 from deet.data_models.processed_gold_standard_annotations import (
     CustomPromptPopulationMethod,
     ProcessedAnnotationData,
+    ProcessedAttributeData,
     ProcessedEppiAnnotationData,
 )
 from deet.exceptions import RunAbortingError
@@ -275,6 +277,34 @@ def amended_csv_file(test_csv_file: Path) -> Path:
     return test_csv_file
 
 
+@pytest.fixture
+def attribute_data() -> ProcessedAttributeData[Attribute]:
+    """Two string attributes, as a generic CSV import gives them."""
+    return ProcessedAttributeData(
+        attributes=[
+            Attribute(
+                attribute_id=1,
+                attribute_label="Study design",
+                output_data_type=AttributeType.STRING,
+            ),
+            Attribute(
+                attribute_id=2,
+                attribute_label="Sample size",
+                output_data_type=AttributeType.STRING,
+            ),
+        ]
+    )
+
+
+_PROMPT_CSV_HEADER = "attribute_id,prompt,output_data_type,option,option_description"
+
+
+def _write_prompt_csv(tmp_path: Path, *rows: str) -> Path:
+    csv_path = tmp_path / "prompts.csv"
+    csv_path.write_text("\n".join([_PROMPT_CSV_HEADER, *rows]) + "\n", encoding="utf-8")
+    return csv_path
+
+
 class TestPromptCsvImport:
     """Importing prompts and output data types from a prompt CSV file."""
 
@@ -414,3 +444,77 @@ class TestPromptCsvImport:
         [attribute] = processed_data.attributes
         assert attribute.output_data_type == AttributeType.BOOL
         assert attribute.prompt == "Test prompt"
+
+    def test_import_prompts_csv_reads_option_rows(
+        self, tmp_path, attribute_data
+    ) -> None:
+        """Option rows added to an exported file become the attribute's options."""
+        csv_path = tmp_path / "prompts.csv"
+        attribute_data.export_attributes_csv_file(csv_path)
+        with csv_path.open(newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            fieldnames = list(reader.fieldnames or [])
+            rows = list(reader)
+        rows[0].update(
+            output_data_type="categorical",
+            option="RCT",
+            option_description="Randomised controlled trial",
+        )
+        # Attribute 1's prompt is only on its second row, which comes after
+        # attribute 2's row
+        rows.append(
+            {
+                "attribute_id": "1",
+                "prompt": "What was the study design?",
+                "option": "Cohort",
+            }
+        )
+        with csv_path.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+        attribute_data._import_prompts_csv_file(csv_path)
+
+        [attribute] = attribute_data.attributes
+        assert attribute.prompt == "What was the study design?"
+        assert attribute.output_data_type == AttributeType.CATEGORICAL
+        assert attribute.options == [
+            CategoricalOption(value="RCT", description="Randomised controlled trial"),
+            CategoricalOption(value="Cohort"),
+        ]
+
+    def test_import_prompts_csv_conflicting_prompts_abort_run(
+        self, tmp_path, attribute_data
+    ) -> None:
+        """Two different prompts for one attribute stop the run."""
+        csv_path = _write_prompt_csv(
+            tmp_path, "1,Design?,categorical,RCT,", "1,Other?,,Cohort,"
+        )
+        with pytest.raises(RunAbortingError, match="different values for prompt"):
+            attribute_data._import_prompts_csv_file(csv_path)
+
+    def test_import_prompts_csv_ignores_option_rows_of_other_types(
+        self, tmp_path, attribute_data
+    ) -> None:
+        """Option rows of a non-categorical attribute are dropped, with a warning."""
+        csv_path = _write_prompt_csv(tmp_path, "1,Design?,string,RCT,", "1,,,Cohort,")
+        messages: list[str] = []
+        logger_id = logger.add(messages.append, level="WARNING")
+        try:
+            attribute_data._import_prompts_csv_file(csv_path)
+        finally:
+            logger.remove(logger_id)
+
+        [attribute] = attribute_data.attributes
+        assert attribute.output_data_type == AttributeType.STRING
+        assert attribute.options is None
+        assert any("option rows in the prompt file are ignored" in m for m in messages)
+
+    def test_import_prompts_csv_description_without_option_aborts_run(
+        self, tmp_path, attribute_data
+    ) -> None:
+        """An option_description on a row with no option stops the run."""
+        csv_path = _write_prompt_csv(tmp_path, "1,Design?,categorical,,Randomised")
+        with pytest.raises(RunAbortingError, match="option_description without an"):
+            attribute_data._import_prompts_csv_file(csv_path)

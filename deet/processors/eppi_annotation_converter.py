@@ -147,7 +147,7 @@ def eppi_output_data_from_eppi_fields(
 
     if output_data_type == AttributeType.BOOL:
         return True
-    if output_data_type == AttributeType.STRING:
+    if output_data_type in (AttributeType.STRING, AttributeType.CATEGORICAL):
         return additional
     if output_data_type == AttributeType.INTEGER:
         return _parse_eppi_integer(additional, output_data_type)
