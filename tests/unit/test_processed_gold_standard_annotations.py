@@ -495,6 +495,34 @@ class TestPromptCsvImport:
             CategoricalOption(value="Cohort"),
         ]
 
+    def test_import_prompts_csv_reads_exported_options(
+        self, tmp_path, attribute_data
+    ) -> None:
+        """A categorical attribute's options survive being exported and read back."""
+        options = [
+            CategoricalOption(value="RCT", description="Randomised controlled trial"),
+            CategoricalOption(value="Cohort"),
+        ]
+        exported = ProcessedAttributeData(
+            attributes=[
+                Attribute(
+                    attribute_id=1,
+                    attribute_label="Study design",
+                    prompt="What was the study design?",
+                    output_data_type=AttributeType.CATEGORICAL,
+                    options=options,
+                )
+            ]
+        )
+        csv_path = tmp_path / "prompts.csv"
+        exported.export_attributes_csv_file(csv_path)
+
+        attribute_data._import_prompts_csv_file(csv_path)
+
+        [attribute] = attribute_data.attributes
+        assert attribute.output_data_type == AttributeType.CATEGORICAL
+        assert attribute.options == options
+
     def test_import_prompts_csv_conflicting_prompts_abort_run(
         self, tmp_path, attribute_data
     ) -> None:

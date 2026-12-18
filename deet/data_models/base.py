@@ -182,7 +182,10 @@ class Attribute(BaseModel):
 
     def write_to_csv(self, filepath: Path, mode: Literal["a", "w"] = "a") -> None:
         """
-        Write an attribute as a line to a csv file - fields represent columns.
+        Write an attribute to a csv file, with its fields as columns.
+
+        A categorical attribute takes one row per option, the long format the
+        prompt csv is read in; any other attribute takes one row.
 
         Args:
             filepath (Path): outfile destination.
@@ -190,21 +193,30 @@ class Attribute(BaseModel):
             Defaults to "a" (append).
 
         """
-        dictified = self.model_dump(exclude={"options"})
-        dictified["option"] = ""
-        dictified["option_description"] = ""
+        row = self.model_dump(exclude={"options"})
+        if self.options:
+            rows = [
+                {
+                    **row,
+                    "option": option.value,
+                    "option_description": option.description or "",
+                }
+                for option in self.options
+            ]
+        else:
+            rows = [{**row, "option": "", "option_description": ""}]
 
         filepath.parent.mkdir(parents=True, exist_ok=True)
         file_exists = filepath.exists() and filepath.stat().st_size > 0
         write_header = not file_exists or mode == "w"
 
         with filepath.open(mode=mode, newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=dictified.keys())
+            writer = csv.DictWriter(f, fieldnames=rows[0].keys())
 
             if write_header:
                 writer.writeheader()
 
-            writer.writerow(dictified)
+            writer.writerows(rows)
 
         logger.debug(f"Wrote attribute to {filepath}")
 
