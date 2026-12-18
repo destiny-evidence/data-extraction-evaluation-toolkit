@@ -7,10 +7,21 @@ from pathlib import Path
 from unittest.mock import mock_open, patch
 
 import pytest
+from destiny_sdk.references import ReferenceFileInput
 from loguru import logger
 
-from deet.data_models.base import Attribute, AttributeType, CategoricalOption
-from deet.data_models.documents import Document, DocumentIdentity
+from deet.data_models.base import (
+    AnnotationType,
+    Attribute,
+    AttributeType,
+    CategoricalOption,
+    GoldStandardAnnotation,
+)
+from deet.data_models.documents import (
+    Document,
+    DocumentIdentity,
+    GoldStandardAnnotatedDocument,
+)
 from deet.data_models.eppi import (
     EppiAttribute,
     EppiAttributeSelectionType,
@@ -518,3 +529,90 @@ class TestPromptCsvImport:
         csv_path = _write_prompt_csv(tmp_path, "1,Design?,categorical,,Randomised")
         with pytest.raises(RunAbortingError, match="option_description without an"):
             attribute_data._import_prompts_csv_file(csv_path)
+
+
+def _annotation_data(*gold_values: str) -> ProcessedAnnotationData:
+    """
+    Gold data with one string attribute and one document per gold value.
+
+    Like the generic CSV converter, annotations are only on the annotated
+    documents.
+    """
+    attribute = Attribute(
+        attribute_id=1,
+        attribute_label="Study design",
+        output_data_type=AttributeType.STRING,
+    )
+    documents = [
+        Document(
+            name=f"Document {i}",
+            citation=ReferenceFileInput(),
+            document_id=i,
+        )
+        for i in range(len(gold_values))
+    ]
+    return ProcessedAnnotationData(
+        attributes=[attribute],
+        documents=documents,
+        annotations=[],
+        annotated_documents=[
+            GoldStandardAnnotatedDocument(
+                document=document,
+                annotations=[
+                    GoldStandardAnnotation(
+                        attribute=attribute,
+                        raw_data=value,
+                        annotation_type=AnnotationType.HUMAN,
+                    )
+                ],
+            )
+            for document, value in zip(documents, gold_values, strict=True)
+        ],
+        attribute_id_to_label={1: "Study design"},
+    )
+
+
+class TestCategoricalGoldValues:
+    """Checking categorical gold values against their options."""
+
+    def test_values_that_are_not_options_abort_run(self, tmp_path) -> None:
+        """Every gold value that is not an option is listed, and the run stops."""
+        data = _annotation_data("RCT", "rct", "", "Randomised trial", "rct")
+        csv_path = _write_prompt_csv(
+            tmp_path, "1,Design?,categorical,RCT,", "1,,,Cohort,"
+        )
+
+        with pytest.raises(RunAbortingError) as excinfo:
+            data.populate_custom_prompts(
+                method=CustomPromptPopulationMethod.FILE, filepath=csv_path
+            )
+
+        assert 'Study design (ID 1): "", "Randomised trial", "rct"' in str(
+            excinfo.value
+        )
+
+    def test_eppi_values_are_checked_after_they_are_rederived(
+        self, sample_eppi_data: dict, tmp_path: Path
+    ) -> None:
+        """EPPI info-box text is checked, not the ``True`` held before types are set."""
+        with patch(
+            "pathlib.Path.open",
+            mock_open(read_data=json.dumps(sample_eppi_data)),
+        ):
+            result = EppiAnnotationConverter().process_annotation_file(
+                tmp_path / "fake.json"
+            )
+        csv_path = _write_prompt_csv(
+            tmp_path,
+            "5730447,Which arm?,categorical,Dolor si amet...,",
+            "5730447,,,Placebo,",
+        )
+
+        result.populate_custom_prompts(
+            method=CustomPromptPopulationMethod.FILE, filepath=csv_path
+        )
+
+        [annotation] = [
+            ann for ann in result.annotations if ann.attribute.attribute_id == 5730447
+        ]
+        assert annotation.output_data == "Dolor si amet..."

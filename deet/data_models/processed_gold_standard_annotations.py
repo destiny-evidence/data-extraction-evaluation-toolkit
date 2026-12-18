@@ -486,6 +486,66 @@ class ProcessedAnnotationData[
                 return attr
         return None
 
+    def populate_custom_prompts(
+        self,
+        method: CustomPromptPopulationMethod,
+        filepath: Path | None = None,
+        config: DataExtractionConfig | None = None,
+        **kwargs: Any,  # noqa: ANN401
+    ) -> None:
+        """
+        Populate custom prompts, then check the gold values against the attributes.
+
+        Populating prompts can change attribute types and options, so gold
+        ``raw_data`` is updated first, then categorical gold values are checked.
+        """
+        super().populate_custom_prompts(
+            method, filepath=filepath, config=config, **kwargs
+        )
+        self._update_raw_data_from_attributes()
+        self._check_categorical_gold_values()
+
+    def _update_raw_data_from_attributes(self) -> None:
+        """
+        Update gold ``raw_data`` after attribute types change.
+
+        Gold ``raw_data`` doesn't depend on attribute types here, so this does
+        nothing. Subclasses whose source data does override it.
+        """
+
+    def _check_categorical_gold_values(self) -> None:
+        """
+        Check that categorical gold values are among their attributes' options.
+
+        Raises:
+            RunAbortingError: If any gold value, blank ones included, is not one
+                of its options.
+
+        """
+        unmatched: dict[tuple[int, str], set[str]] = {}
+        gold_annotations = (
+            ann for document in self.annotated_documents for ann in document.annotations
+        )
+        for ann in gold_annotations:
+            attribute = ann.attribute
+            if attribute.output_data_type != AttributeType.CATEGORICAL:
+                continue
+            value = ann.output_data
+            if value not in attribute.option_values:
+                key = (attribute.attribute_id, attribute.attribute_label)
+                unmatched.setdefault(key, set()).add(str(value))
+
+        if unmatched:
+            details = []
+            for (attribute_id, label), values in unmatched.items():
+                quoted = ", ".join(f'"{value}"' for value in sorted(values))
+                details.append(f"{label} (ID {attribute_id}): {quoted}")
+            msg = (
+                "Gold-standard values of categorical attributes must be one of"
+                f" their options, but these are not: {'; '.join(details)}"
+            )
+            raise RunAbortingError(msg)
+
     def export_linkage_mapper_csv(
         self,
         file_path: Path,
@@ -593,31 +653,20 @@ class ProcessedEppiAnnotationData(
 
     raw_data: EppiRawData | None = None
 
-    def populate_custom_prompts(
-        self,
-        method: CustomPromptPopulationMethod,
-        filepath: Path | None = None,
-        config: DataExtractionConfig | None = None,
-        **kwargs: Any,  # noqa: ANN401
-    ) -> None:
+    def _update_raw_data_from_attributes(self) -> None:
         """
-        Populate custom prompts, then recompute each annotation's ``raw_data``.
+        Re-derive each gold ``raw_data`` from types and ``AdditionalText``.
 
         An EPPI ``Report.json`` (or similar) only carries EPPI-Reviewer field names;
         it does not set each attribute's ``output_data_type`` in DEET. Ingested
         attributes default to ``bool`` from the codeset. The custom prompt
         definition file (e.g. a CSV with ``output_data_type`` such as
         ``string`` or ``bool``) is the source of those types, not the JSON. After
-        the base method updates prompts and types, we re-apply
+        prompts and types are populated, we re-apply
         ``eppi_output_data_from_eppi_fields`` so ``raw_data`` matches
         ``AdditionalText`` and the updated type (e.g. ``"32"`` for a string count,
         not boolean ``True`` from initial ingest only).
         """
-        super().populate_custom_prompts(method, filepath=filepath, **kwargs)
-        self._recompute_eppi_raw_data_from_additional_text()
-
-    def _recompute_eppi_raw_data_from_additional_text(self) -> None:
-        """Re-derive each gold ``raw_data`` from types and ``AdditionalText``."""
         # Import inside the method: ``eppi_annotation_converter`` already imports
         # ``ProcessedEppiAnnotationData`` from this module, so a top-level import
         # would risk a circular import.

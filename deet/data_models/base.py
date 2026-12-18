@@ -256,6 +256,20 @@ class Attribute(BaseModel):
         """
         type(self).model_validate(self.model_dump())
 
+    @property
+    def option_values(self) -> list[str]:
+        """
+        Values of the attribute's options, which only categorical attributes have.
+
+        Raises:
+            ValueError: If the attribute has no options.
+
+        """
+        if not self.options:
+            msg = f"Attribute {self.attribute_label} has no options"
+            raise ValueError(msg)
+        return [option.value for option in self.options]
+
     def llm_annotation_response_model(self) -> type[BaseModel]:
         """
         Return the Pydantic sub-model for LLM responses to this attribute.
@@ -270,10 +284,7 @@ class Attribute(BaseModel):
         """
         if self.output_data_type != AttributeType.CATEGORICAL:
             return self.output_data_type.llm_annotation_response_model()
-        if not self.options:
-            msg = f"Categorical attribute {self.attribute_label} has no options"
-            raise ValueError(msg)
-        option_type: Any = Literal[tuple(option.value for option in self.options)]
+        option_type: Any = Literal[tuple(self.option_values)]
         return _build_llm_annotation_response_model(
             f"LLMCategoricalAnnotationResponse{self.attribute_id}", option_type
         )
@@ -453,6 +464,7 @@ ANNOTATION_COERCION_STRATEGIES: dict[
     AttributeType, Callable[[SUPPORTED_TYPES], SUPPORTED_TYPES | None]
 ] = {
     AttributeType.STRING: coerce_annotation_to_str,
+    AttributeType.CATEGORICAL: coerce_annotation_to_str,
     AttributeType.BOOL: coerce_annotation_to_bool,
     AttributeType.INTEGER: coerce_annotation_to_int,
     AttributeType.FLOAT: coerce_annotation_to_float,

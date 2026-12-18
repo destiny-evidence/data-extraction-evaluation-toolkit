@@ -92,7 +92,7 @@ If a document might not report the answer, include an option for that too, such 
 If several options can apply at once, such as the outcomes a study measures, use one bool attribute per option instead.
 
 Each option has a `value` and an optional `description`.
-The value is what the LLM answers, and what gold-standard data is compared with.
+The value is what the LLM answers, and what gold-standard data is compared with, so write it exactly as it appears in your gold-standard data, including case.
 The description explains what the option means.
 A categorical attribute needs at least two options, and their values must all be different.
 
