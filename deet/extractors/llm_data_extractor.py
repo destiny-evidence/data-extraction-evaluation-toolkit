@@ -3,10 +3,17 @@
 import json
 from pathlib import Path
 from string import Template
-from typing import Any, NamedTuple, cast
+from typing import Any, NamedTuple, assert_never, cast
 
 import litellm
-from litellm.types.decisions import OpenAIDecisionResponse, OpenAIPredicateAnswer
+from litellm.types.decisions import (
+    OpenAIChoiceAnswer,
+    OpenAIChoiceOption,
+    OpenAIChoiceQuestion,
+    OpenAIDecisionResponse,
+    OpenAIPredicateAnswer,
+    OpenAIPredicateQuestion,
+)
 from litellm.types.utils import ChatCompletionMessageToolCall, ModelResponse, Usage
 from loguru import logger
 from pydantic import (
@@ -49,6 +56,18 @@ from deet.utils.tokenisation import (
     reported_call_cost_usd,
     truncate_to_token_limit,
 )
+
+
+def probability_reasoning(probability: float | None) -> str | None:
+    """Format a decision probability as an annotation's reasoning, to 4 decimals."""
+    return None if probability is None else f"{probability:.4f}"
+
+
+class DecisionQuestion(NamedTuple):
+    """An attribute and the question that asks the decision model about it."""
+
+    attribute: Attribute
+    question: OpenAIPredicateQuestion | OpenAIChoiceQuestion
 
 
 class LLMCallRecord(NamedTuple):
@@ -200,36 +219,38 @@ class LLMDataExtractor(BaseDataExtractor):
         self, *, context: str, attributes: list[Attribute]
     ) -> list[DocumentExtractionResult]:
         """
-        Annotate attributes, routing booleans to a decision model if configured.
+        Annotate attributes, routing decision attributes to a decision model.
+
+        Boolean and categorical attributes go to the decision model when one is
+        configured; all others go to the completion model.
 
         Args:
             context: The content of the document from which data should be extracted
             attributes: The attributes defining what should be extracted
 
         Returns:
-            One DocumentExtractionResult per endpoint called: booleans and others
-            separately when decision routing is on, one completion call otherwise.
+            One DocumentExtractionResult per endpoint called: decision attributes
+            and others separately when decision routing is on, one completion call
+            otherwise.
 
         """
         if self.decision_model is None:
             return [self._call_completion(context=context, attributes=attributes)]
-        booleans = [
-            attribute
-            for attribute in attributes
-            if attribute.output_data_type is AttributeType.BOOL
-        ]
-        others = [
-            attribute
-            for attribute in attributes
-            if attribute.output_data_type is not AttributeType.BOOL
-        ]
+        decided: list[DecisionQuestion] = []
+        others: list[Attribute] = []
+        for attribute in attributes:
+            question = self._decision_question(attribute)
+            if question is None:
+                others.append(attribute)
+            else:
+                decided.append(DecisionQuestion(attribute, question))
         logger.debug(
-            f"Routing {len(booleans)} attribute(s) to decision model,"
+            f"Routing {len(decided)} attribute(s) to decision model,"
             f" {len(others)} to completion"
         )
         calls: list[DocumentExtractionResult] = []
-        if booleans:
-            calls.append(self._call_decision(context=context, attributes=booleans))
+        if decided:
+            calls.append(self._call_decision(context=context, questions=decided))
         if others:
             calls.append(self._call_completion(context=context, attributes=others))
         return calls
@@ -310,32 +331,34 @@ class LLMDataExtractor(BaseDataExtractor):
         ).strip()
 
     def _call_decision(
-        self, *, context: str, attributes: list[Attribute]
+        self, *, context: str, questions: list[DecisionQuestion]
     ) -> DocumentExtractionResult:
         """
-        Make one decisions-API call: one predicate question per boolean attribute.
+        Make one decisions-API call, with one question per attribute.
 
         Args:
             context: The content of the document from which data should be extracted
-            attributes: The boolean attributes defining what should be extracted
+            questions: The attributes to extract, each with its question
 
         Returns:
             DocumentExtractionResult for this single call: annotations,
             messages, token counts, model, and call duration.
 
         """
-        questions = self._build_decision_questions(attributes)
+        request_questions = [
+            decision.question.model_dump(exclude_none=True) for decision in questions
+        ]
         context = self._enforce_context_limit(
-            context, json.dumps(questions), cast("str", self.decision_model)
+            context, json.dumps(request_questions), cast("str", self.decision_model)
         )
 
         with measure_elapsed() as llm_timer:
             response, messages = self._call_decisions_api(
-                context=context, questions=questions
+                context=context, questions=request_questions
             )
 
         annotations = self._parse_decision_response(
-            response=response, attributes=attributes
+            response=response, questions=questions
         )
 
         usage = response.usage
@@ -350,49 +373,63 @@ class LLMDataExtractor(BaseDataExtractor):
             llm_call_seconds=llm_timer.seconds,
         )
 
-    def _build_decision_questions(
-        self, attributes: list[Attribute]
-    ) -> list[dict[str, str]]:
+    def _decision_question(
+        self, attribute: Attribute
+    ) -> OpenAIPredicateQuestion | OpenAIChoiceQuestion | None:
         """
-        Build one predicate question per boolean attribute.
+        Return the decision question for an attribute, if it goes to the decision model.
+
+        Boolean attributes become predicate questions, and categorical attributes
+        choice questions over their options.
 
         Args:
-            attributes: The boolean attributes defining what should be extracted
+            attribute: The attribute to be extracted
 
         Returns:
-            Predicate questions named by each attribute's response key.
-
-        Raises:
-            ValueError: If any attribute is not boolean.
+            The question, named by the attribute's response key, or None for
+            attributes that can only be extracted by the completion model.
 
         """
-        for attribute in attributes:
-            if attribute.output_data_type is not AttributeType.BOOL:
-                msg = (
-                    "The decision backend only supports BOOL attributes, got "
-                    f"{attribute.output_data_type} for attribute "
-                    f"{attribute.attribute_id}"
+        name = attribute_response_key(attribute.attribute_id)
+        match attribute.output_data_type:
+            case AttributeType.BOOL:
+                return OpenAIPredicateQuestion(
+                    type="predicate",
+                    name=name,
+                    instructions=self._decision_instructions(attribute),
                 )
-                raise ValueError(msg)
-
-        return [
-            {
-                "type": "predicate",
-                "name": attribute_response_key(attribute.attribute_id),
-                "instructions": self._decision_instructions(attribute),
-            }
-            for attribute in attributes
-        ]
+            case AttributeType.CATEGORICAL:
+                return OpenAIChoiceQuestion(
+                    type="choice",
+                    name=name,
+                    instructions=attribute.prompt or attribute.attribute_label,
+                    choices=[
+                        OpenAIChoiceOption(
+                            value=option.value, description=option.description
+                        )
+                        for option in attribute.categorical_options
+                    ],
+                )
+            case (
+                AttributeType.STRING
+                | AttributeType.INTEGER
+                | AttributeType.FLOAT
+                | AttributeType.LIST
+                | AttributeType.DICT
+            ):
+                return None
+            case _:
+                assert_never(attribute.output_data_type)
 
     def _call_decisions_api(
-        self, *, context: str, questions: list[dict[str, str]]
+        self, *, context: str, questions: list[dict[str, Any]]
     ) -> tuple[OpenAIDecisionResponse, list[dict[str, str]]]:
         """
-        Send predicate questions about the context to the decision model.
+        Send questions about the context to the decision model.
 
         Args:
             context: The content of the document the questions are about
-            questions: Predicate questions from ``_build_decision_questions``
+            questions: The questions to ask, as request JSON
 
         Returns:
             The decisions response, and the request recorded as a system
@@ -434,31 +471,34 @@ class LLMDataExtractor(BaseDataExtractor):
         return response, messages
 
     def _parse_decision_response(
-        self, *, response: OpenAIDecisionResponse, attributes: list[Attribute]
+        self, *, response: OpenAIDecisionResponse, questions: list[DecisionQuestion]
     ) -> list[GoldStandardAnnotation]:
         """
-        Threshold predicate probabilities into boolean annotations.
+        Turn predicate and choice answers into annotations.
 
-        Attributes without a predicate answer (a refusal or a missing answer)
-        get no annotation and are reported in a warning, as are answers whose
-        names match no attribute.
+        Attributes without an answer (a refusal or a missing answer) get no
+        annotation and are reported in a warning, as are answers whose names
+        match no attribute.
 
         Args:
             response: The decisions response to parse
-            attributes: The boolean attributes the questions were built from
+            questions: The attributes asked about, each with its question
 
         Returns:
-            One annotation per answered attribute: raw_data holds the
-            thresholded decision, reasoning the probability to 4 decimals.
+            One annotation per usable answer; see ``_decision_annotation``.
 
         """
-        probabilities: dict[str | None, float] = {}
-        for answer in response.answers:
-            if isinstance(answer, OpenAIPredicateAnswer):
-                probabilities[answer.name] = answer.probability
+        answers: dict[str | None, OpenAIPredicateAnswer | OpenAIChoiceAnswer] = {
+            answer.name: answer
+            for answer in response.answers
+            if isinstance(answer, OpenAIPredicateAnswer | OpenAIChoiceAnswer)
+        }
 
-        expected = {attribute_response_key(a.attribute_id) for a in attributes}
-        unanswered = sorted(expected - probabilities.keys())
+        expected = {
+            attribute_response_key(decision.attribute.attribute_id)
+            for decision in questions
+        }
+        unanswered = sorted(expected - answers.keys())
         unexpected = sorted(
             str(answer.name)
             for answer in response.answers
@@ -466,7 +506,7 @@ class LLMDataExtractor(BaseDataExtractor):
         )
         if unanswered:
             logger.warning(
-                f"Decision model gave no predicate answer for {len(unanswered)}"
+                f"Decision model gave no answer for {len(unanswered)}"
                 f" of {len(expected)} attribute(s), skipping them: {unanswered}"
             )
         if unexpected:
@@ -475,21 +515,76 @@ class LLMDataExtractor(BaseDataExtractor):
             )
 
         annotations = []
-        for attribute in attributes:
-            probability = probabilities.get(
-                attribute_response_key(attribute.attribute_id)
+        for decision in questions:
+            answer = answers.get(
+                attribute_response_key(decision.attribute.attribute_id)
             )
-            if probability is None:
+            if answer is None:
                 continue
-            annotations.append(
-                GoldStandardAnnotation(
-                    attribute=attribute,
-                    raw_data=probability >= self.config.decision_threshold,
-                    annotation_type=AnnotationType.LLM,
-                    reasoning=f"{probability:.4f}",
-                )
-            )
+            annotation = self._decision_annotation(decision, answer)
+            if annotation is not None:
+                annotations.append(annotation)
         return annotations
+
+    def _decision_annotation(
+        self,
+        decision: DecisionQuestion,
+        answer: OpenAIPredicateAnswer | OpenAIChoiceAnswer,
+    ) -> GoldStandardAnnotation | None:
+        """
+        Turn the answer to one decision question into an annotation.
+
+        A predicate probability is thresholded into a bool. A choice must be one
+        of the question's choices. Either way, ``reasoning`` holds the
+        probability of the answer, to 4 decimals.
+
+        Args:
+            decision: The attribute asked about, with its question
+            answer: The model's answer to that question
+
+        Returns:
+            The annotation, or None, with a warning, if the answer doesn't fit
+            the question or is a choice outside the question's choices.
+
+        """
+        attribute, question = decision
+        match question:
+            case OpenAIPredicateQuestion():
+                if isinstance(answer, OpenAIPredicateAnswer):
+                    return GoldStandardAnnotation(
+                        attribute=attribute,
+                        raw_data=answer.probability >= self.config.decision_threshold,
+                        annotation_type=AnnotationType.LLM,
+                        reasoning=probability_reasoning(answer.probability),
+                    )
+            case OpenAIChoiceQuestion():
+                if isinstance(answer, OpenAIChoiceAnswer):
+                    if answer.choice not in {
+                        choice.value for choice in question.choices
+                    }:
+                        logger.warning(
+                            f"Decision model chose {answer.choice!r} for attribute"
+                            f" {attribute.attribute_id}, which is not one of its"
+                            " options, skipping it"
+                        )
+                        return None
+                    probability = {
+                        p.value: p.probability for p in answer.probabilities
+                    }.get(answer.choice)
+                    return GoldStandardAnnotation(
+                        attribute=attribute,
+                        raw_data=str(answer.choice),
+                        annotation_type=AnnotationType.LLM,
+                        reasoning=probability_reasoning(probability),
+                    )
+            case _:
+                assert_never(question)
+
+        logger.warning(
+            f"Decision model answered the {question.type} question for attribute"
+            f" {attribute.attribute_id} with a {answer.type} answer, skipping it"
+        )
+        return None
 
     def _generate_user_message_json(
         self,

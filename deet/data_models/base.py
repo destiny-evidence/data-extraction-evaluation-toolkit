@@ -257,9 +257,9 @@ class Attribute(BaseModel):
         type(self).model_validate(self.model_dump())
 
     @property
-    def option_values(self) -> list[str]:
+    def categorical_options(self) -> list[CategoricalOption]:
         """
-        Values of the attribute's options, which only categorical attributes have.
+        The attribute's options, which only categorical attributes have.
 
         Raises:
             ValueError: If the attribute has no options.
@@ -268,7 +268,18 @@ class Attribute(BaseModel):
         if not self.options:
             msg = f"Attribute {self.attribute_label} has no options"
             raise ValueError(msg)
-        return [option.value for option in self.options]
+        return self.options
+
+    @property
+    def option_values(self) -> list[str]:
+        """
+        Values of the attribute's options.
+
+        Raises:
+            ValueError: If the attribute has no options.
+
+        """
+        return [option.value for option in self.categorical_options]
 
     def llm_annotation_response_model(self) -> type[BaseModel]:
         """

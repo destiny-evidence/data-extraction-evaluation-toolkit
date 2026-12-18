@@ -11,6 +11,8 @@ import litellm
 import pytest
 from litellm.types.decisions import (
     DecisionsResponse,
+    OpenAIChoiceAnswer,
+    OpenAIChoiceProbability,
     OpenAIDecisionResponse,
     OpenAIDecisionUsage,
     OpenAIPredicateAnswer,
@@ -1371,6 +1373,33 @@ def sample_bool_attrs(make_attr) -> list[Attribute]:
     return [make_attr(1234), make_attr(2345, "What is the question?")]
 
 
+@pytest.fixture
+def categorical_attr() -> Attribute:
+    """Return a categorical attribute with two options, one of them described."""
+    return Attribute(
+        attribute_id=5678,
+        attribute_label="Study region",
+        prompt="In which region was the study carried out?",
+        output_data_type=AttributeType.CATEGORICAL,
+        options=[
+            CategoricalOption(value="Asia", description="Includes China"),
+            CategoricalOption(value="Europe"),
+        ],
+    )
+
+
+def region_choice(choice: str) -> OpenAIChoiceAnswer:
+    """Answer the categorical attribute with ``choice``; Asia has probability 0.8."""
+    return OpenAIChoiceAnswer(
+        name="attribute_5678",
+        choice=choice,
+        probabilities=(
+            OpenAIChoiceProbability(value="Asia", probability=0.8),
+            OpenAIChoiceProbability(value="Europe", probability=0.2),
+        ),
+    )
+
+
 class TestDecisionRouteConstruction:
     """__init__ turns decision config into the model prefix and api_base."""
 
@@ -1444,6 +1473,24 @@ class TestAnnotateRouting:
         result = DocumentExtractionResult.combine(calls)
         assert {a.attribute.attribute_id for a in result.annotations} == {1234, 2345}
 
+    def test_categorical_goes_to_decision_model(
+        self, mock_settings, mock_litellm_decisions, sample_bool_attrs, categorical_attr
+    ):
+        """Categorical attributes are asked in the same decisions call as booleans."""
+        with patch("litellm.completion") as mock_completion:
+            extractor = create_decision_extractor(mock_settings)
+            extractor._annotate(
+                context="doc text", attributes=[*sample_bool_attrs, categorical_attr]
+            )
+        mock_completion.assert_not_called()
+        mock_litellm_decisions.assert_called_once()
+        questions = mock_litellm_decisions.call_args.kwargs["questions"]
+        assert [(q["type"], q["name"]) for q in questions] == [
+            ("predicate", "attribute_1234"),
+            ("predicate", "attribute_2345"),
+            ("choice", "attribute_5678"),
+        ]
+
     def test_none_bool_calls_completion_only(
         self, mock_settings, mock_litellm_decisions, make_attr
     ):
@@ -1512,25 +1559,36 @@ class TestAnnotateRouting:
 
 
 class TestCallDecision:
-    """_call_decision sends the questions and assembles the extraction result."""
+    """The decision call sends the questions and assembles the extraction result."""
 
-    def test_raises_on_non_bool_attribute(self, mock_settings, make_attr):
-        """_call_decision is strict about BOOL-only attributes."""
-        string_attr = make_attr(
-            3456, "Summarise the method.", output_data_type=AttributeType.STRING
+    def test_categorical_is_asked_as_a_choice(
+        self, mock_settings, mock_litellm_decisions, categorical_attr
+    ):
+        """A categorical attribute becomes a choice question over its options."""
+        mock_litellm_decisions.return_value = make_decision_response(
+            [region_choice("Asia")]
         )
         extractor = create_decision_extractor(mock_settings)
-        with pytest.raises(ValueError, match="only supports BOOL"):
-            extractor._call_decision(context="doc text", attributes=[string_attr])
+        extractor._annotate(context="doc text", attributes=[categorical_attr])
+
+        assert mock_litellm_decisions.call_args.kwargs["questions"] == [
+            {
+                "type": "choice",
+                "name": "attribute_5678",
+                "instructions": "In which region was the study carried out?",
+                "choices": [
+                    {"value": "Asia", "description": "Includes China"},
+                    {"value": "Europe"},
+                ],
+            }
+        ]
 
     def test_assembles_result(
         self, mock_settings, mock_litellm_decisions, sample_bool_attrs
     ):
         """The result carries annotations, messages, tokens and model."""
         extractor = create_decision_extractor(mock_settings)
-        result = extractor._call_decision(
-            context="doc text", attributes=sample_bool_attrs
-        )
+        [result] = extractor._annotate(context="doc text", attributes=sample_bool_attrs)
         assert [a.raw_data for a in result.annotations] == [True, False]
         assert result.input_tokens == 90
         assert result.output_tokens == 0
@@ -1546,7 +1604,7 @@ class TestCallDecision:
         mock_litellm_decisions.return_value = DecisionsResponse(answers={})
         extractor = create_decision_extractor(mock_settings)
         with pytest.raises(TypeError, match="unexpected response type"):
-            extractor._call_decision(context="doc text", attributes=sample_bool_attrs)
+            extractor._annotate(context="doc text", attributes=sample_bool_attrs)
 
     def test_error_guidance_names_decision_model(
         self, mock_settings, mock_litellm_decisions, sample_bool_attrs
@@ -1558,7 +1616,7 @@ class TestCallDecision:
         extractor = create_decision_extractor(mock_settings)
 
         with pytest.raises(LLMModelNotFoundError, match="'openai/s1-dep'"):
-            extractor._call_decision(context="doc text", attributes=sample_bool_attrs)
+            extractor._annotate(context="doc text", attributes=sample_bool_attrs)
 
 
 def completion_context_sent(completion, _decisions) -> str:
@@ -1589,7 +1647,7 @@ ROUTES = [
     ),
     pytest.param(
         create_decision_extractor,
-        LLMDataExtractor._call_decision,
+        LLMDataExtractor._annotate,
         decision_context_sent,
         id="decision",
     ),
@@ -1659,22 +1717,23 @@ class TestContextLimit:
 
 
 class TestParseDecisionResponse:
-    """_parse_decision_response turns answers into thresholded annotations."""
+    """Decision answers become annotations."""
 
     @staticmethod
     def parse(
         extractor: LLMDataExtractor, answers: list, attributes: list[Attribute]
     ) -> tuple[list[GoldStandardAnnotation], list[str]]:
-        """Parse a response built from answers, capturing warnings."""
+        """Ask the decision model about attributes, capturing warnings."""
         messages: list[str] = []
         logger_id = logger.add(messages.append, level="WARNING")
         try:
-            annotations = extractor._parse_decision_response(
-                response=make_decision_response(answers), attributes=attributes
-            )
+            with patch(
+                "litellm.decisions", return_value=make_decision_response(answers)
+            ):
+                calls = extractor._annotate(context="doc text", attributes=attributes)
         finally:
             logger.remove(logger_id)
-        return annotations, messages
+        return DocumentExtractionResult.combine(calls).annotations, messages
 
     def test_thresholds_probability_into_raw_data(
         self, mock_settings, sample_bool_attrs
@@ -1725,7 +1784,7 @@ class TestParseDecisionResponse:
         )
         assert [a.attribute.attribute_id for a in annotations] == [1234]
         assert len(messages) == 1
-        assert "no predicate answer for 1 of 2" in str(messages[0])
+        assert "no answer for 1 of 2" in str(messages[0])
 
     def test_unexpected_answer_names_warn(self, mock_settings, sample_bool_attrs):
         """Answers under names that match no attribute are reported."""
@@ -1741,6 +1800,40 @@ class TestParseDecisionResponse:
         assert [a.attribute.attribute_id for a in annotations] == [1234]
         assert any("['attribute_2345']" in str(m) for m in messages)
         assert any("['renamed_2345']" in str(m) for m in messages)
+
+    def test_choice_becomes_raw_data(self, mock_settings, categorical_attr):
+        """raw_data holds the chosen option, reasoning that option's probability."""
+        extractor = create_decision_extractor(mock_settings)
+        annotations, messages = self.parse(
+            extractor, [region_choice("Asia")], [categorical_attr]
+        )
+        assert [a.raw_data for a in annotations] == ["Asia"]
+        assert [a.reasoning for a in annotations] == ["0.8000"]
+        assert messages == []
+
+    def test_choice_outside_the_options_skips_attribute(
+        self, mock_settings, categorical_attr
+    ):
+        """A choice that is not one of the options produces no annotation."""
+        extractor = create_decision_extractor(mock_settings)
+        annotations, messages = self.parse(
+            extractor, [region_choice("Africa")], [categorical_attr]
+        )
+        assert annotations == []
+        assert any("'Africa'" in str(m) for m in messages)
+
+    def test_answer_of_the_wrong_type_skips_attribute(
+        self, mock_settings, categorical_attr
+    ):
+        """A predicate answer to a categorical attribute produces no annotation."""
+        extractor = create_decision_extractor(mock_settings)
+        annotations, messages = self.parse(
+            extractor,
+            [OpenAIPredicateAnswer(name="attribute_5678", probability=0.9)],
+            [categorical_attr],
+        )
+        assert annotations == []
+        assert any("with a predicate answer" in str(m) for m in messages)
 
 
 class TestDecisionInstructions:
