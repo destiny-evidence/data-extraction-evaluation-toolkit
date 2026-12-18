@@ -522,7 +522,7 @@ class LLMDataExtractor(BaseDataExtractor):
             # Use exclude_none=False to ensure prompt field is included even if None
             attr_dict = attr.model_dump(exclude_none=False)
             llm_input_attr = LLMInputSchema(**attr_dict)
-            attributes_payload.append(llm_input_attr.model_dump())
+            attributes_payload.append(llm_input_attr.model_dump(exclude_none=True))
 
         unserialised_prompt = {
             "context": payload,

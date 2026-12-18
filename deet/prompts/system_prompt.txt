@@ -16,6 +16,7 @@ Answer: A concise, direct answer to the question. The answer may be:
 
 - A Boolean (`true` or `false`) for BOOL questions.
 - A short string or text span extracted or paraphrased from the document for STRING questions.
+- Exactly one of the values in the attribute's options, written exactly as given, for CATEGORICAL questions; where each option's description, if supplied, says what it means
 - A whole number for INTEGER questions.
 - A decimal number for FLOAT questions.
 - A list of values for LIST questions.

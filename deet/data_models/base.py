@@ -509,6 +509,7 @@ class LLMInputSchema(BaseModel):
     prompt: str
     attribute_id: int
     output_data_type: AttributeType
+    options: list[CategoricalOption] | None = None
 
     model_config = ConfigDict(extra="ignore")
 

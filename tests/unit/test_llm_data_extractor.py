@@ -23,6 +23,7 @@ from deet.data_models.base import (
     AnnotationType,
     Attribute,
     AttributeType,
+    CategoricalOption,
     GoldStandardAnnotation,
     LLMInputSchema,
     build_llm_response_model,
@@ -367,6 +368,41 @@ def test_generate_user_message_json(llm_extractor, sample_eppi_attributes):
     # for att 2, we gave it a prompt
     assert second_input_item.prompt == "What is the question?"
     assert second_input_item.prompt != sample_eppi_attributes[1].attribute_label
+
+
+def test_generate_user_message_json_lists_categorical_options(llm_extractor):
+    """A categorical attribute lists its options, with descriptions where given."""
+    attribute = Attribute(
+        output_data_type=AttributeType.CATEGORICAL,
+        attribute_id=1,
+        attribute_label="Study design",
+        options=[
+            CategoricalOption(value="RCT", description="Randomised controlled trial"),
+            CategoricalOption(value="Cohort"),
+        ],
+    )
+
+    payload = json.loads(
+        llm_extractor._generate_user_message_json("Sample context", [attribute])
+    )
+
+    assert payload["attributes"][0]["options"] == [
+        {"value": "RCT", "description": "Randomised controlled trial"},
+        {"value": "Cohort"},
+    ]
+
+
+def test_generate_user_message_json_omits_options_of_other_types(
+    llm_extractor, sample_eppi_attributes
+):
+    """Attributes that aren't categorical carry no options key."""
+    payload = json.loads(
+        llm_extractor._generate_user_message_json(
+            "Sample context", sample_eppi_attributes
+        )
+    )
+
+    assert all("options" not in entry for entry in payload["attributes"])
 
 
 @pytest.mark.parametrize("llm_provider", [*list(LLMProvider), "unsupported_provider"])
