@@ -104,10 +104,20 @@ class AttributeType(StrEnum):
         One model is built and cached per :class:`AttributeType`; attributes
         with the same type reuse it in :func:`build_llm_response_model`.
 
-        Returns
+        Returns:
             A Pydantic model class with typed ``output_data`` for this type.
 
+        Raises:
+            ValueError: For categorical attributes, whose sub-model depends on
+                their options; use :meth:`Attribute.llm_annotation_response_model`.
+
         """
+        if self is AttributeType.CATEGORICAL:
+            msg = (
+                "Categorical attributes have no shared sub-model; use "
+                "Attribute.llm_annotation_response_model"
+            )
+            raise ValueError(msg)
         return _llm_annotation_response_model_for_type(self)
 
     def to_json_type(self) -> JsonValue:
@@ -236,6 +246,28 @@ class Attribute(BaseModel):
 
         """
         type(self).model_validate(self.model_dump())
+
+    def llm_annotation_response_model(self) -> type[BaseModel]:
+        """
+        Return the Pydantic sub-model for LLM responses to this attribute.
+
+        Categorical attributes need their own sub-model, restricting
+        ``output_data`` to their option values. Other attributes share the
+        sub-model of their type.
+
+        Returns:
+            A Pydantic model class with typed ``output_data`` for this attribute.
+
+        """
+        if self.output_data_type != AttributeType.CATEGORICAL:
+            return self.output_data_type.llm_annotation_response_model()
+        if not self.options:
+            msg = f"Categorical attribute {self.attribute_label} has no options"
+            raise ValueError(msg)
+        option_type: Any = Literal[tuple(option.value for option in self.options)]
+        return _build_llm_annotation_response_model(
+            f"LLMCategoricalAnnotationResponse{self.attribute_id}", option_type
+        )
 
     def populate_prompt_from_dict(
         self, input_dict: dict[str, Any], *, overwrite: bool = True
@@ -595,6 +627,30 @@ class DynamicLLMResponseBase(BaseLLMResponse):
 _llm_annotation_response_models: dict[AttributeType, type[BaseModel]] = {}
 
 
+def _build_llm_annotation_response_model(
+    model_name: str, output_type: type
+) -> type[BaseModel]:
+    """
+    Build an LLM annotation sub-model with ``output_data`` of the given type.
+
+    Args:
+        model_name: Name of the model class, which also names it in the JSON schema.
+        output_type: The type of ``output_data``.
+
+    Returns:
+        A subclass of :class:`LLMAnnotationResponse`.
+
+    """
+    return create_model(
+        model_name,
+        __base__=LLMAnnotationResponse,
+        output_data=(
+            output_type,
+            Field(..., description="The LLM's annotation for this attribute."),
+        ),
+    )
+
+
 def _llm_annotation_response_model_for_type(
     attribute_type: AttributeType,
 ) -> type[BaseModel]:
@@ -612,14 +668,8 @@ def _llm_annotation_response_model_for_type(
     if cached is not None:
         return cached
 
-    output_type = attribute_type.to_python_type()
-    model = create_model(
-        f"LLM{attribute_type.name}AnnotationResponse",
-        __base__=LLMAnnotationResponse,
-        output_data=(
-            output_type,
-            Field(..., description="The LLM's annotation for this attribute."),
-        ),
+    model = _build_llm_annotation_response_model(
+        f"LLM{attribute_type.name}AnnotationResponse", attribute_type.to_python_type()
     )
     _llm_annotation_response_models[attribute_type] = model
     return model
@@ -696,7 +746,7 @@ def build_llm_response_model(
     response_fields: dict[str, tuple[type[BaseModel], Any]] = {}
     for attribute in attributes:
         response_fields[attribute_response_key(attribute.attribute_id)] = (
-            attribute.output_data_type.llm_annotation_response_model(),
+            attribute.llm_annotation_response_model(),
             Field(...),
         )
 
