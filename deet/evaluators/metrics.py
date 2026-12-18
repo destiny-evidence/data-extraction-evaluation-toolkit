@@ -120,7 +120,10 @@ STRING_METRICS: dict[str, MetricFunction] = {
     ),
 }
 
-CATEGORICAL_METRICS: dict[str, MetricFunction] = {"accuracy": accuracy_score}
+CATEGORICAL_METRICS: dict[str, MetricFunction] = {
+    "accuracy": accuracy_score,
+    "f1_macro": partial(f1_score, average="macro", zero_division=0.0),
+}
 
 # Exact match plus sklearn regression metrics on numeric values.
 INTEGER_METRICS: dict[str, MetricFunction] = {
