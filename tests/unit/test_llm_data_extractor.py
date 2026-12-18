@@ -1397,6 +1397,7 @@ def region_choice(choice: str) -> OpenAIChoiceAnswer:
             OpenAIChoiceProbability(value="Asia", probability=0.8),
             OpenAIChoiceProbability(value="Europe", probability=0.2),
         ),
+        confidence=0.8,
     )
 
 
