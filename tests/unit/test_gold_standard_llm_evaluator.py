@@ -19,8 +19,6 @@ from deet.data_models.eppi import (
 from deet.data_models.evaluation import AttributeCountMetric, RunMetricsReport
 from deet.evaluators.gold_standard_llm_evaluator import GoldStandardLLMEvaluator
 
-pytest_plugins = ["tests.unit.test_eppi"]
-
 
 def test_evaluator_evaluates(processed_data):
     evaluator = GoldStandardLLMEvaluator(

@@ -4,7 +4,7 @@ import csv
 from collections.abc import Callable, Iterator
 from enum import StrEnum, auto
 from pathlib import Path
-from typing import Any, Literal, Never, TypeVar, cast
+from typing import Any, Literal, Never, Self, TypeVar, cast
 
 from loguru import logger
 from pydantic import (
@@ -34,6 +34,7 @@ class AttributeType(StrEnum):
     """Enum of permitted attribute data types."""
 
     STRING = auto()
+    CATEGORICAL = auto()
     INTEGER = auto()
     FLOAT = auto()
     BOOL = auto()
@@ -87,6 +88,7 @@ class AttributeType(StrEnum):
         """Map AttributeType to actual Python types."""
         mapping = {
             AttributeType.STRING: str,
+            AttributeType.CATEGORICAL: str,
             AttributeType.INTEGER: int,
             AttributeType.FLOAT: float,
             AttributeType.BOOL: bool,
@@ -102,16 +104,27 @@ class AttributeType(StrEnum):
         One model is built and cached per :class:`AttributeType`; attributes
         with the same type reuse it in :func:`build_llm_response_model`.
 
-        Returns
+        Returns:
             A Pydantic model class with typed ``output_data`` for this type.
 
+        Raises:
+            ValueError: For categorical attributes, whose sub-model depends on
+                their options; use :meth:`Attribute.llm_annotation_response_model`.
+
         """
+        if self is AttributeType.CATEGORICAL:
+            msg = (
+                "Categorical attributes have no shared sub-model; use "
+                "Attribute.llm_annotation_response_model"
+            )
+            raise ValueError(msg)
         return _llm_annotation_response_model_for_type(self)
 
     def to_json_type(self) -> JsonValue:
         """Map AttributeType to JS types for the JSON schema."""
         mapping: JsonDict = {
             AttributeType.STRING: {"type": "string"},
+            AttributeType.CATEGORICAL: {"type": "string"},
             AttributeType.INTEGER: {"type": "integer"},
             AttributeType.FLOAT: {"type": "number"},
             AttributeType.BOOL: {"type": "boolean"},
@@ -128,6 +141,13 @@ DEFAULT_ATTRIBUTE_TYPE = AttributeType.BOOL
 SUPPORTED_TYPES = str | int | float | bool | list | dict
 
 
+class CategoricalOption(BaseModel):
+    """Valid options for a categorical attribute."""
+
+    value: str = Field(min_length=1)
+    description: str | None = None
+
+
 class Attribute(BaseModel):
     """
     Core attribute definition for data extraction tasks.
@@ -137,6 +157,11 @@ class Attribute(BaseModel):
     Note: Prompt is passed to the LLM for the default LLMDataExtractor.
     For keyword data extractors, it is split into phrases,
     which are matched with each document.
+
+    Attributes are changed in place after construction (e.g. during prompt
+    population), and assignment is not validated. Code that changes an
+    attribute's fields must call :meth:`revalidate` once all its changes
+    are made.
     """
 
     model_config = ConfigDict()
@@ -146,6 +171,10 @@ class Attribute(BaseModel):
     attribute_id: int  # unique identifier for the attribute
     attribute_label: str  # human-readable way of identifying the attribute
 
+    options: list[CategoricalOption] | None = Field(
+        default=None, description="A list of valid options for a categorical attribute"
+    )
+
     concept_id: str | None = Field(
         default=None,
         description="ID of the concept this atttribute maps to in a vocabulary",
@@ -153,7 +182,10 @@ class Attribute(BaseModel):
 
     def write_to_csv(self, filepath: Path, mode: Literal["a", "w"] = "a") -> None:
         """
-        Write an attribute as a line to a csv file - fields represent columns.
+        Write an attribute to a csv file, with its fields as columns.
+
+        A categorical attribute takes one row per option, the long format the
+        prompt csv is read in; any other attribute takes one row.
 
         Args:
             filepath (Path): outfile destination.
@@ -161,21 +193,124 @@ class Attribute(BaseModel):
             Defaults to "a" (append).
 
         """
-        dictified = self.model_dump()
+        row = self.model_dump(exclude={"options"})
+        if self.options:
+            rows = [
+                {
+                    **row,
+                    "option": option.value,
+                    "option_description": option.description or "",
+                }
+                for option in self.options
+            ]
+        else:
+            rows = [{**row, "option": "", "option_description": ""}]
 
         filepath.parent.mkdir(parents=True, exist_ok=True)
         file_exists = filepath.exists() and filepath.stat().st_size > 0
         write_header = not file_exists or mode == "w"
 
         with filepath.open(mode=mode, newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=dictified.keys())
+            writer = csv.DictWriter(f, fieldnames=rows[0].keys())
 
             if write_header:
                 writer.writeheader()
 
-            writer.writerow(dictified)
+            writer.writerows(rows)
 
         logger.debug(f"Wrote attribute to {filepath}")
+
+    @model_validator(mode="after")
+    def check_categorical_options(self) -> Self:
+        """Check that only categorical attributes have options, and valid ones."""
+        if self.output_data_type != AttributeType.CATEGORICAL:
+            if self.options is not None:
+                msg = (
+                    f"Attribute {self.attribute_label} has options, but only"
+                    " categorical attributes can have them"
+                )
+                raise ValueError(msg)
+        else:
+            if not self.options:
+                msg = (
+                    f"Attribute {self.attribute_label} was defined as categorical"
+                    " but it has no valid list of options"
+                )
+                raise ValueError(msg)
+            if len(self.options) == 1:
+                msg = (
+                    f"Attribute {self.attribute_label} was defined as categorical"
+                    " but it only has a single option. Please define at least 2"
+                )
+                raise ValueError(msg)
+            values = [opt.value for opt in self.options]
+            duplicates = list(dict.fromkeys(v for v in values if values.count(v) > 1))
+            if duplicates:
+                msg = (
+                    f"Options of attribute {self.attribute_label} must all be"
+                    f" different, but {duplicates} appear more than once"
+                )
+                raise ValueError(msg)
+        return self
+
+    def revalidate(self) -> None:
+        """
+        Re-run all validation on the attribute's current field values.
+
+        Assignment is not validated, so call this after changing an attribute's
+        fields in place, once all of its changes are made. Validating a dump
+        (rather than the instance itself) re-runs every validator and checks
+        field types; the validated copy is discarded.
+
+        Raises:
+            ValidationError: If the attribute is no longer valid.
+
+        """
+        type(self).model_validate(self.model_dump())
+
+    @property
+    def categorical_options(self) -> list[CategoricalOption]:
+        """
+        The attribute's options, which only categorical attributes have.
+
+        Raises:
+            ValueError: If the attribute has no options.
+
+        """
+        if not self.options:
+            msg = f"Attribute {self.attribute_label} has no options"
+            raise ValueError(msg)
+        return self.options
+
+    @property
+    def option_values(self) -> list[str]:
+        """
+        Values of the attribute's options.
+
+        Raises:
+            ValueError: If the attribute has no options.
+
+        """
+        return [option.value for option in self.categorical_options]
+
+    def llm_annotation_response_model(self) -> type[BaseModel]:
+        """
+        Return the Pydantic sub-model for LLM responses to this attribute.
+
+        Categorical attributes need their own sub-model, restricting
+        ``output_data`` to their option values. Other attributes share the
+        sub-model of their type.
+
+        Returns:
+            A Pydantic model class with typed ``output_data`` for this attribute.
+
+        """
+        if self.output_data_type != AttributeType.CATEGORICAL:
+            return self.output_data_type.llm_annotation_response_model()
+        option_type: Any = Literal[tuple(self.option_values)]
+        return _build_llm_annotation_response_model(
+            f"LLMCategoricalAnnotationResponse{self.attribute_id}", option_type
+        )
 
     def populate_prompt_from_dict(
         self, input_dict: dict[str, Any], *, overwrite: bool = True
@@ -216,6 +351,7 @@ class Attribute(BaseModel):
 
         if overwrite or (not overwrite and self.prompt is None):
             self.prompt = input_dict["prompt"]
+            self.revalidate()
             logger.debug("added prompt  [...] to Attribute instance.")
         else:
             logger.info("overwrite is set to False, no overwrite prompts.")
@@ -268,6 +404,7 @@ class Attribute(BaseModel):
             confirm = input().strip().lower()
             if confirm == "y":
                 self.prompt = user_prompt
+                self.revalidate()
                 logger.debug(f"wrote prompt {self.prompt[:30]} [...] to prompt field.")
                 return
             if confirm == "n":
@@ -350,6 +487,7 @@ ANNOTATION_COERCION_STRATEGIES: dict[
     AttributeType, Callable[[SUPPORTED_TYPES], SUPPORTED_TYPES | None]
 ] = {
     AttributeType.STRING: coerce_annotation_to_str,
+    AttributeType.CATEGORICAL: coerce_annotation_to_str,
     AttributeType.BOOL: coerce_annotation_to_bool,
     AttributeType.INTEGER: coerce_annotation_to_int,
     AttributeType.FLOAT: coerce_annotation_to_float,
@@ -415,6 +553,7 @@ class LLMInputSchema(BaseModel):
     prompt: str
     attribute_id: int
     output_data_type: AttributeType
+    options: list[CategoricalOption] | None = None
 
     model_config = ConfigDict(extra="ignore")
 
@@ -533,6 +672,30 @@ class DynamicLLMResponseBase(BaseLLMResponse):
 _llm_annotation_response_models: dict[AttributeType, type[BaseModel]] = {}
 
 
+def _build_llm_annotation_response_model(
+    model_name: str, output_type: type
+) -> type[BaseModel]:
+    """
+    Build an LLM annotation sub-model with ``output_data`` of the given type.
+
+    Args:
+        model_name: Name of the model class, which also names it in the JSON schema.
+        output_type: The type of ``output_data``.
+
+    Returns:
+        A subclass of :class:`LLMAnnotationResponse`.
+
+    """
+    return create_model(
+        model_name,
+        __base__=LLMAnnotationResponse,
+        output_data=(
+            output_type,
+            Field(..., description="The LLM's annotation for this attribute."),
+        ),
+    )
+
+
 def _llm_annotation_response_model_for_type(
     attribute_type: AttributeType,
 ) -> type[BaseModel]:
@@ -550,14 +713,8 @@ def _llm_annotation_response_model_for_type(
     if cached is not None:
         return cached
 
-    output_type = attribute_type.to_python_type()
-    model = create_model(
-        f"LLM{attribute_type.name}AnnotationResponse",
-        __base__=LLMAnnotationResponse,
-        output_data=(
-            output_type,
-            Field(..., description="The LLM's annotation for this attribute."),
-        ),
+    model = _build_llm_annotation_response_model(
+        f"LLM{attribute_type.name}AnnotationResponse", attribute_type.to_python_type()
     )
     _llm_annotation_response_models[attribute_type] = model
     return model
@@ -634,7 +791,7 @@ def build_llm_response_model(
     response_fields: dict[str, tuple[type[BaseModel], Any]] = {}
     for attribute in attributes:
         response_fields[attribute_response_key(attribute.attribute_id)] = (
-            attribute.output_data_type.llm_annotation_response_model(),
+            attribute.llm_annotation_response_model(),
             Field(...),
         )
 

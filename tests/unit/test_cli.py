@@ -20,8 +20,6 @@ from deet.utils.text import slugify
 
 runner = CliRunner()
 
-pytest_plugins = ["tests.unit.test_eppi"]
-
 
 @pytest.fixture
 def gs_data_path(tmp_path):

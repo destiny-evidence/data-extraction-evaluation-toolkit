@@ -1,18 +1,19 @@
 """Data models for procesed annotation data."""
 
 import csv
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from pathlib import Path
 from typing import Any, Literal, cast
 
 from loguru import logger
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from deet.data_models.base import (
     DEFAULT_ATTRIBUTE_TYPE,
     AnnotationType,
     Attribute,
     AttributeType,
+    CategoricalOption,
     GoldStandardAnnotation,
 )
 from deet.data_models.documents import (
@@ -27,6 +28,7 @@ from deet.data_models.eppi import (
     EppiGoldStandardAnnotation,
     EppiRawData,
 )
+from deet.exceptions import RunAbortingError
 from deet.extractors.base_extractor import DataExtractionConfig
 from deet.processors.linker import DocumentReferenceLinker
 
@@ -97,27 +99,49 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
                 )
                 raise ValueError(csv_missing_fields)
 
-    def _process_csv_row(
+    @staticmethod
+    def _group_csv_rows_by_attribute(
+        rows: Iterable[dict[str, Any]],
+    ) -> dict[int, list[dict[str, Any]]]:
+        """
+        Group prompt csv rows by attribute id, in order of first appearance.
+
+        An attribute's rows need not be adjacent. Rows whose ``attribute_id``
+        is missing or not an integer are skipped with a warning.
+        """
+        rows_by_attribute: dict[int, list[dict[str, Any]]] = {}
+        for row in rows:
+            try:
+                attribute_id = int(row["attribute_id"])
+            except (TypeError, ValueError):
+                logger.warning(
+                    f"Skipping row with invalid attribute_id: {row['attribute_id']!r}"
+                )
+                continue
+            rows_by_attribute.setdefault(attribute_id, []).append(row)
+        return rows_by_attribute
+
+    def _apply_csv_rows(
         self,
-        row: dict[str, Any],
+        attribute_id: int,
+        rows: list[dict[str, Any]],
         csv_attribute_ids_with_prompts: set[int],
         *,
         overwrite: bool = True,
     ) -> bool:
         """
-        Process a single csv row and update the matching attribute.
+        Update the matching attribute from its rows in the prompt csv.
+
+        The prompt and output data type are given once per attribute, on any of
+        its rows. Each row with an ``option`` adds an option of a categorical
+        attribute.
 
         Returns
-            bool: True if row was processed successfully, False otherwise
+            bool: True if the rows were applied successfully, False otherwise
 
         """
-        try:
-            attribute_id = int(row.get("attribute_id"))  # type:ignore[arg-type]
-        except ValueError as e:
-            logger.warning(e)
-            return False
-
-        if (row.get("prompt") == "") or (row.get("prompt") is None):
+        prompt = self._single_csv_value(rows, "prompt", attribute_id)
+        if prompt is None:
             logger.debug(
                 "prompt field is empty, "
                 f"so we don't want this attribute {attribute_id}."
@@ -134,24 +158,112 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
                 break
 
         if matching_attribute is None:
-            logger.warning(f"No attribute found with ID {attribute_id}, skipping row")
+            logger.warning(
+                f"No attribute found with ID {attribute_id}, skipping its rows"
+            )
             return False
 
-        # Update attribute with prompt and data type
-        try:
-            matching_attribute.populate_prompt_from_dict(row, overwrite=overwrite)
-            csv_attr_type = AttributeType(row.get("output_data_type"))  # type:ignore[arg-type]
-            matching_attribute.output_data_type = csv_attr_type
+        # Update attribute with prompt, data type and options
+        matching_attribute.populate_prompt_from_dict(
+            {"attribute_id": attribute_id, "prompt": prompt}, overwrite=overwrite
+        )
 
+        try:
+            csv_attr_type = AttributeType(
+                self._single_csv_value(rows, "output_data_type", attribute_id)  # type:ignore[arg-type]
+            )
         except ValueError as e:
             logger.error(
                 f"Error processing row for attribute {attribute_id}: {e}. "
                 "Setting attribute type to bool."
             )
-            matching_attribute.output_data_type = DEFAULT_ATTRIBUTE_TYPE
-            return False
+            csv_attr_type = DEFAULT_ATTRIBUTE_TYPE
+            processed = False
         else:
-            return True
+            processed = True
+
+        options = self._csv_options(rows, attribute_id)
+        if options and csv_attr_type != AttributeType.CATEGORICAL:
+            logger.warning(
+                f"Attribute {attribute_id} is {csv_attr_type}, so its option rows"
+                " in the prompt file are ignored"
+            )
+            options = None
+
+        matching_attribute.output_data_type = csv_attr_type
+        matching_attribute.options = options
+        try:
+            matching_attribute.revalidate()
+        except ValidationError as e:
+            details = "; ".join(error["msg"] for error in e.errors())
+            msg = (
+                f"The prompt file rows for attribute {attribute_id} give an "
+                f"invalid attribute: {details}"
+            )
+            raise RunAbortingError(msg) from e
+        return processed
+
+    @staticmethod
+    def _single_csv_value(
+        rows: list[dict[str, Any]], column: str, attribute_id: int
+    ) -> str | None:
+        """
+        Return the one non-blank value a column has across an attribute's rows.
+
+        A blank cell means "the same as this attribute's other rows", so a value
+        may be given once or repeated, but rows that disagree are an error.
+
+        Raises:
+            RunAbortingError: If the attribute's rows give different values.
+
+        """
+        values = list(
+            dict.fromkeys(
+                value.strip()
+                for row in rows
+                if (value := row.get(column)) and value.strip()
+            )
+        )
+        if len(values) > 1:
+            msg = (
+                f"The prompt file gives attribute {attribute_id} different values"
+                f" for {column}: {values}. Give it once, or the same value on every"
+                " row."
+            )
+            raise RunAbortingError(msg)
+        return values[0] if values else None
+
+    @staticmethod
+    def _csv_options(
+        rows: list[dict[str, Any]], attribute_id: int
+    ) -> list[CategoricalOption] | None:
+        """
+        Collect the options given by an attribute's rows in the prompt csv.
+
+        Returns:
+            One option per row with an ``option`` value, or None if no row has one.
+
+        Raises:
+            RunAbortingError: If a row has an ``option_description`` but no
+                ``option``.
+
+        """
+        options = []
+        for row in rows:
+            value = (row.get("option") or "").strip()
+            description = (row.get("option_description") or "").strip()
+            if not value:
+                if description:
+                    msg = (
+                        f"The prompt file has an option_description without an"
+                        f" option for attribute {attribute_id}: {description!r}"
+                    )
+                    raise RunAbortingError(msg)
+                continue
+            options.append(
+                CategoricalOption(value=value, description=description or None)
+            )
+        return options or None
 
     def _filter_attributes_by_csv(
         self,
@@ -194,7 +306,7 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
         self._validate_csv_file(filepath)
 
         csv_attribute_ids_with_prompts: set[int] = set()
-        rows_processed = 0
+        attributes_processed = 0
 
         with filepath.open(mode="r", newline="", encoding="utf-8") as f:
             reader = csv.DictReader(f)
@@ -206,15 +318,18 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
 
             self._validate_csv_headers(reader.fieldnames)
 
-            for row in reader:
-                if self._process_csv_row(
-                    row=row,
-                    csv_attribute_ids_with_prompts=csv_attribute_ids_with_prompts,
-                    overwrite=overwrite,
-                ):
-                    rows_processed += 1
+            rows_by_attribute = self._group_csv_rows_by_attribute(reader)
 
-            logger.info(f"Processed {rows_processed} prompts from {filepath}")
+        for attribute_id, rows in rows_by_attribute.items():
+            if self._apply_csv_rows(
+                attribute_id=attribute_id,
+                rows=rows,
+                csv_attribute_ids_with_prompts=csv_attribute_ids_with_prompts,
+                overwrite=overwrite,
+            ):
+                attributes_processed += 1
+
+        logger.info(f"Processed {attributes_processed} prompts from {filepath}")
 
         self._filter_attributes_by_csv(
             csv_attribute_ids_with_prompts=csv_attribute_ids_with_prompts,
@@ -258,6 +373,7 @@ class ProcessedAttributeData[AttributeT: Attribute](BaseModel):
                 if not concept.attribute.concept_id:
                     concept.attribute.concept_id = concept.identifier
                     concept.attribute.attribute_label = concept.pref_label
+                concept.attribute.revalidate()
                 attributes.append(concept.attribute)
         self.attributes = cast("list[AttributeT]", attributes)
 
@@ -370,6 +486,66 @@ class ProcessedAnnotationData[
                 return attr
         return None
 
+    def populate_custom_prompts(
+        self,
+        method: CustomPromptPopulationMethod,
+        filepath: Path | None = None,
+        config: DataExtractionConfig | None = None,
+        **kwargs: Any,  # noqa: ANN401
+    ) -> None:
+        """
+        Populate custom prompts, then check the gold values against the attributes.
+
+        Populating prompts can change attribute types and options, so gold
+        ``raw_data`` is updated first, then categorical gold values are checked.
+        """
+        super().populate_custom_prompts(
+            method, filepath=filepath, config=config, **kwargs
+        )
+        self._update_raw_data_from_attributes()
+        self._check_categorical_gold_values()
+
+    def _update_raw_data_from_attributes(self) -> None:
+        """
+        Update gold ``raw_data`` after attribute types change.
+
+        Gold ``raw_data`` doesn't depend on attribute types here, so this does
+        nothing. Subclasses whose source data does override it.
+        """
+
+    def _check_categorical_gold_values(self) -> None:
+        """
+        Check that categorical gold values are among their attributes' options.
+
+        Raises:
+            RunAbortingError: If any gold value, blank ones included, is not one
+                of its options.
+
+        """
+        unmatched: dict[tuple[int, str], set[str]] = {}
+        gold_annotations = (
+            ann for document in self.annotated_documents for ann in document.annotations
+        )
+        for ann in gold_annotations:
+            attribute = ann.attribute
+            if attribute.output_data_type != AttributeType.CATEGORICAL:
+                continue
+            value = ann.output_data
+            if value not in attribute.option_values:
+                key = (attribute.attribute_id, attribute.attribute_label)
+                unmatched.setdefault(key, set()).add(str(value))
+
+        if unmatched:
+            details = []
+            for (attribute_id, label), values in unmatched.items():
+                quoted = ", ".join(f'"{value}"' for value in sorted(values))
+                details.append(f"{label} (ID {attribute_id}): {quoted}")
+            msg = (
+                "Gold-standard values of categorical attributes must be one of"
+                f" their options, but these are not: {'; '.join(details)}"
+            )
+            raise RunAbortingError(msg)
+
     def export_linkage_mapper_csv(
         self,
         file_path: Path,
@@ -477,31 +653,20 @@ class ProcessedEppiAnnotationData(
 
     raw_data: EppiRawData | None = None
 
-    def populate_custom_prompts(
-        self,
-        method: CustomPromptPopulationMethod,
-        filepath: Path | None = None,
-        config: DataExtractionConfig | None = None,
-        **kwargs: Any,  # noqa: ANN401
-    ) -> None:
+    def _update_raw_data_from_attributes(self) -> None:
         """
-        Populate custom prompts, then recompute each annotation's ``raw_data``.
+        Re-derive each gold ``raw_data`` from types and ``AdditionalText``.
 
         An EPPI ``Report.json`` (or similar) only carries EPPI-Reviewer field names;
         it does not set each attribute's ``output_data_type`` in DEET. Ingested
         attributes default to ``bool`` from the codeset. The custom prompt
         definition file (e.g. a CSV with ``output_data_type`` such as
         ``string`` or ``bool``) is the source of those types, not the JSON. After
-        the base method updates prompts and types, we re-apply
+        prompts and types are populated, we re-apply
         ``eppi_output_data_from_eppi_fields`` so ``raw_data`` matches
         ``AdditionalText`` and the updated type (e.g. ``"32"`` for a string count,
         not boolean ``True`` from initial ingest only).
         """
-        super().populate_custom_prompts(method, filepath=filepath, **kwargs)
-        self._recompute_eppi_raw_data_from_additional_text()
-
-    def _recompute_eppi_raw_data_from_additional_text(self) -> None:
-        """Re-derive each gold ``raw_data`` from types and ``AdditionalText``."""
         # Import inside the method: ``eppi_annotation_converter`` already imports
         # ``ProcessedEppiAnnotationData`` from this module, so a top-level import
         # would risk a circular import.

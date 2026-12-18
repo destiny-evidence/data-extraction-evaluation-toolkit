@@ -1,0 +1,445 @@
+interactions:
+- request:
+    body: '{"model": "gpt-5.6-luna", "messages": [{"role": "system", "content": "You
+      will be provided with a context from a paper and a list of attributes (questions)
+      below.\nBased on the context, answer every attribute and return a single JSON
+      object containing one response per attribute. Each attribute response is keyed
+      by its attribute id in the form \"attribute_<id>\" and must contain the output_data,
+      additional_text and reasoning fields. You must provide a response for every
+      attribute and must not invent attributes that were not asked for.\n\nYou are
+      a very meticulous data extraction assistant, and you are extracting different
+      types of data from academic papers.\n\nYou will be given:\n- an academic document,
+      provided as a markdown-formatted file\n- a list of questions or attributes for
+      which answers are requested.\n- for each question, an expected output type.\n\nYour
+      task is to extract information strictly from the provided document.\n\nFor each
+      question, produce a structured response containing the following fields:\n\nAnswer:
+      A concise, direct answer to the question. The answer may be:\n\n- A Boolean
+      (`true` or `false`) for BOOL questions.\n- A short string or text span extracted
+      or paraphrased from the document for STRING questions.\n- Exactly one of the
+      values in the attribute''s options, written exactly as given, for CATEGORICAL
+      questions; where each option''s description, if supplied, says what it means\n-
+      A whole number for INTEGER questions.\n- A decimal number for FLOAT questions.\n-
+      A list of values for LIST questions.\n- A dictionary/object with key-value pairs
+      for DICT questions.\n\nReasoning: A clear explanation on how the answer was
+      derived from the document''s content.\nAdditional_text: A verbatim excerpt from
+      the document that directly supports the answer.\n\nExtraction Rules\n- Use only
+      the content of the provided document\n- Do not speculate, infer unstated information,
+      or rely on domain knowledge\n- The Answer must conform exactly to the output
+      type specified by the attribute.\n- The Additional_text must be exact quotations
+      from the document and should be minimal but sufficient to justify the answer.
+      If multiple passages are relevant, include the single most direct citation\n-
+      If the document does not contain sufficient information to answer the question:\n     explain
+      in Reasoning why the information is missing\n     leave Additional_text blank\n\nOutput
+      Format:\n-Provide one response per question, preserving the original question
+      order\n-Return results in json format\n"}, {"role": "user", "content": "{\"context\":
+      \"Climate change and diabetes pose the dual challenges to human health, yet
+      there is a lack of evidence regarding future health burden of diabetes attributable
+      to climate change. In this study, we used three-stage analytic strategy to project
+      the heat-related and heatwave-related diabetes deaths by demographic characteristics
+      and regions, during 2010-2100 in 32 major Chinese cities.\", \"attributes\":
+      [{\"prompt\": \"In which world region was the study carried out?\", \"attribute_id\":
+      0, \"output_data_type\": \"categorical\", \"options\": [{\"value\": \"Africa\"},
+      {\"value\": \"Asia\"}, {\"value\": \"Europe\"}, {\"value\": \"North America\"},
+      {\"value\": \"South America\"}, {\"value\": \"Oceania\"}, {\"value\": \"Global
+      or multiple regions\", \"description\": \"The study covers more than one world
+      region\"}]}]}"}], "temperature": 1.0, "response_format": {"type": "json_schema",
+      "json_schema": {"name": "llm_annotation_response", "schema": {"$defs": {"LLMCategoricalAnnotationResponse0":
+      {"additionalProperties": false, "properties": {"output_data": {"description":
+      "The LLM''s annotation for this attribute.", "enum": ["Africa", "Asia", "Europe",
+      "North America", "South America", "Oceania", "Global or multiple regions"],
+      "title": "Output Data", "type": "string"}, "additional_text": {"anyOf": [{"type":
+      "string"}, {"type": "null"}], "description": "Supporting text from document
+      containing the context window where the attribute is found", "title": "Additional
+      Text"}, "reasoning": {"anyOf": [{"type": "string"}, {"type": "null"}], "description":
+      "Reasoning or explanation for the annotation decision", "title": "Reasoning"}},
+      "required": ["output_data", "additional_text", "reasoning"], "title": "LLMCategoricalAnnotationResponse0",
+      "type": "object"}}, "additionalProperties": false, "properties": {"attribute_0":
+      {"$ref": "#/$defs/LLMCategoricalAnnotationResponse0"}}, "required": ["attribute_0"],
+      "title": "DynamicLLMResponse", "type": "object"}, "strict": true}}}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4554'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"choices":[{"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"protected_material_code":{"detected":false,"filtered":false},"protected_material_text":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}},"finish_reason":"stop","index":0,"logprobs":null,"message":{"annotations":[],"content":"{\"attribute_0\":{\"output_data\":\"Asia\",\"additional_text\":\"during
+        2010-2100 in 32 major Chinese cities.\",\"reasoning\":\"The study was conducted
+        in major Chinese cities, and China is located in Asia.\"}}","refusal":null,"role":"assistant"}}],"created":1797613290,"id":"chatcmpl-EwVcgzCRU3ZIpOQjsv9OOUc6XYmgX","model":"gpt-5.6-luna-2026-07-09","object":"chat.completion","prompt_filter_results":[{"prompt_index":0,"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"jailbreak":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}}}],"routing":{"serving_pipereplica":"d20261216150556-834b6042-prefill-r5-dp0-prefill"},"service_tier":"default","system_fingerprint":null,"usage":{"completion_tokens":81,"completion_tokens_details":{"accepted_prediction_tokens":0,"audio_tokens":0,"reasoning_tokens":19,"rejected_prediction_tokens":0},"latency_checkpoint":{"engine_tbt_ms":6,"engine_ttft_ms":79,"engine_ttlt_ms":601,"pre_inference_ms":79,"service_tbt_ms":8,"service_ttft_ms":784,"service_ttlt_ms":1396,"user_visible_ttft_ms":706},"prompt_tokens":844,"prompt_tokens_details":{"audio_tokens":0,"cache_write_tokens":0,"cached_tokens":0},"total_tokens":925}}
+
+        '
+    headers:
+      apim-request-id:
+      - 77b4685b-b34a-4191-be6b-4da0f8ecf502
+      azureai-fe-is-streaming:
+      - 'False'
+      azureai-fe-offer-type:
+      - paygo
+      azureml-model-session:
+      - d20261216150556-834b6042
+      content-length:
+      - '1741'
+      content-type:
+      - application/json
+      date:
+      - Fri, 18 Dec 2026 17:01:30 GMT
+      server:
+      - istio-envoy
+      skip-error-remapping:
+      - 'true'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Origin
+      x-accel-buffering:
+      - 'no'
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '835'
+      x-ms-is-spilled-over:
+      - 'false'
+      x-ms-rai-invoked:
+      - 'true'
+      x-ms-region:
+      - Sweden Central
+      x-ms-served-model:
+      - gpt-5.6-luna-2026-07-09
+      x-ratelimit-abusepenalty-active:
+      - 'False'
+      x-ratelimit-key:
+      - gpt-5.6-luna
+      x-ratelimit-limit-requests:
+      - '498'
+      x-ratelimit-limit-tokens:
+      - '498000'
+      x-ratelimit-remaining-requests:
+      - '497'
+      x-ratelimit-remaining-tokens:
+      - '497156'
+      x-ratelimit-renewalperiod-requests:
+      - '60'
+      x-ratelimit-renewalperiod-tokens:
+      - '60'
+      x-ratelimit-reset-requests:
+      - '0'
+      x-ratelimit-reset-tokens:
+      - '0'
+      x-request-id:
+      - e0b152bf-a920-42ff-bdf4-04eec7dd9fee
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model": "gpt-5.6-luna", "messages": [{"role": "system", "content": "You
+      will be provided with a context from a paper and a list of attributes (questions)
+      below.\nBased on the context, answer every attribute and return a single JSON
+      object containing one response per attribute. Each attribute response is keyed
+      by its attribute id in the form \"attribute_<id>\" and must contain the output_data,
+      additional_text and reasoning fields. You must provide a response for every
+      attribute and must not invent attributes that were not asked for.\n\nYou are
+      a very meticulous data extraction assistant, and you are extracting different
+      types of data from academic papers.\n\nYou will be given:\n- an academic document,
+      provided as a markdown-formatted file\n- a list of questions or attributes for
+      which answers are requested.\n- for each question, an expected output type.\n\nYour
+      task is to extract information strictly from the provided document.\n\nFor each
+      question, produce a structured response containing the following fields:\n\nAnswer:
+      A concise, direct answer to the question. The answer may be:\n\n- A Boolean
+      (`true` or `false`) for BOOL questions.\n- A short string or text span extracted
+      or paraphrased from the document for STRING questions.\n- Exactly one of the
+      values in the attribute''s options, written exactly as given, for CATEGORICAL
+      questions; where each option''s description, if supplied, says what it means\n-
+      A whole number for INTEGER questions.\n- A decimal number for FLOAT questions.\n-
+      A list of values for LIST questions.\n- A dictionary/object with key-value pairs
+      for DICT questions.\n\nReasoning: A clear explanation on how the answer was
+      derived from the document''s content.\nAdditional_text: A verbatim excerpt from
+      the document that directly supports the answer.\n\nExtraction Rules\n- Use only
+      the content of the provided document\n- Do not speculate, infer unstated information,
+      or rely on domain knowledge\n- The Answer must conform exactly to the output
+      type specified by the attribute.\n- The Additional_text must be exact quotations
+      from the document and should be minimal but sufficient to justify the answer.
+      If multiple passages are relevant, include the single most direct citation\n-
+      If the document does not contain sufficient information to answer the question:\n     explain
+      in Reasoning why the information is missing\n     leave Additional_text blank\n\nOutput
+      Format:\n-Provide one response per question, preserving the original question
+      order\n-Return results in json format\n"}, {"role": "user", "content": "{\"context\":
+      \"A substantial body of work supports a teleconnection between the El Nino-Southern
+      Oscillation (ENSO) and cholera incidence in Bangladesh. In particular, high
+      positive anomalies during the winter (Dec-Feb) in sea surface temperatures (SST)
+      in the tropical Pacific have been shown to exacerbate the seasonal outbreak
+      of cholera following the monsoons from August to November. Climate studies have
+      indicated a role of regional precipitation over Bangladesh in mediating this
+      long-distance effect. Motivated by this previous evidence, we took advantage
+      of the strong 2015-2016 El Nino event to evaluate the predictability of cholera
+      dynamics for the city in recent times based on two transmission models that
+      incorporate SST anomalies and are fitted to the earlier surveillance records
+      starting in 1995.\", \"attributes\": [{\"prompt\": \"In which world region was
+      the study carried out?\", \"attribute_id\": 0, \"output_data_type\": \"categorical\",
+      \"options\": [{\"value\": \"Africa\"}, {\"value\": \"Asia\"}, {\"value\": \"Europe\"},
+      {\"value\": \"North America\"}, {\"value\": \"South America\"}, {\"value\":
+      \"Oceania\"}, {\"value\": \"Global or multiple regions\", \"description\": \"The
+      study covers more than one world region\"}]}]}"}], "temperature": 1.0, "response_format":
+      {"type": "json_schema", "json_schema": {"name": "llm_annotation_response", "schema":
+      {"$defs": {"LLMCategoricalAnnotationResponse0": {"additionalProperties": false,
+      "properties": {"output_data": {"description": "The LLM''s annotation for this
+      attribute.", "enum": ["Africa", "Asia", "Europe", "North America", "South America",
+      "Oceania", "Global or multiple regions"], "title": "Output Data", "type": "string"},
+      "additional_text": {"anyOf": [{"type": "string"}, {"type": "null"}], "description":
+      "Supporting text from document containing the context window where the attribute
+      is found", "title": "Additional Text"}, "reasoning": {"anyOf": [{"type": "string"},
+      {"type": "null"}], "description": "Reasoning or explanation for the annotation
+      decision", "title": "Reasoning"}}, "required": ["output_data", "additional_text",
+      "reasoning"], "title": "LLMCategoricalAnnotationResponse0", "type": "object"}},
+      "additionalProperties": false, "properties": {"attribute_0": {"$ref": "#/$defs/LLMCategoricalAnnotationResponse0"}},
+      "required": ["attribute_0"], "title": "DynamicLLMResponse", "type": "object"},
+      "strict": true}}}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '4970'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"choices":[{"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"protected_material_code":{"detected":false,"filtered":false},"protected_material_text":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}},"finish_reason":"stop","index":0,"logprobs":null,"message":{"annotations":[],"content":"{\"attribute_0\":{\"output_data\":\"Asia\",\"additional_text\":\"cholera
+        incidence in Bangladesh\",\"reasoning\":\"The study concerns cholera dynamics
+        in Bangladesh, which is located in Asia.\"}}","refusal":null,"role":"assistant"}}],"created":1797613292,"id":"chatcmpl-EwVcirpPC0gGJnAMCuP24vdLdKFqY","model":"gpt-5.6-luna-2026-07-09","object":"chat.completion","prompt_filter_results":[{"prompt_index":0,"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"jailbreak":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}}}],"routing":{"serving_pipereplica":"d20261216150556-834b6042-prefill-r12-dp0-prefill"},"service_tier":"default","system_fingerprint":null,"usage":{"completion_tokens":67,"completion_tokens_details":{"accepted_prediction_tokens":0,"audio_tokens":0,"reasoning_tokens":14,"rejected_prediction_tokens":0},"latency_checkpoint":{"engine_tbt_ms":6,"engine_ttft_ms":77,"engine_ttlt_ms":492,"pre_inference_ms":83,"service_tbt_ms":6,"service_ttft_ms":755,"service_ttlt_ms":1166,"user_visible_ttft_ms":672},"prompt_tokens":930,"prompt_tokens_details":{"audio_tokens":0,"cache_write_tokens":0,"cached_tokens":0},"total_tokens":997}}
+
+        '
+    headers:
+      apim-request-id:
+      - cbec19ec-513e-4422-9d24-e8c2739bd643
+      azureai-fe-is-streaming:
+      - 'False'
+      azureai-fe-offer-type:
+      - paygo
+      azureml-model-session:
+      - d20261216150556-834b6042
+      content-length:
+      - '1727'
+      content-type:
+      - application/json
+      date:
+      - Fri, 18 Dec 2026 17:01:32 GMT
+      server:
+      - istio-envoy
+      skip-error-remapping:
+      - 'true'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Origin
+      x-accel-buffering:
+      - 'no'
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '683'
+      x-ms-is-spilled-over:
+      - 'false'
+      x-ms-rai-invoked:
+      - 'true'
+      x-ms-region:
+      - Sweden Central
+      x-ms-served-model:
+      - gpt-5.6-luna-2026-07-09
+      x-ratelimit-abusepenalty-active:
+      - 'False'
+      x-ratelimit-key:
+      - gpt-5.6-luna
+      x-ratelimit-limit-requests:
+      - '498'
+      x-ratelimit-limit-tokens:
+      - '498000'
+      x-ratelimit-remaining-requests:
+      - '497'
+      x-ratelimit-remaining-tokens:
+      - '497070'
+      x-ratelimit-renewalperiod-requests:
+      - '60'
+      x-ratelimit-renewalperiod-tokens:
+      - '60'
+      x-ratelimit-reset-requests:
+      - '0'
+      x-ratelimit-reset-tokens:
+      - '0'
+      x-request-id:
+      - 13b5ba96-7c4e-4a18-b5c7-e0690af4d080
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model": "gpt-5.6-luna", "messages": [{"role": "system", "content": "You
+      will be provided with a context from a paper and a list of attributes (questions)
+      below.\nBased on the context, answer every attribute and return a single JSON
+      object containing one response per attribute. Each attribute response is keyed
+      by its attribute id in the form \"attribute_<id>\" and must contain the output_data,
+      additional_text and reasoning fields. You must provide a response for every
+      attribute and must not invent attributes that were not asked for.\n\nYou are
+      a very meticulous data extraction assistant, and you are extracting different
+      types of data from academic papers.\n\nYou will be given:\n- an academic document,
+      provided as a markdown-formatted file\n- a list of questions or attributes for
+      which answers are requested.\n- for each question, an expected output type.\n\nYour
+      task is to extract information strictly from the provided document.\n\nFor each
+      question, produce a structured response containing the following fields:\n\nAnswer:
+      A concise, direct answer to the question. The answer may be:\n\n- A Boolean
+      (`true` or `false`) for BOOL questions.\n- A short string or text span extracted
+      or paraphrased from the document for STRING questions.\n- Exactly one of the
+      values in the attribute''s options, written exactly as given, for CATEGORICAL
+      questions; where each option''s description, if supplied, says what it means\n-
+      A whole number for INTEGER questions.\n- A decimal number for FLOAT questions.\n-
+      A list of values for LIST questions.\n- A dictionary/object with key-value pairs
+      for DICT questions.\n\nReasoning: A clear explanation on how the answer was
+      derived from the document''s content.\nAdditional_text: A verbatim excerpt from
+      the document that directly supports the answer.\n\nExtraction Rules\n- Use only
+      the content of the provided document\n- Do not speculate, infer unstated information,
+      or rely on domain knowledge\n- The Answer must conform exactly to the output
+      type specified by the attribute.\n- The Additional_text must be exact quotations
+      from the document and should be minimal but sufficient to justify the answer.
+      If multiple passages are relevant, include the single most direct citation\n-
+      If the document does not contain sufficient information to answer the question:\n     explain
+      in Reasoning why the information is missing\n     leave Additional_text blank\n\nOutput
+      Format:\n-Provide one response per question, preserving the original question
+      order\n-Return results in json format\n"}, {"role": "user", "content": "{\"context\":
+      \"Recent hurricanes highlight shortcomings of flood resilience plans in Texas
+      that can worsen with climate change and rising seas. Combining vertical land
+      motion (VLM) with sea\u2010level rise (SLR) projections and storm surge scenarios
+      for the years 2030, 2050, and 2100, we quantify the extent of flooding hazards.
+      VLM rates are obtained from GNSS data and InSAR imagery from ALOS and Sentinel\u20101A/B
+      satellites. VLM is resampled and projected on LIDAR topographic data, then multiple
+      inundation and flooding scenarios are modeled. By the year 2100, over 76 km
+      2 are projected to subside below sea level. Subsidence increases the area of
+      inundation over SLR alone by up to 39%. Under the worst\u2010case composite
+      scenario of an 8\u2010m storm surge, subsidence, and the SLR RCP8.5, the total
+      affected area is 1,156 km 2 . These models enable communities to improve flood
+      resiliency plans.\", \"attributes\": [{\"prompt\": \"In which world region was
+      the study carried out?\", \"attribute_id\": 0, \"output_data_type\": \"categorical\",
+      \"options\": [{\"value\": \"Africa\"}, {\"value\": \"Asia\"}, {\"value\": \"Europe\"},
+      {\"value\": \"North America\"}, {\"value\": \"South America\"}, {\"value\":
+      \"Oceania\"}, {\"value\": \"Global or multiple regions\", \"description\": \"The
+      study covers more than one world region\"}]}]}"}], "temperature": 1.0, "response_format":
+      {"type": "json_schema", "json_schema": {"name": "llm_annotation_response", "schema":
+      {"$defs": {"LLMCategoricalAnnotationResponse0": {"additionalProperties": false,
+      "properties": {"output_data": {"description": "The LLM''s annotation for this
+      attribute.", "enum": ["Africa", "Asia", "Europe", "North America", "South America",
+      "Oceania", "Global or multiple regions"], "title": "Output Data", "type": "string"},
+      "additional_text": {"anyOf": [{"type": "string"}, {"type": "null"}], "description":
+      "Supporting text from document containing the context window where the attribute
+      is found", "title": "Additional Text"}, "reasoning": {"anyOf": [{"type": "string"},
+      {"type": "null"}], "description": "Reasoning or explanation for the annotation
+      decision", "title": "Reasoning"}}, "required": ["output_data", "additional_text",
+      "reasoning"], "title": "LLMCategoricalAnnotationResponse0", "type": "object"}},
+      "additionalProperties": false, "properties": {"attribute_0": {"$ref": "#/$defs/LLMCategoricalAnnotationResponse0"}},
+      "required": ["attribute_0"], "title": "DynamicLLMResponse", "type": "object"},
+      "strict": true}}}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '5063'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"choices":[{"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"protected_material_code":{"detected":false,"filtered":false},"protected_material_text":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}},"finish_reason":"stop","index":0,"logprobs":null,"message":{"annotations":[],"content":"{\"attribute_0\":{\"output_data\":\"North
+        America\",\"additional_text\":\"Recent hurricanes highlight shortcomings of
+        flood resilience plans in Texas\",\"reasoning\":\"The study is carried out
+        in Texas, which is located in North America.\"}}","refusal":null,"role":"assistant"}}],"created":1797613294,"id":"chatcmpl-EwVck0pT6BCn9qpVCupwhP5IlhHhT","model":"gpt-5.6-luna-2026-07-09","object":"chat.completion","prompt_filter_results":[{"prompt_index":0,"content_filter_results":{"hate":{"filtered":false,"severity":"safe"},"jailbreak":{"detected":false,"filtered":false},"self_harm":{"filtered":false,"severity":"safe"},"sexual":{"filtered":false,"severity":"safe"},"violence":{"filtered":false,"severity":"safe"}}}],"routing":{"serving_pipereplica":"d20261216150556-834b6042-prefill-r6-dp0-prefill"},"service_tier":"default","system_fingerprint":null,"usage":{"completion_tokens":75,"completion_tokens_details":{"accepted_prediction_tokens":0,"audio_tokens":0,"reasoning_tokens":16,"rejected_prediction_tokens":0},"latency_checkpoint":{"engine_tbt_ms":6,"engine_ttft_ms":60,"engine_ttlt_ms":516,"pre_inference_ms":120,"service_tbt_ms":8,"service_ttft_ms":818,"service_ttlt_ms":1405,"user_visible_ttft_ms":697},"prompt_tokens":981,"prompt_tokens_details":{"audio_tokens":0,"cache_write_tokens":0,"cached_tokens":0},"total_tokens":1056}}
+
+        '
+    headers:
+      apim-request-id:
+      - fec16fd9-1b4a-43cc-b2f4-4218dcdfe0fe
+      azureai-fe-is-streaming:
+      - 'False'
+      azureai-fe-offer-type:
+      - paygo
+      azureml-model-session:
+      - d20261216150556-834b6042
+      content-length:
+      - '1774'
+      content-type:
+      - application/json
+      date:
+      - Fri, 18 Dec 2026 17:01:34 GMT
+      server:
+      - istio-envoy
+      skip-error-remapping:
+      - 'true'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Origin
+      x-accel-buffering:
+      - 'no'
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '759'
+      x-ms-is-spilled-over:
+      - 'false'
+      x-ms-rai-invoked:
+      - 'true'
+      x-ms-region:
+      - Sweden Central
+      x-ms-served-model:
+      - gpt-5.6-luna-2026-07-09
+      x-ratelimit-abusepenalty-active:
+      - 'False'
+      x-ratelimit-key:
+      - gpt-5.6-luna
+      x-ratelimit-limit-requests:
+      - '498'
+      x-ratelimit-limit-tokens:
+      - '498000'
+      x-ratelimit-remaining-requests:
+      - '497'
+      x-ratelimit-remaining-tokens:
+      - '497019'
+      x-ratelimit-renewalperiod-requests:
+      - '60'
+      x-ratelimit-renewalperiod-tokens:
+      - '60'
+      x-ratelimit-reset-requests:
+      - '0'
+      x-ratelimit-reset-tokens:
+      - '0'
+      x-request-id:
+      - c9882217-86c5-40fc-a586-f80b0cd9d003
+    status:
+      code: 200
+      message: OK
+version: 1

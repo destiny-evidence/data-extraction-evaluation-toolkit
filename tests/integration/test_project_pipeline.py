@@ -498,3 +498,74 @@ def test_extraction_with_evaluation(
     # and human annotations is not empty
     assert_llm_csv_contains_values(artefacts.comparison)
     assert_run_reports_cost(artefacts)
+
+
+CATEGORICAL_DATASET = Path(__file__).parent / "datasets/csv_categorical"
+
+
+def read_csv_rows(path: Path) -> list[dict[str, str]]:
+    """Read a CSV file into a list of rows."""
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+@pytest.mark.vcr
+@pytest.mark.parametrize(
+    "extraction_config",
+    ["extraction_config.yaml", "extraction_config_decisions.yaml"],
+    ids=["completion", "decisions"],
+)
+@pytest.mark.parametrize(
+    "dataset_base_path", [CATEGORICAL_DATASET], ids=["csv_categorical"]
+)
+def test_categorical_attribute_is_extracted_and_scored(
+    runner,
+    dataset_base_path,
+    dataset_config,
+    extraction_config,
+    tmp_project_workspace,
+    initialised_project_workspace,
+):
+    """
+    Test whether Alice can extract and evaluate a categorical attribute.
+
+    Once with the completion model, and once with a decision model, which asks
+    categorical attributes as choice questions.
+    """
+    # Alice makes sure she is in the project directory she created on project init
+    project_dir = tmp_project_workspace / dataset_base_path.name
+    os.chdir(project_dir)
+    deet_project = DeetProject.load()
+
+    # In her prompt file, she has declared her study_region column categorical,
+    # listing the regions a study can be from as its options
+    prompt_rows = read_csv_rows(deet_project.prompt_csv_path)
+    options = {row["option"] for row in prompt_rows if row["option"]}
+
+    # She runs deet experiments evaluate to extract the regions and compare
+    # them to her gold-standard data
+    result = runner.invoke(
+        app,
+        [
+            "experiments",
+            "evaluate",
+            "--config-path",
+            project_dir / extraction_config,
+            "--prompt-population",
+            dataset_config.prompt_population,
+        ],
+    )
+    assert result.exit_code == 0, result.output
+
+    [experiment_run_dir] = list(deet_project.experiments_dir.iterdir())
+    artefacts = ExperimentArtefacts(base_dir=experiment_run_dir)
+
+    # Every region the LLM answered is one of her options
+    comparison_rows = read_csv_rows(artefacts.comparison)
+    assert comparison_rows
+    assert {row["llm_extraction"] for row in comparison_rows} <= options
+
+    # And her attribute is scored with the categorical metrics
+    metrics_rows = read_csv_rows(artefacts.metrics)
+    assert metrics_rows
+    assert all(row["accuracy"] and row["f1_macro"] for row in metrics_rows)

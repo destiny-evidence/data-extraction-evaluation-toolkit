@@ -5,11 +5,23 @@ from typing import Any
 from urllib.parse import urlparse
 
 import pytest
+from destiny_sdk.references import ReferenceFileInput
 from loguru import logger
 from pydantic import SecretStr
 from vcr.request import Request
 
-from deet.data_models.base import Attribute, AttributeType
+from deet.data_models.base import AnnotationType, Attribute, AttributeType
+from deet.data_models.eppi import (
+    EppiAttribute,
+    EppiAttributeSelectionType,
+    EppiDocument,
+    EppiGoldStandardAnnotatedDocument,
+    EppiGoldStandardAnnotation,
+    EppiRawData,
+)
+from deet.data_models.processed_gold_standard_annotations import (
+    ProcessedEppiAnnotationData,
+)
 from deet.processors.converter_register import SupportedImportFormat
 from deet.processors.parser import ParsedOutput
 from deet.settings import get_settings
@@ -197,6 +209,50 @@ def sample_eppi_data_duplicated_annotations(sample_eppi_data):
         ref["Codes"] += ref["Codes"]
 
     return duplicated
+
+
+@pytest.fixture
+def processed_data():
+    """Create ProcessedEppiAnnotationData with test attributes."""
+    attr1 = EppiAttribute(  # type: ignore[call-arg]
+        attribute_id=1,
+        attribute_label="Attribute 1",
+        output_data_type=AttributeType.BOOL,
+        attribute_type=EppiAttributeSelectionType.INTERVENTION,
+    )
+    attr2 = EppiAttribute(  # type: ignore[call-arg]
+        attribute_id=2,
+        attribute_label="Attribute 2",
+        output_data_type=AttributeType.BOOL,
+        attribute_type=EppiAttributeSelectionType.INTERVENTION,
+    )
+    attr3 = EppiAttribute(  # type: ignore[call-arg]
+        attribute_id=3,
+        attribute_label="Attribute 3",
+        output_data_type=AttributeType.BOOL,
+        attribute_type=EppiAttributeSelectionType.INTERVENTION,
+    )
+    doc1 = EppiDocument(
+        name="Doc 1", citation=ReferenceFileInput(), document_id=12345678
+    )
+    doc2 = EppiDocument(
+        name="Doc 2", citation=ReferenceFileInput(), document_id=87654321
+    )
+    annotated_doc_1 = EppiGoldStandardAnnotatedDocument(document=doc1, annotations=[])
+    annotation_1 = EppiGoldStandardAnnotation(
+        attribute=attr1, output_data=True, annotation_type=AnnotationType.HUMAN
+    )
+    annotated_doc_2 = EppiGoldStandardAnnotatedDocument(
+        document=doc2, annotations=[annotation_1]
+    )
+    return ProcessedEppiAnnotationData(
+        attributes=[attr1, attr2, attr3],
+        documents=[doc1, doc2],
+        annotations=[annotation_1],
+        annotated_documents=[annotated_doc_1, annotated_doc_2],
+        attribute_id_to_label={1: "Attribute 1", 2: "Attribute 2", 3: "Attribute 3"},
+        raw_data=EppiRawData(),
+    )
 
 
 @pytest.fixture

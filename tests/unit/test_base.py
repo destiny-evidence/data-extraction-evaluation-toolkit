@@ -6,15 +6,17 @@ from unittest.mock import patch
 
 import pytest
 from destiny_sdk.references import ReferenceFileInput
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from deet.data_models.base import (
     SUPPORTED_TYPES,
     AnnotationType,
     Attribute,
     AttributeType,
+    CategoricalOption,
     GoldStandardAnnotation,
     LLMInputSchema,
+    attribute_response_key,
     build_llm_response_model,
     coerce_annotation_to_list,
 )
@@ -942,6 +944,27 @@ def test_llm_input_schema_ignores_extra_fields() -> None:
     assert not hasattr(schema, "extra_field")
 
 
+def _categorical_attribute(
+    options: list[dict[str, str]] | None, *, attribute_id: int = 1
+) -> Attribute:
+    return Attribute.model_validate(
+        {
+            "output_data_type": AttributeType.CATEGORICAL,
+            "attribute_id": attribute_id,
+            "attribute_label": "Study design",
+            "options": options,
+        }
+    )
+
+
+def _bool_attribute() -> Attribute:
+    return Attribute(
+        output_data_type=AttributeType.BOOL,
+        attribute_id=1,
+        attribute_label="Study design",
+    )
+
+
 # dynamic LLM response schema (issue #99)
 def test_build_llm_response_model_requires_every_attribute() -> None:
     """Each selected attribute becomes a required, typed top-level key."""
@@ -1007,23 +1030,67 @@ def test_build_llm_response_model_reuses_schema_per_attribute_type() -> None:
     assert model.model_fields["attribute_5678"].annotation is bool_submodel
 
 
-def test_build_llm_response_model_enforces_output_data_type() -> None:
-    """output_data is constrained to the attribute's declared type."""
-    attributes = [
-        Attribute(
-            prompt="Sample size?",
-            output_data_type=AttributeType.INTEGER,
-            attribute_id=2345,
-            attribute_label="Sample size",
-        ),
-    ]
-    model = build_llm_response_model(attributes)
+def _output_data_enum(model: type[BaseModel], attribute_id: int) -> list[str]:
+    """Return the enum that a response model's schema gives an attribute's answer."""
+    submodel = model.model_fields[attribute_response_key(attribute_id)].annotation
+    assert submodel is not None
+    return submodel.model_json_schema()["properties"]["output_data"]["enum"]
 
-    with pytest.raises(ValidationError):
+
+def test_build_llm_response_model_keeps_options_per_categorical_attribute() -> None:
+    """Categorical attributes don't share a sub-model; each lists its own options."""
+    model = build_llm_response_model(
+        [
+            _categorical_attribute(
+                [{"value": "RCT"}, {"value": "Cohort"}], attribute_id=1
+            ),
+            _categorical_attribute([{"value": "Yes"}, {"value": "No"}], attribute_id=2),
+        ]
+    )
+
+    assert _output_data_enum(model, 1) == ["RCT", "Cohort"]
+    assert _output_data_enum(model, 2) == ["Yes", "No"]
+
+
+def test_llm_annotation_response_model_refuses_categorical_type() -> None:
+    """The categorical type has no shared sub-model, as it would allow any string."""
+    with pytest.raises(ValueError, match=r"Attribute\.llm_annotation_response_model"):
+        AttributeType.CATEGORICAL.llm_annotation_response_model()
+
+
+@pytest.mark.parametrize(
+    ("attribute", "invalid_output", "error"),
+    [
+        pytest.param(
+            Attribute(
+                prompt="Sample size?",
+                output_data_type=AttributeType.INTEGER,
+                attribute_id=2345,
+                attribute_label="Sample size",
+            ),
+            "not an int",
+            "valid integer",
+            id="integer",
+        ),
+        pytest.param(
+            _categorical_attribute([{"value": "RCT"}, {"value": "Cohort"}]),
+            "Case study",
+            "'RCT' or 'Cohort'",
+            id="categorical",
+        ),
+    ],
+)
+def test_build_llm_response_model_enforces_output_data_type(
+    attribute: Attribute, invalid_output: str, error: str
+) -> None:
+    """output_data is constrained to the attribute's type, or to its options."""
+    model = build_llm_response_model([attribute])
+
+    with pytest.raises(ValidationError, match=error):
         model.model_validate(
             {
-                "attribute_2345": {
-                    "output_data": "not an int",
+                attribute_response_key(attribute.attribute_id): {
+                    "output_data": invalid_output,
                     "additional_text": None,
                     "reasoning": None,
                 }
@@ -1058,3 +1125,81 @@ def test_build_llm_response_model_forbids_extra_attributes() -> None:
                 },
             }
         )
+
+
+class TestCategoricalOptions:
+    """Validation of the options of categorical attributes."""
+
+    def test_valid_options(self) -> None:
+        """Two distinct options build, with or without descriptions."""
+        attribute = _categorical_attribute(
+            [
+                {"value": "RCT", "description": "Randomised controlled trial"},
+                {"value": "Cohort"},
+            ]
+        )
+
+        assert attribute.options == [
+            CategoricalOption(value="RCT", description="Randomised controlled trial"),
+            CategoricalOption(value="Cohort"),
+        ]
+
+    @pytest.mark.parametrize(
+        ("options", "message"),
+        [
+            pytest.param(None, "no valid list of options", id="no-options"),
+            pytest.param([{"value": "RCT"}], "single option", id="one-option"),
+            pytest.param(
+                [{"value": "RCT"}, {"value": "Cohort"}, {"value": "RCT"}],
+                "must all be different",
+                id="duplicates",
+            ),
+            pytest.param(
+                [{"value": ""}, {"value": "RCT"}],
+                "at least 1 character",
+                id="empty-value",
+            ),
+        ],
+    )
+    def test_invalid_options_rejected(
+        self, options: list[dict[str, str]] | None, message: str
+    ) -> None:
+        """An invalid list of options fails at construction."""
+        with pytest.raises(ValidationError, match=message):
+            _categorical_attribute(options)
+
+    def test_options_on_other_types_rejected(self) -> None:
+        """Only categorical attributes can have options."""
+        with pytest.raises(ValidationError, match="only categorical attributes"):
+            Attribute(
+                output_data_type=AttributeType.STRING,
+                attribute_id=1,
+                attribute_label="Study design",
+                options=[
+                    CategoricalOption(value="RCT"),
+                    CategoricalOption(value="Cohort"),
+                ],
+            )
+
+
+class TestRevalidate:
+    """Revalidation of attributes changed in place."""
+
+    def test_rejects_attribute_made_invalid(self) -> None:
+        """Making an attribute categorical without options is caught."""
+        attribute = _bool_attribute()
+        attribute.output_data_type = AttributeType.CATEGORICAL
+
+        with pytest.raises(ValidationError, match="no valid list of options"):
+            attribute.revalidate()
+
+    def test_accepts_completed_changes(self) -> None:
+        """Revalidating once all changes are made passes for a valid attribute."""
+        attribute = _bool_attribute()
+        attribute.options = [
+            CategoricalOption(value="RCT"),
+            CategoricalOption(value="Cohort"),
+        ]
+        attribute.output_data_type = AttributeType.CATEGORICAL
+
+        attribute.revalidate()

@@ -133,6 +133,7 @@ Setting up a project creates a file called `prompts/prompt_definitions.csv` with
 Edit this file, creating a prompt in the `prompt` column. This can contain any text, including commas.
 Leave the `prompt` column blank for any attribute you do not wish to extract.
 You can also edit the `output_data_type` column ([more info](../concepts/data-extraction.md#attributes)) if the automatically parsed data type is incorrect.
+For a `categorical` attribute, list its options in the `option` and `option_description` columns, one row per option ([more info](../concepts/data-extraction.md#declaring-a-categorical-attribute-in-the-prompt-definitions-file)).
 
 {{ read_csv('examples/quickstart/prompts/prompt_definitions.csv') }}
 

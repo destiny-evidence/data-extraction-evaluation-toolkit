@@ -84,6 +84,57 @@ Default evaluation uses exact-match `accuracy` on string `output_data`, plus
 `edit_distance_match_rate` for near matches; see
 [Evaluation](evaluation.md#metrics-by-attribute-type).
 
+### categorical
+
+Categorical attributes describe data extraction elements where exactly one of a fixed set of options applies.
+For example, the design of a study could be one of `RCT`, `Cohort` or `Case-control`.
+If a document might not report the answer, include an option for that too, such as `Not reported`.
+If several options can apply at once, such as the outcomes a study measures, use one bool attribute per option instead.
+
+Each option has a `value` and an optional `description`.
+The value is what the LLM answers, and what gold-standard data is compared with, so write it exactly as it appears in your gold-standard data, including case.
+The description explains what the option means.
+A categorical attribute needs at least two options, and their values must all be different.
+
+```python
+from deet.data_models.base import Attribute, AttributeType, CategoricalOption
+
+study_design = Attribute(
+    attribute_id=456,
+    attribute_label="Study design",
+    prompt="What was the design of the study?",
+    output_data_type=AttributeType.CATEGORICAL,
+    options=[
+        CategoricalOption(
+            value="RCT", description="Participants were randomly allocated to arms"
+        ),
+        CategoricalOption(value="Cohort"),
+        CategoricalOption(value="Not reported"),
+    ],
+)
+```
+
+The LLM is shown the options and their descriptions, and its answer is restricted to the option values.
+
+#### Declaring a categorical attribute in the prompt definitions file
+
+In your project's `prompts/prompt_definitions.csv`, change the attribute's `output_data_type` to `categorical` on its existing row.
+Then give it one row per option, with the option's value in the `option` column and, if you like, a description in `option_description`.
+The attribute's existing row can hold its first option.
+On the rows you add, repeat the `attribute_id` and leave `prompt` and `output_data_type` blank:
+
+| attribute_id | prompt | output_data_type | option | option_description |
+|---|---|---|---|---|
+| 456 | What was the design of the study? | categorical | RCT | Participants were randomly allocated to arms |
+| 456 | | | Cohort | |
+| 456 | | | Not reported | |
+
+An attribute's rows don't need to be next to each other.
+Options on an attribute that isn't categorical are ignored, with a warning, so you can switch an attribute between `categorical` and another type without deleting its options.
+
+Default evaluation uses exact-match `accuracy`, plus `f1_macro`, which scores each option separately and averages them, so a rarely chosen option counts as much as a common one; see
+[Evaluation](evaluation.md#metrics-by-attribute-type).
+
 ### float
 
 Float attributes describe any type of numeric data extraction elements, such as the average age of study participants, or the effect size or standard error.
@@ -210,13 +261,13 @@ vocabulary_mapping_path: <PATH TO MAPPING FILE>
 See [Vocabularies and taxonomies](vocabulary.md) for how to prepare the
 vocabulary and mapping files, with a worked example.
 
-### Decision-model routing for boolean attributes
+### Decision-model routing for boolean and categorical attributes
 
-Both LLM methods can send boolean attributes to a decision model (otherwise known as a [system-one model](https://typesafe.ai/blog/introducing-system-one-models-and-jev)),
-an endpoint that answers yes/no questions about a document and returns a probability for each one.
+Both LLM methods can send boolean and categorical attributes to a decision model (otherwise known as a [system-one model](https://typesafe.ai/blog/introducing-system-one-models-and-jev)),
+an endpoint that answers yes/no and multiple-choice questions about a document and returns probabilities with its answers.
 These models are cheaper and faster, and are optimised for classification tasks.
 
-Where decision models are used, all other non-boolean attribute types keep going to the chat-completion model.
+Where decision models are used, all other attribute types keep going to the chat-completion model.
 Setting the [`decision_model` field](../reference/api.md#deet.extractors.base_extractor.DataExtractionConfig)
 enables decision models for every extraction call.
 A mixed attribute set therefore makes two calls, one per endpoint, and the results are merged into one extraction result.
@@ -230,7 +281,7 @@ The `decision_api_type` field selects which Azure decisions endpoint the deploym
 - `system_one`: Microsoft's systemone endpoint.
   Serves Microsoft's own decision models, such as `Microsoft-Decision-1`.
 
-The following config snippet would send boolean attributes to the decision endpoint using gpt-6-luna,
+The following config snippet would send boolean and categorical attributes to the decision endpoint using gpt-6-luna,
 and all other attributes to the completions endpoint using gpt-6-sol.
 Note that not all models support the decisions endpoint.
 
@@ -246,10 +297,13 @@ When using a decision model, each boolean attribute becomes one predicate questi
 The model answers with a probability that the attribute applies, and the annotation is `True` when that probability is at least `decision_threshold` (0.5 by default).
 The raw probability is written to the annotation's `reasoning` as a 4-decimal number, so it is visible in the `llm_reasoning` column of experiment output without re-running extraction.
 
+Each categorical attribute becomes one choice question: its prompt, sent as written, with its options and their descriptions.
+The annotation is the option the model chooses, and that option's probability is written to `reasoning` in the same way.
+
 The model may refuse a question rather than answer it.
 A refused attribute gets no annotation and is reported in a warning, and top-down descent treats this like a `False` answer: it does not descend into that branch.
 
-The `decision_question_template` field controls how attribute prompts are framed as questions.
+The `decision_question_template` field controls how boolean attribute prompts are framed as questions.
 Prompts ending in `?` are sent unchanged; other prompts are wrapped by the template, which by default renders as "Does this document concern $label? $prompt".
 Passing bare definitions rather than questions often results in refusals rather than answers.
 
