@@ -1,0 +1,219 @@
+interactions:
+- request:
+    body: '{"model":"gpt-6-luna","input":"Climate change and diabetes pose the dual
+      challenges to human health, yet there is a lack of evidence regarding future
+      health burden of diabetes attributable to climate change. In this study, we
+      used three-stage analytic strategy to project the heat-related and heatwave-related
+      diabetes deaths by demographic characteristics and regions, during 2010-2100
+      in 32 major Chinese cities.","questions":[{"type":"choice","name":"attribute_0","instructions":"In
+      which world region was the study carried out?","choices":[{"value":"Africa"},{"value":"Asia"},{"value":"Europe"},{"value":"North
+      America"},{"value":"South America"},{"value":"Oceania"},{"value":"Global or
+      multiple regions","description":"The study covers more than one world region"}]}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '773'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"choice","name":"attribute_0","choice":"Asia","probabilities":[{"value":"Africa","probability":0.0},{"value":"Asia","probability":1.0},{"value":"Europe","probability":0.0},{"value":"North
+        America","probability":0.0},{"value":"South America","probability":0.0},{"value":"Oceania","probability":0.0},{"value":"Global
+        or multiple regions","probability":0.0}],"confidence":1.0}],"usage":{"input_tokens":217,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":217}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 1bf66a40-e60a-41c7-b589-f08d3be33f22
+      content-length:
+      - '595'
+      content-type:
+      - application/json
+      date:
+      - Fri, 18 Dec 2026 17:29:34 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '324.842'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '779'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 1bf66a40-e60a-41c7-b589-f08d3be33f22
+    status:
+      code: 200
+      message: OK
+- request:
+    body: '{"model":"gpt-6-luna","input":"A substantial body of work supports a teleconnection
+      between the El Nino-Southern Oscillation (ENSO) and cholera incidence in Bangladesh.
+      In particular, high positive anomalies during the winter (Dec-Feb) in sea surface
+      temperatures (SST) in the tropical Pacific have been shown to exacerbate the
+      seasonal outbreak of cholera following the monsoons from August to November.
+      Climate studies have indicated a role of regional precipitation over Bangladesh
+      in mediating this long-distance effect. Motivated by this previous evidence,
+      we took advantage of the strong 2015-2016 El Nino event to evaluate the predictability
+      of cholera dynamics for the city in recent times based on two transmission models
+      that incorporate SST anomalies and are fitted to the earlier surveillance records
+      starting in 1995.","questions":[{"type":"choice","name":"attribute_0","instructions":"In
+      which world region was the study carried out?","choices":[{"value":"Africa"},{"value":"Asia"},{"value":"Europe"},{"value":"North
+      America"},{"value":"South America"},{"value":"Oceania"},{"value":"Global or
+      multiple regions","description":"The study covers more than one world region"}]}]}'
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1189'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"choice","name":"attribute_0","choice":"Asia","probabilities":[{"value":"Africa","probability":0.0},{"value":"Asia","probability":1.0},{"value":"Europe","probability":0.0},{"value":"North
+        America","probability":0.0},{"value":"South America","probability":0.0},{"value":"Oceania","probability":0.0},{"value":"Global
+        or multiple regions","probability":0.0}],"confidence":1.0}],"usage":{"input_tokens":303,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":303}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - 9fb595b4-1f39-4f33-bd7b-660d96c1c709
+      content-length:
+      - '595'
+      content-type:
+      - application/json
+      date:
+      - Fri, 18 Dec 2026 17:29:34 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '228.861'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '243'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - 9fb595b4-1f39-4f33-bd7b-660d96c1c709
+    status:
+      code: 200
+      message: OK
+- request:
+    body: "{\"model\":\"gpt-6-luna\",\"input\":\"Recent hurricanes highlight shortcomings
+      of flood resilience plans in Texas that can worsen with climate change and rising
+      seas. Combining vertical land motion (VLM) with sea\u2010level rise (SLR) projections
+      and storm surge scenarios for the years 2030, 2050, and 2100, we quantify the
+      extent of flooding hazards. VLM rates are obtained from GNSS data and InSAR
+      imagery from ALOS and Sentinel\u20101A/B satellites. VLM is resampled and projected
+      on LIDAR topographic data, then multiple inundation and flooding scenarios are
+      modeled. By the year 2100, over 76 km 2 are projected to subside below sea level.
+      Subsidence increases the area of inundation over SLR alone by up to 39%. Under
+      the worst\u2010case composite scenario of an 8\u2010m storm surge, subsidence,
+      and the SLR RCP8.5, the total affected area is 1,156 km 2 . These models enable
+      communities to improve flood resiliency plans.\",\"questions\":[{\"type\":\"choice\",\"name\":\"attribute_0\",\"instructions\":\"In
+      which world region was the study carried out?\",\"choices\":[{\"value\":\"Africa\"},{\"value\":\"Asia\"},{\"value\":\"Europe\"},{\"value\":\"North
+      America\"},{\"value\":\"South America\"},{\"value\":\"Oceania\"},{\"value\":\"Global
+      or multiple regions\",\"description\":\"The study covers more than one world
+      region\"}]}]}"
+    headers:
+      accept:
+      - '*/*'
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      content-length:
+      - '1270'
+      content-type:
+      - application/json
+      host:
+      - DUMMY_SECRET
+      user-agent:
+      - litellm/1.112.0
+    method: POST
+    uri: https://dummy.secret/
+  response:
+    body:
+      string: '{"model":"gpt-6-luna","answers":[{"type":"choice","name":"attribute_0","choice":"North
+        America","probabilities":[{"value":"Africa","probability":0.0},{"value":"Asia","probability":0.0},{"value":"Europe","probability":0.0},{"value":"North
+        America","probability":1.0},{"value":"South America","probability":0.0},{"value":"Oceania","probability":0.0},{"value":"Global
+        or multiple regions","probability":0.0}],"confidence":1.0}],"usage":{"input_tokens":354,"input_tokens_details":{"cached_tokens":0,"cache_write_tokens":0},"output_tokens":0,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":354}}'
+    headers:
+      access-control-allow-origin:
+      - '*'
+      access-control-expose-headers:
+      - x-request-id,retry-after,server-timing-total
+      apim-request-id:
+      - dfab7e03-6f41-487c-8e6c-28cb6b65f1e7
+      content-length:
+      - '604'
+      content-type:
+      - application/json
+      date:
+      - Fri, 18 Dec 2026 17:29:34 GMT
+      server:
+      - istio-envoy
+      server-timing-total:
+      - '245.058'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - access-control-request-headers
+      x-content-type-options:
+      - nosniff
+      x-http2-stream-id:
+      - '763'
+      x-ms-client-request-id:
+      - Not-Set
+      x-ms-deployment-name:
+      - gpt-6-luna
+      x-ms-region:
+      - Sweden Central
+      x-request-id:
+      - dfab7e03-6f41-487c-8e6c-28cb6b65f1e7
+    status:
+      code: 200
+      message: OK
+version: 1

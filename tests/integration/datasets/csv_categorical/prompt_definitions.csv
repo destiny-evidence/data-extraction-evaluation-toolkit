@@ -1,0 +1,8 @@
+attribute_id,attribute_label,prompt,output_data_type,option,option_description
+0,study_region,In which world region was the study carried out?,categorical,Africa,
+0,,,,Asia,
+0,,,,Europe,
+0,,,,North America,
+0,,,,South America,
+0,,,,Oceania,
+0,,,,Global or multiple regions,The study covers more than one world region
